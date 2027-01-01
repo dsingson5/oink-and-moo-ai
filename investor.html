@@ -266,7 +266,7 @@
         </div>
       </div>
 
-      <!-- 4 Investor Navigation Tabs -->
+      <!-- 5 Investor Navigation Tabs -->
       <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Investor Deck Sections">
         <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1')"
           class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
@@ -283,6 +283,10 @@
         <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4')"
           class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
           4. Guest Experience &amp; Video (5:47)
+        </button>
+        <button id="tab-btn-5" role="tab" aria-selected="false" onclick="switchTab('mod5')"
+          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          5. Story Comic (12 Pages)
         </button>
       </nav>
     </div>
@@ -304,7 +308,7 @@
               <span class="game-pill px-3 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">FUNDING ROUND • TARGET OPENING MARCH 2027</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-bold leading-tight">
-              A new way to shop for toys, dine, and play — inspired by Jellycat Diner.
+              A new way to shop for toys, dine, and play.
             </h1>
             <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
               <strong>Oink &amp; Moo Playtown &amp; Café</strong> brings viral experiential retail to a curving <strong>363.78 m²</strong> flagship site beside Cinemas 6 &amp; 7 at <strong>Robinsons Manila</strong>. Four high-synergy revenue engines turn everyday mall walk-bys, university &amp; hospital regulars, and condo families into repeat visits.
@@ -332,7 +336,10 @@
                 Explore Financial Model →
               </button>
               <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
-                ▶ Watch 5:47 Blueprint Video
+                ▶ Watch 5:47 Video
+              </button>
+              <button type="button" onclick="openComicTab(1)" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+                📖 Read 12-Page Comic
               </button>
             </div>
           </div>
@@ -467,25 +474,51 @@
         </div>
       </div>
 
-      <!-- FEATURED BLUEPRINT VIDEO BANNER -->
-      <div class="game-card overflow-hidden">
-        <div class="grid grid-cols-1 md:grid-cols-12 items-center">
-          <button type="button" onclick="openVideoTab()" class="md:col-span-5 relative group cursor-pointer text-left block overflow-hidden border-b-2 md:border-b-0 md:border-r-2 border-[#1F242D]">
+      <!-- FEATURED MEDIA SHOWCASE: 5:47 CONCEPT FILM + 12-PAGE STORY COMIC -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="game-card overflow-hidden flex flex-col">
+          <button type="button" onclick="openVideoTab()" class="relative group cursor-pointer text-left block overflow-hidden border-b-2 border-[#1F242D]">
             <img src="assets/video-poster.jpg?v=2" alt="Oink & Moo: The Blueprint of Experiential Retail" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
-            <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
               <div class="game-btn w-14 h-14 rounded-full flex items-center justify-center text-white text-xl pl-1" style="background:#DE4D33;">▶</div>
             </div>
             <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">5:47 HD</span>
           </button>
-          <div class="md:col-span-7 p-4 sm:p-5 space-y-2.5">
-            <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">🎬 CONCEPT FILM • 5:47 HD</span>
-            <h3 class="text-lg font-bold leading-snug">Oink &amp; Moo: The Blueprint of Experiential Retail</h3>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              A 5-minute narrated walkthrough of the Oink &amp; Moo investment thesis: how the 363.78 m² micro-theme park integrates a Specialty Café, Sunny Side Brunch Toy Shop, and Playtown inside Robinsons Manila — plus the modular quarterly counter that drives repeat family visits.
-            </p>
-            <div class="pt-1">
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">🎬 CONCEPT FILM • 5:47 HD</span>
+              <h3 class="text-lg font-bold leading-snug">Oink &amp; Moo: The Blueprint of Experiential Retail</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                A 5-minute narrated walkthrough of the Oink &amp; Moo investment thesis: how the 363.78 m² micro-theme park integrates Café, Sunny Side Brunch Toy Shop, and Playtown inside Robinsons Manila.
+              </p>
+            </div>
+            <div>
               <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
                 ▶ Watch Full Concept Video
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card overflow-hidden flex flex-col">
+          <button type="button" onclick="openComicTab(1)" class="relative group cursor-pointer text-left block overflow-hidden border-b-2 border-[#1F242D]">
+            <img src="assets/comic/comic-01.jpg" alt="How One Toy Counter Cooks Up Four Shows a Year — Page 1" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
+            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors flex items-center justify-center">
+              <div class="game-btn px-4 py-2 rounded-full text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">📖 Read Comic</div>
+            </div>
+            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">12 PAGES</span>
+          </button>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F4A5BA]" style="color:#1F242D;">📖 ILLUSTRATED STORY • 12 PAGES</span>
+              <h3 class="text-lg font-bold leading-snug">How One Toy Counter Cooks Up Four Shows a Year</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Follow 7-year-old Mia, Mom Elena, and Chef Nico to see how Sunny Side Brunch turns walk-in traffic into interactive toy theater — and why one fixed counter powers four seasonal refreshes a year.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openComicTab(1)" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+                📖 Open 12-Page Comic Reader →
               </button>
             </div>
           </div>
@@ -1101,14 +1134,152 @@
               <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Lift-Off Modular Counter Architecture (Slide 7)')" class="sm:col-span-5 rounded-xl overflow-hidden border-2 border-[#1F242D] cursor-pointer">
                 <img src="assets/mod-counter.jpg" alt="Modular Lift-Off Counter" class="img-natural" />
               </button>
-              <div class="sm:col-span-7 space-y-1 text-xs">
+              <div class="sm:col-span-7 space-y-2 text-xs">
                 <div class="font-bold font-display text-sm">Low-CapEx Quarterly Refreshes</div>
                 <p class="text-[var(--muted-foreground)] leading-relaxed">
                   The yellow worktop stays fixed while staff simply lift off the griddle, drop in the slime dispenser, swap the sign, and bring out fresh seasonal boxes — giving repeat families a brand-new reason to visit every quarter.
                 </p>
+                <button type="button" onclick="openComicTab(7)" class="game-btn px-3 py-1 rounded-lg text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+                  📖 See How It Works in the Comic →
+                </button>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 5: ILLUSTRATED STORY COMIC (12 PAGES — STRICTLY UNSTRETCHED)   -->
+    <!-- ================================================================== -->
+    <section id="panel-mod5" class="module-panel hidden space-y-5">
+
+      <!-- Comic Book Marquee Header -->
+      <div class="game-card overflow-hidden">
+        <div class="px-4 py-3.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="background:#567CA2;color:#FFFDF7;">
+          <div class="flex items-center gap-3">
+            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">📖 Illustrated Concept Comic • 12 Pages</div>
+              <h2 class="text-base sm:text-lg font-bold leading-tight">How One Toy Counter Cooks Up Four Shows a Year</h2>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl border-2 border-[#1F242D] overflow-hidden bg-[#FFFDF7]">
+              <button id="comic-view-single" type="button" onclick="setComicView('single')"
+                class="px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors" style="background:#F7CA44;color:#1F242D;">
+                Single Page
+              </button>
+              <button id="comic-view-scroll" type="button" onclick="setComicView('scroll')"
+                class="px-3 py-1.5 text-xs font-bold cursor-pointer border-l-2 border-[#1F242D] transition-colors" style="background:#FFFDF7;color:#1F242D;">
+                All 12 Pages
+              </button>
+            </div>
+            <button id="comic-auto-btn" type="button" onclick="toggleComicAuto()"
+              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+              ▶ Auto-Flip
+            </button>
+            <button type="button" onclick="openCurrentComicLightbox()"
+              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+              Zoom Full Page ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- SINGLE-PAGE INTERACTIVE COMIC READER -->
+        <div id="comic-single-view" class="p-4 sm:p-5 space-y-4">
+
+          <!-- Story Beat Caption & Progress Bar -->
+          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5 game-subcard px-3.5 py-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
+              <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)] font-medium">Use ← / → arrow keys or click a page below</span>
+          </div>
+
+          <!-- Strict 16:9 Unstretched Comic Stage -->
+          <div class="max-w-5xl mx-auto relative">
+            <div id="comic-stage-frame"
+                 class="rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#FFFDF7] select-none"
+                 style="box-shadow:0 6px 0 #1F242D;">
+              <button type="button" onclick="openCurrentComicLightbox()" class="block w-full cursor-zoom-in" title="Click to open full-screen zoom">
+                <img id="comic-stage-img" src="assets/comic/comic-01.jpg" alt="Comic Page 1 — How One Toy Counter Cooks Up Four Shows a Year" class="img-natural" />
+              </button>
+            </div>
+
+            <!-- Floating Edge Navigation Buttons (Desktop/Tablet) -->
+            <button id="comic-edge-prev" type="button" onclick="stepComicPage(-1)" aria-label="Previous Comic Page"
+              class="hidden sm:flex game-btn absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center text-lg font-bold"
+              style="background:#FFFDF7;color:#1F242D;">
+              ←
+            </button>
+            <button id="comic-edge-next" type="button" onclick="stepComicPage(1)" aria-label="Next Comic Page"
+              class="hidden sm:flex game-btn absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center text-lg font-bold text-white"
+              style="background:#DE4D33;">
+              →
+            </button>
+          </div>
+
+          <!-- Investor Takeaway + Tactile Page Navigation Bar -->
+          <div class="max-w-5xl mx-auto game-subcard p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5 text-xs">
+              <div class="font-bold uppercase tracking-wider" style="color:#567CA2;">Story Highlight</div>
+              <p id="comic-page-caption" class="text-[var(--foreground)] leading-relaxed">
+                Mia &amp; Mom Elena spot the cheering crowd at Oink &amp; Moo's open-access Squishy Shop — no Playtown ticket required to walk in.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="comic-prev-btn" type="button" onclick="stepComicPage(-1)"
+                class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+                ← Prev Page
+              </button>
+              <button id="comic-next-btn" type="button" onclick="stepComicPage(1)"
+                class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                Next Page →
+              </button>
+            </div>
+          </div>
+
+          <!-- 12-Page Clickable Visual Filmstrip (Exact 16:9 Unstretched Thumbnails) -->
+          <div class="max-w-5xl mx-auto space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs px-0.5">
+              <span class="font-bold font-display text-sm">Jump to Any Page (1–12)</span>
+              <span class="text-[var(--muted-foreground)]">Featuring Mia, Elena &amp; Chef Nico</span>
+            </div>
+            <div id="comic-thumb-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- FULL STORY SCROLL VIEW (ALL 12 UNSTRETCHED PAGES) -->
+        <div id="comic-scroll-view" class="hidden p-4 sm:p-5 space-y-5">
+          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 game-subcard px-3.5 py-2.5 text-xs">
+            <span><strong>Full Story Scroll:</strong> Read all 12 pages straight down. Click any page for full-screen zoom.</span>
+            <button type="button" onclick="setComicView('single')" class="game-btn px-3 py-1 rounded-lg font-bold" style="background:#F7CA44;color:#1F242D;">
+              Back to Single Page Reader
+            </button>
+          </div>
+          <div id="comic-scroll-list" class="max-w-5xl mx-auto space-y-5"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Bridge to Financials & Live Demo -->
+      <div class="game-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="assets/moo-badge.png" alt="Moo" class="w-9 h-9 aspect-square object-contain shrink-0" />
+          <div class="text-xs">
+            <div class="font-bold font-display text-sm">Ready to see how one counter drives ₱1.0M–₱1.5M/mo in souvenir sales?</div>
+            <div class="text-[var(--muted-foreground)]">Test the live quarterly counter demo or explore the Slide 18 financial scenarios.</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchTab('mod4')" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
+            Try Quarterly Counter Demo
+          </button>
+          <button type="button" onclick="switchTab('mod3')" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+            View Financial Projections →
+          </button>
         </div>
       </div>
     </section>
@@ -1130,7 +1301,7 @@
   <!-- UNSTRETCHED FULL-RES LIGHTBOX MODAL -->
   <div id="lightbox-modal" onclick="closeLightbox()"
        class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
-    <div class="game-card max-w-4xl w-full overflow-hidden anim-pop" onclick="event.stopPropagation()">
+    <div class="game-card max-w-5xl w-full overflow-hidden anim-pop" onclick="event.stopPropagation()">
       <div class="px-4 py-2.5 border-b-2 border-[#1F242D] flex items-center justify-between gap-2" style="background:#567CA2;color:#FFFDF7;">
         <span id="lb-caption" class="text-sm font-bold font-display">Concept Render</span>
         <button type="button" onclick="closeLightbox()" class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Close ✕</button>
@@ -1155,7 +1326,10 @@
     selectedDrink: { cubby: '02', name: 'Cloud Matcha', price: 185 },
     selectedCupTeam: 'oink',
     kitchenModule: 'pancake',
-    kitchenCount: 0
+    kitchenCount: 0,
+    comicPage: 1,
+    comicView: 'single',
+    comicAutoTimer: null
   };
 
   // Exact Slide 18 Monthly Sales Matrix (PHP)
@@ -1302,7 +1476,7 @@
       target.classList.add('anim-pop');
       setTimeout(() => target.classList.remove('anim-pop'), 300);
     }
-    const map = { mod1: 'tab-btn-1', mod2: 'tab-btn-2', mod3: 'tab-btn-3', mod4: 'tab-btn-4' };
+    const map = { mod1: 'tab-btn-1', mod2: 'tab-btn-2', mod3: 'tab-btn-3', mod4: 'tab-btn-4', mod5: 'tab-btn-5' };
     document.querySelectorAll('.tab-btn').forEach(b => {
       const act = b.id === map[modId];
       b.setAttribute('aria-selected', act ? 'true' : 'false');
@@ -1314,6 +1488,7 @@
       const vid = document.getElementById('blueprint-video');
       if (vid && !vid.paused && document.pictureInPictureElement !== vid) vid.pause();
     }
+    if (modId !== 'mod5') stopComicAuto();
   }
 
   function openVideoTab() {
@@ -1322,6 +1497,14 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const vid = document.getElementById('blueprint-video');
     if (vid) vid.play().catch(() => {});
+  }
+
+  function openComicTab(pageNum) {
+    playSFX('pop');
+    switchTab('mod5');
+    setComicView('single', false);
+    if (pageNum) setComicPage(pageNum, false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function seekBlueprintVideo(seconds) {
@@ -2109,6 +2292,219 @@
   }
 
   // ============================================================================
+  // TAB 5: 12-PAGE INTERACTIVE STORY COMIC READER (STRICTLY UNSTRETCHED 16:9)
+  // ============================================================================
+  const COMIC_PAGES = [
+    { page: 1,  src: 'assets/comic/comic-01.jpg', title: 'Walk-In Magnet',
+      caption: 'Mia & Mom Elena spot the cheering crowd at Oink & Moo’s open-access Squishy Shop — no indoor playground ticket required to step inside.' },
+    { page: 2,  src: 'assets/comic/comic-02.jpg', title: 'Retail Turned Live Theater',
+      caption: 'Chef Nico welcomes walk-ins to pick a plush character and watch the toy kitchen cook it live, transforming impulse retail into a mini show.' },
+    { page: 3,  src: 'assets/comic/comic-03.jpg', title: 'Step Up to Sunny Side Brunch',
+      caption: 'Mia picks the Piggy Pancake stack and steps right up to the yellow-tiled Pancake Kitchen counter as "Chef Mia."' },
+    { page: 4,  src: 'assets/comic/comic-04.jpg', title: 'Kids Join the Show',
+      caption: 'Mia flips her own piggy pancake squishy with a pink spatula — winning over even practical parents with hands-on participation.' },
+    { page: 5,  src: 'assets/comic/comic-05.jpg', title: 'Sealed Slime Pairing',
+      caption: 'Every plush pairs with a sealed jar of themed play slime ("Maple Gold!") packed tight for clean, mess-free takeout.' },
+    { page: 6,  src: 'assets/comic/comic-06.jpg', title: 'Bell Ring & Takeout Box',
+      caption: 'DING! Chef Nico packs the stack and slime jar into an Oink & Moo takeout box — raising the investor question: "Why would families come back?"' },
+    { page: 7,  src: 'assets/comic/comic-07.jpg', title: 'The Fixed Worktop Secret',
+      caption: 'Chef Nico explains the permanently bolted curved yellow-tiled counter: zero store reconstruction is needed to refresh the menu.' },
+    { page: 8,  src: 'assets/comic/comic-08.jpg', title: 'Lift-Off Modular Hardware',
+      caption: 'Each tabletop toy unit sits on a docking pad with zero permanent wiring, while the next quarterly module stores neatly in the cabinet below.' },
+    { page: 9,  src: 'assets/comic/comic-09.jpg', title: 'Minutes to Swap Themes',
+      caption: 'Out comes the Q1 Pancake Griddle, in clicks the Q2 Ice Cream Swirl Dispenser — changing the entire experience in minutes with zero renovation.' },
+    { page: 10, src: 'assets/comic/comic-10.jpg', title: 'Four Shows a Year (Q1–Q4)',
+      caption: 'Q1 Pancake Kitchen • Q2 Ice Cream Parlour • Q3 Pumpkin Potion Lab • Q4 Christmas Cookie Factory — four collectible launches on one counter.' },
+    { page: 11, src: 'assets/comic/comic-11.jpg', title: 'Built-In Repeat Demand',
+      caption: 'Mia is already excited to come back and turn the cauldron crank for Pumpkin Oink — fresh seasonal magic for kids, one smart counter for the shop.' },
+    { page: 12, src: 'assets/comic/comic-12.jpg', title: 'Repeatable Retail Theater',
+      caption: '"Coming Next Quarter" teasers turn first-time mall walk-ins into four-times-a-year family regulars — powering consistent year-round crowds.' }
+  ];
+
+  function renderComicThumbs() {
+    const grid = document.getElementById('comic-thumb-grid');
+    if (!grid) return;
+    grid.innerHTML = COMIC_PAGES.map(item => `
+      <button type="button" onclick="setComicPage(${item.page})" data-cpage="${item.page}"
+        class="comic-thumb rounded-xl overflow-hidden border-2 border-[#1F242D] bg-[var(--content)] text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+        <div class="relative">
+          <img src="${item.src}" alt="Page ${item.page}: ${item.title}" class="img-natural" loading="lazy" />
+          <span class="comic-thumb-num absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold border border-[#1F242D]" style="background:#FFFDF7;color:#1F242D;">
+            ${String(item.page).padStart(2, '0')}
+          </span>
+        </div>
+        <div class="px-2 py-1.5 text-[11px] font-bold truncate">${item.title}</div>
+      </button>
+    `).join('');
+  }
+
+  function renderComicScroll() {
+    const list = document.getElementById('comic-scroll-list');
+    if (!list) return;
+    list.innerHTML = COMIC_PAGES.map(item => `
+      <article class="rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[var(--content)]" style="box-shadow:0 4px 0 #1F242D;">
+        <div class="px-3.5 py-2 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-subtle)] text-xs">
+          <div class="flex items-center gap-2">
+            <span class="game-pill px-2 py-0.5 font-mono font-bold text-white" style="background:#DE4D33;">Page ${item.page} / 12</span>
+            <span class="font-bold font-display text-sm">${item.title}</span>
+          </div>
+          <button type="button" onclick="openLightbox('${item.src}', 'Page ${item.page} of 12 — ${item.title.replace(/'/g, "\\'")}')"
+            class="game-btn px-2.5 py-1 rounded-lg font-bold bg-[#FFFDF7]" style="color:#1F242D;">Zoom ↗</button>
+        </div>
+        <button type="button" onclick="openLightbox('${item.src}', 'Page ${item.page} of 12 — ${item.title.replace(/'/g, "\\'")}')" class="block w-full cursor-zoom-in">
+          <img src="${item.src}" alt="Page ${item.page} — ${item.title}" class="img-natural" loading="lazy" />
+        </button>
+        <div class="px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)]">${item.caption}</div>
+      </article>
+    `).join('');
+  }
+
+  function setComicPage(pageNum, playSound = true) {
+    const clamped = Math.max(1, Math.min(COMIC_PAGES.length, pageNum));
+    state.comicPage = clamped;
+    const item = COMIC_PAGES[clamped - 1];
+    if (playSound) playSFX('pop');
+
+    const img = document.getElementById('comic-stage-img');
+    const frame = document.getElementById('comic-stage-frame');
+    if (img) {
+      img.src = item.src;
+      img.alt = `Comic Page ${item.page} — ${item.title}`;
+    }
+    if (frame && playSound) {
+      frame.classList.remove('anim-pop');
+      void frame.offsetWidth;
+      frame.classList.add('anim-pop');
+    }
+
+    const pill = document.getElementById('comic-page-pill');
+    const title = document.getElementById('comic-page-title');
+    const cap = document.getElementById('comic-page-caption');
+    if (pill) pill.textContent = `Page ${item.page} / ${COMIC_PAGES.length}`;
+    if (title) title.textContent = item.title;
+    if (cap) cap.textContent = item.caption;
+
+    const prevBtn = document.getElementById('comic-prev-btn');
+    const edgePrev = document.getElementById('comic-edge-prev');
+    const nextBtn = document.getElementById('comic-next-btn');
+    const atStart = clamped === 1;
+    const atEnd = clamped === COMIC_PAGES.length;
+    [prevBtn, edgePrev].forEach(b => {
+      if (!b) return;
+      b.disabled = atStart;
+      b.style.opacity = atStart ? '0.45' : '1';
+    });
+    if (nextBtn) nextBtn.textContent = atEnd ? 'Restart Page 1 ↻' : 'Next Page →';
+
+    document.querySelectorAll('.comic-thumb').forEach(b => {
+      const act = parseInt(b.dataset.cpage, 10) === clamped;
+      b.style.borderColor = act ? '#DE4D33' : '#1F242D';
+      b.style.boxShadow = act ? '0 0 0 3px #F7CA44' : 'none';
+      const badge = b.querySelector('.comic-thumb-num');
+      if (badge) {
+        badge.style.background = act ? '#DE4D33' : '#FFFDF7';
+        badge.style.color = act ? '#FFFFFF' : '#1F242D';
+      }
+    });
+
+    // Preload next page for instant flips
+    if (clamped < COMIC_PAGES.length) {
+      const pre = new Image();
+      pre.src = COMIC_PAGES[clamped].src;
+    }
+  }
+
+  function stepComicPage(delta) {
+    if (delta > 0 && state.comicPage === COMIC_PAGES.length) {
+      setComicPage(1, true);
+      return;
+    }
+    if (delta < 0 && state.comicPage === 1) return;
+    setComicPage(state.comicPage + delta, true);
+  }
+
+  function setComicView(mode, playSound = true) {
+    state.comicView = mode;
+    if (playSound) playSFX('pop');
+    const singleEl = document.getElementById('comic-single-view');
+    const scrollEl = document.getElementById('comic-scroll-view');
+    const btnSingle = document.getElementById('comic-view-single');
+    const btnScroll = document.getElementById('comic-view-scroll');
+    const isSingle = mode === 'single';
+    if (singleEl) singleEl.classList.toggle('hidden', !isSingle);
+    if (scrollEl) scrollEl.classList.toggle('hidden', isSingle);
+    if (btnSingle) { btnSingle.style.background = isSingle ? '#F7CA44' : '#FFFDF7'; }
+    if (btnScroll) { btnScroll.style.background = !isSingle ? '#F7CA44' : '#FFFDF7'; }
+    if (!isSingle) stopComicAuto();
+  }
+
+  function stopComicAuto() {
+    if (state.comicAutoTimer) {
+      clearInterval(state.comicAutoTimer);
+      state.comicAutoTimer = null;
+    }
+    const btn = document.getElementById('comic-auto-btn');
+    if (btn) {
+      btn.textContent = '▶ Auto-Flip';
+      btn.style.background = '#F4A5BA';
+      btn.style.color = '#1F242D';
+    }
+  }
+
+  function toggleComicAuto() {
+    playSFX('pop');
+    if (state.comicAutoTimer) {
+      stopComicAuto();
+      return;
+    }
+    setComicView('single', false);
+    const btn = document.getElementById('comic-auto-btn');
+    if (btn) {
+      btn.textContent = '⏸ Stop Auto-Flip';
+      btn.style.background = '#DE4D33';
+      btn.style.color = '#FFFFFF';
+    }
+    state.comicAutoTimer = setInterval(() => {
+      if (state.activeTab !== 'mod5' || state.comicView !== 'single') {
+        stopComicAuto();
+        return;
+      }
+      const next = state.comicPage >= COMIC_PAGES.length ? 1 : state.comicPage + 1;
+      setComicPage(next, false);
+    }, 6500);
+  }
+
+  function openCurrentComicLightbox() {
+    const item = COMIC_PAGES[state.comicPage - 1];
+    if (!item) return;
+    openLightbox(item.src, `Page ${item.page} of ${COMIC_PAGES.length} — ${item.title}`);
+  }
+
+  function initComicInteractions() {
+    document.addEventListener('keydown', (e) => {
+      const lbOpen = !document.getElementById('lightbox-modal').classList.contains('hidden');
+      if (e.key === 'Escape' && lbOpen) { closeLightbox(); return; }
+      if (lbOpen || state.activeTab !== 'mod5' || state.comicView !== 'single') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepComicPage(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepComicPage(-1); }
+    });
+
+    const stage = document.getElementById('comic-stage-frame');
+    if (stage) {
+      let startX = null;
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (startX === null || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 45) stepComicPage(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+  }
+
+  // ============================================================================
   // INIT
   // ============================================================================
   function init() {
@@ -2122,6 +2518,10 @@
     selectCupTeam('oink');
     setKitchenModule('pancake');
     updateTeamScoreboard();
+    renderComicThumbs();
+    renderComicScroll();
+    setComicPage(1, false);
+    initComicInteractions();
 
     const canvas = document.getElementById('floorplan-canvas');
     canvas.addEventListener('click', handleCanvasClick);

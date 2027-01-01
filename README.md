@@ -3,7 +3,7 @@
 Interactive business optimization simulator, chibi crowd floorplan, Day-1 AI tech stack blueprint, playable storefront & event concierge prototypes, and Blueprint Video Overview for **Oink & Moo Playtown & Café** at **Robinsons Manila** (Level 4 Midtown Wing, Unit 081–087, 363.78 m²).
 
 * **Live GitHub Pages Site (Full AI Command Center):** https://dsingson5.github.io/oink-and-moo-ai/
-* **Investor-Only Pitch Deck (No AI Integration):** https://dsingson5.github.io/oink-and-moo-ai/investor.html
+* **Investor-Only Pitch Deck (No AI Integration, includes 5:47 Video & 12-Page Story Comic):** https://dsingson5.github.io/oink-and-moo-ai/investor.html
 
 ## What's Inside
 
