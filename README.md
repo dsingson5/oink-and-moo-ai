@@ -1,9 +1,8 @@
 # Oink & Moo Playtown & Café — AI Command Center
 
-Interactive business optimization simulator, chibi crowd floorplan, Day-1 AI tech stack blueprint, playable storefront & event concierge prototypes, and NotebookLM Blueprint Video Overview for **Oink & Moo Playtown & Café** at **Robinsons Manila** (Level 4 Midtown Wing, Unit 081–087, 363.78 m²).
+Interactive business optimization simulator, chibi crowd floorplan, Day-1 AI tech stack blueprint, playable storefront & event concierge prototypes, and Blueprint Video Overview for **Oink & Moo Playtown & Café** at **Robinsons Manila** (Level 4 Midtown Wing, Unit 081–087, 363.78 m²).
 
 * **Live GitHub Pages Site:** https://dsingson5.github.io/oink-and-moo-ai/
-* **NotebookLM Source Hub:** https://notebooklm.link.google/RqsxCevKkb2K
 
 ## What's Inside
 
@@ -19,4 +18,4 @@ Interactive business optimization simulator, chibi crowd floorplan, Day-1 AI tec
 4. **Taglish AI Event Concierge**
    - Interactive Messenger/Viber simulator handling Taglish birthday quotes, April 2027 space yield protection, GCash deposit confirmation, and automatic kitchen & squishy-favor run sheets.
 5. **Blueprint Video Overview (`assets/blueprint-video.mp4` — 5:47 HD)**
-   - Embedded **Oink & Moo Mini-Cinema** player featuring *"Oink & Moo: The Blueprint of Experiential Retail"* (exported from NotebookLM and remuxed with `+faststart` for instant streaming), complete with clickable chapter jumps, playback speed controls, Picture-in-Picture mode, and direct link to [NotebookLM](https://notebooklm.link.google/RqsxCevKkb2K).
+   - Embedded **Oink & Moo Mini-Cinema** player featuring *"Oink & Moo: The Blueprint of Experiential Retail"* (fast-start streaming HD), complete with clickable chapter jumps, playback speed controls, Picture-in-Picture mode, and MP4 download.
