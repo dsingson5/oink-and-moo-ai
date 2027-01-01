@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oink &amp; Moo — AI Optimization, Economics &amp; Interactive Prototype</title>
+  <meta name="description" content="Interactive unit economics simulator, Day-1 AI tech stack blueprint, and playable storefront & event concierge prototypes for Oink & Moo Playtown & Café at Robinsons Manila." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23DD4E34' stroke='%231E293B' stroke-width='3'/%3E%3Cellipse cx='32' cy='35' rx='17' ry='15' fill='%23F8E7C9' stroke='%231E293B' stroke-width='2.5'/%3E%3Cellipse cx='32' cy='39' rx='7.5' ry='5.5' fill='%23F3A6B8' stroke='%231E293B' stroke-width='2'/%3E%3Ccircle cx='25' cy='32' r='2.4' fill='%231E293B'/%3E%3Ccircle cx='39' cy='32' r='2.4' fill='%231E293B'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Standalone GitHub Pages Theme Tokens (Oink & Moo Warm Buttercream Light + Midnight Dark) */
+    :root {
+      --background: #FAF5E8;
+      --card: #FFFFFF;
+      --content: #F3EAD6;
+      --border: #DFD2B8;
+      --card-border: #E8DEC8;
+      --foreground: #1C2738;
+      --muted-foreground: #54647B;
+      --primary: #DD4E34;
+      --primary-foreground: #FFFFFF;
+      --success: #0F9D68;
+      --warning: #D97706;
+      --error: #DC2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0F172A;
+      --card: #182235;
+      --content: #223047;
+      --border: #334155;
+      --card-border: #2B3A52;
+      --foreground: #F8FAFC;
+      --muted-foreground: #94A3B8;
+      --primary: #F9735B;
+      --primary-foreground: #FFFFFF;
+      --success: #34D399;
+      --warning: #FBBF24;
+      --error: #F87171;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3 {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.01em;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Smooth custom animations & 3D transforms */
+    * { box-sizing: border-box; }
+    .arch-node rect { transition: filter 0.2s ease, stroke-width 0.2s ease; }
+    .arch-node:hover rect { filter: brightness(1.06); stroke-width: 2.8; }
+    .arch-active rect { stroke-width: 3.4 !important; filter: drop-shadow(0 0 6px rgba(245,158,11,0.45)); }
+    .toy-clickable { cursor: pointer; transition: transform 0.2s ease; }
+    .toy-clickable:hover { transform: scale(1.03); }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes wiggleEar {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @keyframes pancakeFlip {
+      0%   { transform: translateY(0) rotateX(0deg) scale(1); }
+      20%  { transform: translateY(-18px) rotateX(45deg) scale(1.06); }
+      50%  { transform: translateY(-76px) rotateX(190deg) scale(1.12); }
+      82%  { transform: translateY(-8px) rotateX(350deg) scale(1.03); }
+      92%  { transform: translateY(3px) rotateX(360deg) scale(0.95, 1.05); }
+      100% { transform: translateY(0) rotateX(360deg) scale(1); }
+    }
+    @keyframes butterPop {
+      0%   { transform: translateY(0) scale(1); }
+      45%  { transform: translateY(-92px) rotate(180deg) scale(1.15); }
+      85%  { transform: translateY(2px) rotate(360deg) scale(0.9); }
+      100% { transform: translateY(0) rotate(360deg) scale(1); }
+    }
+    @keyframes sizzleRise {
+      0%   { opacity: 0; transform: translateY(4px) scale(0.6); }
+      35%  { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.2); }
+    }
+    @keyframes slimeFlow {
+      0%   { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes bubbleFloat {
+      0%   { opacity: 0; transform: translateY(6px) scale(0.4); }
+      40%  { opacity: 0.9; }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+    }
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(16deg); }
+      30% { transform: rotate(-16deg); }
+      45% { transform: rotate(12deg); }
+      60% { transform: rotate(-10deg); }
+      75% { transform: rotate(5deg); }
+    }
+    @keyframes receiptPrint {
+      0%   { max-height: 0; opacity: 0.4; transform: translateY(-10px); }
+      100% { max-height: 520px; opacity: 1; transform: translateY(0); }
+    }
+    @keyframes packetDash {
+      to { stroke-dashoffset: -36; }
+    }
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes typingDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.5); }
+    }
+    @keyframes cubbyGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      50%      { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.25); }
+    }
+
+    .anim-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .anim-wiggle:hover { animation: wiggleEar 0.45s ease-in-out; }
+    .anim-pancake { animation: pancakeFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+    .anim-butter  { animation: butterPop 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-bell    { animation: bellRing 0.65s ease-in-out; transform-origin: top center; }
+    .anim-receipt { animation: receiptPrint 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; overflow: hidden; }
+    .anim-pop     { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .flow-line    { stroke-dasharray: 6 6; animation: packetDash 1.4s linear infinite; }
+
+    /* 3D Cubby Door */
+    .cubby-scene { perspective: 520px; }
+    .cubby-door {
+      transform-origin: left center;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      backface-visibility: hidden;
+    }
+    .cubby-open .cubby-door { transform: rotateY(-108deg); }
+    .cubby-ready { animation: cubbyGlow 1.6s ease-in-out infinite; }
+
+    /* Thermal serrated bottom edge */
+    .receipt-paper {
+      position: relative;
+      background: #FFFDF7;
+      color: #1F2937;
+      border: 1px dashed #D6CFC2;
+    }
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -6px; height: 6px;
+      background: linear-gradient(135deg, #FFFDF7 33.33%, transparent 33.33%) 0 0,
+                  linear-gradient(225deg, #FFFDF7 33.33%, transparent 33.33%) 0 0;
+      background-size: 10px 10px;
+      background-repeat: repeat-x;
+    }
+
+    /* Oven tray slide */
+    .oven-tray {
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+    .oven-open .oven-tray { transform: translateY(34px) scale(1.06); }
+
+    /* Custom range slider polish */
+    input[type="range"] {
+      height: 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Toggle switch */
+    .toggle-track {
+      width: 40px; height: 22px; border-radius: 999px;
+      position: relative; transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-thumb {
+      width: 16px; height: 16px; border-radius: 999px;
+      background: #ffffff;
+      position: absolute; top: 3px; left: 3px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .toggle-on .toggle-thumb { transform: translateX(18px); }
+
+    /* Hide scrollbar cleanly on horizontal tab strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Typing dots */
+    .typing-dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; animation: typingDot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Confetti particles */
+    .confetti-bit {
+      position: fixed; pointer-events: none; z-index: 9999;
+      width: 8px; height: 8px; border-radius: 2px;
+      animation: confettiFall 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- TOP STICKY BRAND HEADER & NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Identity with Interactive Mascots -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center -space-x-2 shrink-0">
+            <!-- Oink Mascot SVG -->
+            <button type="button" onclick="voteTeam('oink', event)" title="Click to cheer Team Oink!"
+              class="anim-wiggle w-10 h-10 rounded-full focus:outline-none cursor-pointer transition-transform active:scale-90" aria-label="Cheer Team Oink">
+              <svg viewBox="0 0 64 64" class="w-10 h-10 drop-shadow-sm">
+                <circle cx="32" cy="32" r="30" fill="#DD4E34" stroke="#1E293B" stroke-width="2.5"/>
+                <path d="M16 25 C12 15, 22 14, 24 21 Z" fill="#F8E7C9" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M48 25 C52 15, 42 14, 40 21 Z" fill="#F8E7C9" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+                <ellipse cx="32" cy="35" rx="17" ry="15" fill="#F8E7C9" stroke="#1E293B" stroke-width="2.2"/>
+                <circle cx="25" cy="32" r="2.2" fill="#1E293B"/>
+                <circle cx="39" cy="32" r="2.2" fill="#1E293B"/>
+                <ellipse cx="32" cy="39" rx="7.5" ry="5.5" fill="#F3A6B8" stroke="#1E293B" stroke-width="2"/>
+                <circle cx="29.5" cy="39" r="1.4" fill="#1E293B"/>
+                <circle cx="34.5" cy="39" r="1.4" fill="#1E293B"/>
+              </svg>
+            </button>
+            <!-- Moo Mascot SVG -->
+            <button type="button" onclick="voteTeam('moo', event)" title="Click to cheer Team Moo!"
+              class="anim-wiggle w-10 h-10 rounded-full focus:outline-none cursor-pointer transition-transform active:scale-90" aria-label="Cheer Team Moo">
+              <svg viewBox="0 0 64 64" class="w-10 h-10 drop-shadow-sm">
+                <circle cx="32" cy="32" r="30" fill="#50739A" stroke="#1E293B" stroke-width="2.5"/>
+                <path d="M21 18 C19 12, 24 11, 25 17" fill="#F8E7C9" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M43 18 C45 12, 40 11, 39 17" fill="#F8E7C9" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="14" cy="27" rx="5.5" ry="3.2" transform="rotate(-20 14 27)" fill="#F8E7C9" stroke="#1E293B" stroke-width="2"/>
+                <ellipse cx="50" cy="27" rx="5.5" ry="3.2" transform="rotate(20 50 27)" fill="#F8E7C9" stroke="#1E293B" stroke-width="2"/>
+                <rect x="17" y="19" width="30" height="28" rx="13" fill="#F8E7C9" stroke="#1E293B" stroke-width="2.2"/>
+                <path d="M35 20 C42 20, 46 25, 45 31 C40 32, 34 28, 35 20 Z" fill="#1E293B"/>
+                <circle cx="25" cy="30" r="2.1" fill="#1E293B"/>
+                <circle cx="39" cy="30" r="2.1" fill="#1E293B"/>
+                <ellipse cx="32" cy="40" rx="11" ry="6.5" fill="#F5D3A8" stroke="#1E293B" stroke-width="2"/>
+                <circle cx="28" cy="40" r="1.5" fill="#1E293B"/>
+                <circle cx="36" cy="40" r="1.5" fill="#1E293B"/>
+              </svg>
+            </button>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Oink &amp; Moo — AI Command Center</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Robinsons Manila • L4 Midtown Wing (Unit 081–087, 363.78 m²) • Opening Mar 2027</p>
+          </div>
+        </div>
+
+        <!-- Live Synchronized Executive Pill -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+            <span class="text-[var(--muted-foreground)]">Simulated Monthly Sales:</span>
+            <span id="hdr-rev" class="font-bold font-mono tabular-nums text-[var(--foreground)]">₱3,457,930</span>
+            <span id="hdr-ai-badge" class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--content)] text-[var(--success)]">AI ON</span>
+          </div>
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+            <span class="font-semibold" style="color:#EC4899;">Oink <span id="hdr-oink-pct">52%</span></span>
+            <div class="w-16 h-2 rounded-full overflow-hidden flex bg-[var(--content)]">
+              <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F472B6;"></div>
+              <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#50739A;"></div>
+            </div>
+            <span class="font-semibold" style="color:#50739A;"><span id="hdr-moo-pct">48%</span> Moo</span>
+          </div>
+          <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:opacity-85 cursor-pointer"
+            title="Toggle synthesized toy diner sound effects">
+            SFX: ON
+          </button>
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:opacity-85 cursor-pointer"
+            title="Switch between Warm Light and Midnight Dark mode">
+            Dark Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Module Tabs -->
+      <nav class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Command Center Modules">
+        <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1')"
+          class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border">
+          1. Floorplan &amp; Unit Economics
+        </button>
+        <button id="tab-btn-2" role="tab" aria-selected="false" onclick="switchTab('mod2')"
+          class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border">
+          2. Day-1 AI Stack &amp; Budget
+        </button>
+        <button id="tab-btn-3a" role="tab" aria-selected="false" onclick="switchTab('mod3a')"
+          class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border">
+          3A. Playable Kiosk &amp; Toy Kitchen
+        </button>
+        <button id="tab-btn-3b" role="tab" aria-selected="false" onclick="switchTab('mod3b')"
+          class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border">
+          3B. Taglish AI Event Concierge
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-5">
+
+    <!-- ================================================================== -->
+    <!-- MODULE 1: THROUGHPUT, FLOORPLAN & UNIT ECONOMICS SIMULATOR         -->
+    <!-- ================================================================== -->
+    <section id="panel-mod1" class="module-panel space-y-4">
+
+      <!-- Preset & Wave Controls -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Slide 18 Preset:</span>
+          <button onclick="applyPreset('adverse')" data-preset="adverse" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer transition-all">Adverse (₱2.33M)</button>
+          <button onclick="applyPreset('conservative')" data-preset="conservative" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer transition-all">Conservative (₱3.46M)</button>
+          <button onclick="applyPreset('optimistic')" data-preset="optimistic" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer transition-all">Optimistic (₱5.05M)</button>
+          <button onclick="applyPreset('ai_max')" data-preset="ai_max" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer transition-all">AI-Optimized Target</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleAllAI(false)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] hover:opacity-80 cursor-pointer">All AI Off</button>
+          <button onclick="toggleAllAI(true)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">Enable Full AI Suite</button>
+        </div>
+      </div>
+
+      <!-- LIVE FLOORPLAN PHYSICS SIMULATOR (Unit 081-087) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">Live Unit 081–087 Crowd &amp; Queue Simulator (363.78 m² • 47m Frontage)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Watch Cinema 6 &amp; 7 foot traffic hit the 3.62m Sunny Side Brunch counter. Toggle <strong>AI Virtual Queue</strong> below to stop walk-away losses.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sim-time-mode" onchange="changeSimMode(this.value)"
+              class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="cinema">Sat 3:15 PM — Cinema 6 &amp; 7 Let-Out</option>
+              <option value="morning">Tue 9:00 AM — UPM / PGH Coffee Rush</option>
+              <option value="rainy">Thu 3:30 PM — Condo Rainy Afternoon</option>
+              <option value="party">Sun 1:00 PM — Birthday Party + Walk-ins</option>
+            </select>
+            <button onclick="triggerCinemaWave()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-transform active:scale-95 text-white"
+              style="background:#DD4E34;">
+              Trigger Cinema Exit Burst (+32)
+            </button>
+            <button id="sim-pause-btn" onclick="toggleSimPause()"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] cursor-pointer">
+              Pause
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Wrapper -->
+        <div class="w-full overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+          <canvas id="floorplan-canvas" class="block w-full" style="min-width:640px;height:270px;"></canvas>
+        </div>
+
+        <!-- Live Telemetry Strip under Floorplan -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Brunch Queue</div>
+            <div id="sim-q-len" class="text-base font-bold font-mono tabular-nums mt-0.5">3 guests</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Virtual Queue Active</div>
+            <div id="sim-vq-len" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">0 browsing</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Live Walk-Aways</div>
+            <div id="sim-lost-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--error)]">0 lost</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Orders Served (Sim)</div>
+            <div id="sim-served-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">0 served</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] col-span-2 sm:col-span-1">
+            <div class="text-[var(--muted-foreground)]">Lounge QR Pings</div>
+            <div id="sim-lounge-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5" style="color:#D97706;">0 orders</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO-COLUMN WORKSPACE: CONTROLS LEFT, ANALYTICS RIGHT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- LEFT: AI SWITCHES & ASSUMPTION SLIDERS -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- 5 AI Optimization Levers -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">AI Optimization Levers</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">Click to toggle live impact</span>
+            </div>
+            <div id="ai-levers-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Physical & Commercial Sliders -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+            <h3 class="text-sm font-bold">Counter &amp; Store Capacity Stress-Test</h3>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Manual Brunch Show Time / Order</span>
+                <span id="lbl-show-mins" class="font-mono font-semibold">3.5 min</span>
+              </div>
+              <input id="sl-show-mins" type="range" min="1.5" max="6.0" step="0.5" value="3.5" oninput="recalcEconomics()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Avg. Souvenir / Brunch Box Basket</span>
+                <span id="lbl-basket" class="font-mono font-semibold">₱750</span>
+              </div>
+              <input id="sl-basket" type="range" min="450" max="1200" step="25" value="750" oninput="recalcEconomics()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Daily L4 Mall Walk-By Traffic (Cinemas 6 &amp; 7)</span>
+                <span id="lbl-walkby" class="font-mono font-semibold">1,850 / day</span>
+              </div>
+              <input id="sl-walkby" type="range" min="900" max="3200" step="50" value="1850" oninput="recalcEconomics()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Active Chefs at 3.62m Brunch Counter</span>
+                <span id="lbl-chefs" class="font-mono font-semibold">1 Chef</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button id="btn-chef-1" onclick="setChefs(1)" class="py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">1 Chef (Base Payroll)</button>
+                <button id="btn-chef-2" onclick="setChefs(2)" class="py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">2 Chefs (+₱22k/mo)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Base Café Tx/Day</span>
+                  <span id="lbl-cafe-tx" class="font-mono font-semibold">115</span>
+                </div>
+                <input id="sl-cafe-tx" type="range" min="60" max="220" step="5" value="115" oninput="recalcEconomics()" class="w-full accent-[var(--primary)]" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Base Events / Mo</span>
+                  <span id="lbl-events" class="font-mono font-semibold">19</span>
+                </div>
+                <input id="sl-events" type="range" min="6" max="30" step="1" value="19" oninput="recalcEconomics()" class="w-full accent-[var(--primary)]" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: BOTTLENECK DIAGNOSTIC, 4 REVENUE STREAMS & P&L COMPARISON -->
+        <div class="lg:col-span-7 space-y-4">
+
+          <!-- Sunny Side Brunch Counter Bottleneck Meter -->
+          <div id="bottleneck-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">3.62m Sunny Side Brunch Counter Stress-Test</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Weekend Cinema Rush Peak Hour Demand vs. Physical Chef Throughput</p>
+              </div>
+              <span id="bn-status-pill" class="px-2.5 py-1 rounded-full text-xs font-bold">Healthy</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Peak Hr Demand</div>
+                <div id="bn-peak-dem" class="text-base font-bold font-mono tabular-nums mt-0.5">16.4 / hr</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Max Capacity</div>
+                <div id="bn-max-cap" class="text-base font-bold font-mono tabular-nums mt-0.5">26.0 / hr</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Peak Queue Wait</div>
+                <div id="bn-wait" class="text-base font-bold font-mono tabular-nums mt-0.5">4.2 min</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Lost Walk-Aways/Mo</div>
+                <div id="bn-lost" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--error)]">₱18,500</div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Weekend Peak Counter Load</span>
+                <span id="bn-load-pct" class="font-mono font-semibold text-[var(--foreground)]">63%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-[var(--content)] overflow-hidden">
+                <div id="bn-load-bar" class="h-full rounded-full transition-all duration-500" style="width:63%;background:#10B981;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Revenue Pillars vs Slide 18 Targets -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Monthly Sales by Stream vs. Slide 18 Targets</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">Marker = Conservative • Bar Max = Optimistic</span>
+            </div>
+            <div id="revenue-bars" class="space-y-3"></div>
+          </div>
+
+          <!-- Baseline vs AI-Optimized P&L Waterfall + ROI -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Illustrative Monthly P&amp;L &amp; AI Return on Spend</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Includes estimated Robinsons rent/CUSA (₱673k), stream COGS, payroll, utilities &amp; live Module 2 AI OpEx</p>
+              </div>
+              <div class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs font-bold">
+                AI ROI: <span id="pnl-roi" class="font-mono text-[var(--success)]">15.2x</span>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Bar Chart: Baseline vs AI-Optimized -->
+            <div id="pnl-svg-wrap" class="w-full overflow-x-auto"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs pt-1">
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Total Monthly Sales</div>
+                <div id="pnl-total-rev" class="text-sm font-bold font-mono tabular-nums mt-0.5">₱4,120,000</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Monthly AI Stack Cost</div>
+                <div id="pnl-ai-cost" class="text-sm font-bold font-mono tabular-nums mt-0.5">₱42,500</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Est. Monthly Net Profit</div>
+                <div id="pnl-ebitda" class="text-sm font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱1,210,000</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Incremental AI Profit</div>
+                <div id="pnl-ai-lift" class="text-sm font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">+₱540,000/mo</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- MODULE 2: DAY-1 AI TECH STACK, ARCHITECTURE & BUDGET BLUEPRINT     -->
+    <!-- ================================================================== -->
+    <section id="panel-mod2" class="module-panel hidden space-y-4">
+
+      <!-- Budget KPI Banner (Synced with Module 1!) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">One-Time Setup CapEx</div>
+          <div id="m2-capex" class="text-xl font-bold font-mono tabular-nums mt-1">₱118,000</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Kiosk UI, printers, flows &amp; sensors</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Monthly AI SaaS &amp; API OpEx</div>
+          <div id="m2-opex" class="text-xl font-bold font-mono tabular-nums mt-1">₱42,500</div>
+          <div id="m2-opex-pct" class="text-xs text-[var(--success)] mt-0.5">1.23% of conservative sales</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Est. Monthly Profit Lift</div>
+          <div id="m2-lift" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--success)]">+₱515,000</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Added margin + waste saved</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">CapEx Payback Period</div>
+          <div id="m2-payback" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--primary)]">7 days</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Zero custom mobile app required</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE ANIMATED ARCHITECTURE DIAGRAM -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Zero-App AI Architecture (PH-Native Messaging + Cloud POS)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any node below to inspect data flow, vendor options, and PH Data Privacy Act safeguards.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] font-medium">GCash • Maya • Viber • Messenger Ready</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-8 overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-2">
+            <svg id="arch-svg" viewBox="0 0 760 320" class="w-full" style="min-width:600px;height:300px;">
+              <!-- Column Headers -->
+              <text x="105" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted-foreground)">1. GUEST TOUCHPOINTS</text>
+              <text x="380" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted-foreground)">2. AI ORCHESTRATION LAYER</text>
+              <text x="655" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted-foreground)">3. STORE EXECUTION</text>
+
+              <!-- Animated Data Flow Connections -->
+              <g fill="none" stroke-width="2.2" opacity="0.75">
+                <path d="M195 72 C240 72, 240 72, 285 72" stroke="#EC4899" class="flow-line"/>
+                <path d="M195 138 C240 138, 240 72, 285 72" stroke="#F59E0B" class="flow-line"/>
+                <path d="M195 138 C240 138, 240 138, 285 138" stroke="#F59E0B" class="flow-line"/>
+                <path d="M195 204 C240 204, 240 204, 285 204" stroke="#3B82F6" class="flow-line"/>
+                <path d="M195 270 C240 270, 240 270, 285 270" stroke="#10B981" class="flow-line"/>
+
+                <path d="M475 72 C520 72, 520 72, 565 72" stroke="#EC4899" class="flow-line"/>
+                <path d="M475 138 C520 138, 520 138, 565 138" stroke="#F59E0B" class="flow-line"/>
+                <path d="M475 204 C520 204, 520 204, 565 204" stroke="#3B82F6" class="flow-line"/>
+                <path d="M475 270 C520 270, 520 270, 565 270" stroke="#10B981" class="flow-line"/>
+                <path d="M475 138 C520 138, 520 72, 565 72" stroke="#F59E0B" class="flow-line" opacity="0.45"/>
+              </g>
+
+              <!-- Touchpoint Nodes -->
+              <g class="arch-node cursor-pointer" data-arch="kiosk" onclick="inspectArch('kiosk')">
+                <rect x="18" y="46" width="177" height="52" rx="10" fill="var(--card)" stroke="#EC4899" stroke-width="2"/>
+                <text x="106" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Pick Your Sip Kiosk</text>
+                <text x="106" y="86" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Storefront + Cubbies</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="qr" onclick="inspectArch('qr')">
+                <rect x="18" y="112" width="177" height="52" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="2"/>
+                <text x="106" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Brunch &amp; Lounge QR</text>
+                <text x="106" y="152" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Virtual Q + Table Order</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="messaging" onclick="inspectArch('messaging')">
+                <rect x="18" y="178" width="177" height="52" rx="10" fill="var(--card)" stroke="#3B82F6" stroke-width="2"/>
+                <text x="106" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Messenger / Viber / IG</text>
+                <text x="106" y="218" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Events + Team Loyalty</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="signals" onclick="inspectArch('signals')">
+                <rect x="18" y="244" width="177" height="52" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="2"/>
+                <text x="106" y="267" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Cinema 6/7 + Sensors</text>
+                <text x="106" y="284" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Showtimes &amp; Anon Count</text>
+              </g>
+
+              <!-- AI Layer Nodes -->
+              <g class="arch-node cursor-pointer" data-arch="ai_upsell" onclick="inspectArch('ai_upsell')">
+                <rect x="285" y="46" width="190" height="52" rx="10" fill="var(--card)" stroke="#EC4899" stroke-width="2"/>
+                <text x="380" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Context Upsell Engine</text>
+                <text x="380" y="86" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Time • Weather • Movie</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="ai_queue" onclick="inspectArch('ai_queue')">
+                <rect x="285" y="112" width="190" height="52" rx="10" fill="var(--card)" stroke="#F59E0B" stroke-width="2"/>
+                <text x="380" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Showtime &amp; Slip AI</text>
+                <text x="380" y="152" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Queue ETA + Story Card</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="ai_concierge" onclick="inspectArch('ai_concierge')">
+                <rect x="285" y="178" width="190" height="52" rx="10" fill="var(--card)" stroke="#3B82F6" stroke-width="2"/>
+                <text x="380" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Taglish Event &amp; CRM AI</text>
+                <text x="380" y="218" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Quotes • Yield • B-Days</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="ai_forecast" onclick="inspectArch('ai_forecast')">
+                <rect x="285" y="244" width="190" height="52" rx="10" fill="var(--card)" stroke="#10B981" stroke-width="2"/>
+                <text x="380" y="267" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Demand &amp; Prep Brain</text>
+                <text x="380" y="284" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">SKU • Shift • Stop-Rate</text>
+              </g>
+
+              <!-- Store Execution Nodes -->
+              <g class="arch-node cursor-pointer" data-arch="pos" onclick="inspectArch('pos')">
+                <rect x="565" y="46" width="177" height="52" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+                <text x="653" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Cloud POS &amp; KDS</text>
+                <text x="653" y="86" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">GCash / Maya / Cubby</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="printer" onclick="inspectArch('printer')">
+                <rect x="565" y="112" width="177" height="52" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+                <text x="653" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Chef Slip Printer</text>
+                <text x="653" y="152" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">₱2 Keepsake Story Card</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="calendar" onclick="inspectArch('calendar')">
+                <rect x="565" y="178" width="177" height="52" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+                <text x="653" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Events &amp; Run Sheets</text>
+                <text x="653" y="218" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Deposits + Kitchen Prep</text>
+              </g>
+              <g class="arch-node cursor-pointer" data-arch="staff" onclick="inspectArch('staff')">
+                <rect x="565" y="244" width="177" height="52" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+                <text x="653" y="267" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Staff Alerts &amp; Coach</text>
+                <text x="653" y="284" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Demo Waves + Rehearsal</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Architecture Inspector Detail Card -->
+          <div id="arch-inspector" class="lg:col-span-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <span id="arch-tag" class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-[var(--card)] border border-[var(--border)]">AI Orchestration</span>
+              <h3 id="arch-title" class="text-base font-bold">Showtime &amp; Keepsake Slip AI</h3>
+              <p id="arch-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Manages the Sunny Side Brunch virtual queue so guests pre-select their squishy, slime colors, and child's name on their phone—then triggers a thermal printer behind the yellow counter to print a personalized ₱2 Chef Story Card as the chef rings the bell.
+              </p>
+              <div class="pt-1 space-y-1.5 text-xs">
+                <div><span class="font-semibold">PH-Ready Stack:</span> <span id="arch-stack" class="text-[var(--muted-foreground)]">Web QR Queue + LLM API + Epson TM-m30III Thermal Printer</span></div>
+                <div><span class="font-semibold">Privacy Guardrail:</span> <span id="arch-privacy" class="text-[var(--muted-foreground)]">First name only; auto-purged unless parent opts into birthday loyalty.</span></div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">Target Launch Phase</span>
+              <span id="arch-phase" class="font-semibold text-[var(--primary)]">Launch Day (March 2027)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE STACK CONFIGURATOR + TIMELINE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Stack Builder Cards -->
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Interactive AI Stack &amp; Budget Configurator (PHP)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Toggle tools on/off—monthly OpEx automatically syncs into Module 1's P&amp;L.</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button onclick="filterStackPhase('all')" data-sphase="all" class="sphase-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-semibold cursor-pointer">All</button>
+              <button onclick="filterStackPhase('pre')" data-sphase="pre" class="sphase-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-semibold cursor-pointer">Pre-Open</button>
+              <button onclick="filterStackPhase('launch')" data-sphase="launch" class="sphase-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-semibold cursor-pointer">Day 1</button>
+              <button onclick="filterStackPhase('scale')" data-sphase="scale" class="sphase-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-semibold cursor-pointer">M2–6</button>
+            </div>
+          </div>
+          <div id="stack-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- March 2027 Roadmap & Guardrails -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold">2027 Rollout Roadmap (Slide 19 Sync)</h3>
+            <div class="space-y-3 text-xs">
+              <div class="pl-3 border-l-2" style="border-color:#DD4E34;">
+                <div class="font-bold">Jan–Feb 2027 • Build &amp; Rehearse</div>
+                <p class="text-[var(--muted-foreground)] mt-0.5">Deploy AI Theatrical Staff Coach during hiring; launch Taglish Event Concierge to pre-book Mar–May birthdays; run Team Oink vs. Moo waitlist.</p>
+              </div>
+              <div class="pl-3 border-l-2" style="border-color:#F59E0B;">
+                <div class="font-bold">March 2027 • Grand Opening</div>
+                <p class="text-[var(--muted-foreground)] mt-0.5">Go live with context-aware Pick Your Sip kiosk, Brunch Virtual Queue + ₱2 Chef Story Slips, and Parent's Lounge QR + 15-min exit countdown.</p>
+              </div>
+              <div class="pl-3 border-l-2" style="border-color:#50739A;">
+                <div class="font-bold">Q2–Q3 2027 • Optimize &amp; Swap</div>
+                <p class="text-[var(--muted-foreground)] mt-0.5">Enable Cinema 6/7 wave alerts, perishable/SKU forecasting for Ice Cream &amp; Pumpkin Potion swaps, and anonymized footfall analytics for Branch 2 pitch.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">Non-Negotiable AI Guardrails</h3>
+            <div class="space-y-2 text-xs text-[var(--muted-foreground)]">
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <strong class="text-[var(--foreground)]">1. Keep Humans on Stage:</strong> AI manages queues &amp; slips invisibly—never replace the smiling chef flipping pancakes or ringing the bell.
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <strong class="text-[var(--foreground)]">2. PH Data Privacy Act (Kids):</strong> Zero facial recognition, zero stored child video, explicit parent opt-in for birthday CRM.
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <strong class="text-[var(--foreground)]">3. Zero Custom App Bloat:</strong> Run everything through QR web flows, Messenger, Viber, and GCash/Maya.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- MODULE 3A: PLAYABLE PICK YOUR SIP KIOSK & SUNNY SIDE BRUNCH        -->
+    <!-- ================================================================== -->
+    <section id="panel-mod3a" class="module-panel hidden space-y-4">
+
+      <!-- Context-Aware AI Environment Switcher -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold">Interactive Storefront Prototype — Try Both Experiences Live!</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Switch the mall context to see how the AI adapts kiosk promos, upsells, and pickup estimates in real time.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setKioskContext('morning')" data-kctx="morning" class="kctx-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer">8:30 AM • UPM / PGH</button>
+          <button onclick="setKioskContext('cinema')" data-kctx="cinema" class="kctx-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer">3:10 PM • Cinema 6/7</button>
+          <button onclick="setKioskContext('rainy')" data-kctx="rainy" class="kctx-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer">4:00 PM • Rainy Condo</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- LEFT: PICK YOUR SIP KIOSK + 3D CUBBIES + TEAM OINK VS MOO -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider" style="color:#DD4E34;">Storefront Touchscreen</span>
+              <h3 class="text-base font-bold">Pick Your Sip &amp; Takeaway Cubbies</h3>
+            </div>
+            <div id="kiosk-ctx-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--card-border)]">Cinema Rush AI Active</div>
+          </div>
+
+          <!-- AI Context Recommendation Banner -->
+          <div id="kiosk-ai-banner" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-xs flex items-start justify-between gap-3">
+            <div class="space-y-0.5">
+              <div id="kiosk-ai-title" class="font-bold text-[var(--foreground)]">Movie starts in 14 mins? Skip the line!</div>
+              <div id="kiosk-ai-sub" class="text-[var(--muted-foreground)]">AI suggests Express Matcha Latte + Mini Squishy Combo — ready in Cubby 02 in 2 mins.</div>
+            </div>
+            <button onclick="applyAiKioskCombo()" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Apply</button>
+          </div>
+
+          <!-- Drink Selection Grid -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectDrink('01','Iced Barn Latte',165,'coffee')" data-drink="01"
+              class="drink-card p-2.5 rounded-xl border text-left transition-all cursor-pointer">
+              <div class="text-xs font-bold" style="color:#50739A;">01 COFFEE</div>
+              <div class="text-xs font-semibold mt-1">Iced Barn Latte</div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5">₱165</div>
+            </button>
+            <button onclick="selectDrink('02','Cloud Matcha',185,'matcha')" data-drink="02"
+              class="drink-card p-2.5 rounded-xl border text-left transition-all cursor-pointer">
+              <div class="text-xs font-bold" style="color:#16A34A;">02 MATCHA</div>
+              <div class="text-xs font-semibold mt-1">Cloud Matcha</div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5">₱185</div>
+            </button>
+            <button onclick="selectDrink('03','Berry Piggy Milk',175,'sweet')" data-drink="03"
+              class="drink-card p-2.5 rounded-xl border text-left transition-all cursor-pointer">
+              <div class="text-xs font-bold" style="color:#EC4899;">03 SWEET SIPS</div>
+              <div class="text-xs font-semibold mt-1">Berry Piggy Milk</div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5">₱175</div>
+            </button>
+          </div>
+
+          <!-- Team Oink vs Team Moo Balloon Handle Selector + Animated Cup Preview -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="sm:col-span-5 flex justify-center">
+              <!-- Live Animated Drink Cup with Balloon Handle (Slide 13!) -->
+              <svg id="cup-preview-svg" viewBox="0 0 160 190" class="w-36 h-40 anim-float">
+                <!-- Balloon Handle -->
+                <path id="cup-handle-arc" d="M36 92 C36 22, 124 22, 124 92" fill="none" stroke="#F472B6" stroke-width="18" stroke-linecap="round"/>
+                <path d="M41 85 C41 30, 119 30, 119 85" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+                <!-- Side Balloon Ears -->
+                <ellipse id="cup-ear-l" cx="26" cy="100" rx="11" ry="16" transform="rotate(24 26 100)" fill="#F472B6"/>
+                <ellipse id="cup-ear-r" cx="134" cy="100" rx="11" ry="16" transform="rotate(-24 134 100)" fill="#F472B6"/>
+                <!-- Cup Lid -->
+                <path d="M44 82 C44 66, 116 66, 116 82 Z" fill="#F8FAFC" fill-opacity="0.85" stroke="#94A3B8" stroke-width="2"/>
+                <!-- Cup Body -->
+                <polygon points="44,82 116,82 106,174 54,174" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                <!-- Drink Liquid Fill -->
+                <polygon id="cup-liquid" points="47,96 113,96 105,171 55,171" fill="#FBCFE8"/>
+                <!-- Handle Collar -->
+                <rect id="cup-collar" x="42" y="84" width="76" height="14" rx="7" fill="#F472B6"/>
+                <!-- Cup Label -->
+                <text x="80" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B">oink &amp; moo</text>
+                <circle id="cup-badge-bg" cx="80" cy="150" r="13" fill="#DD4E34" stroke="#1E293B" stroke-width="1.5"/>
+                <text id="cup-badge-txt" x="80" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF8E7">O</text>
+              </svg>
+            </div>
+            <div class="sm:col-span-7 space-y-2.5">
+              <div class="text-xs font-bold">Choose Your Balloon Cup Handle (Slide 13):</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-team-oink" onclick="selectCupTeam('oink')"
+                  class="py-2 px-2.5 rounded-lg text-xs font-bold border-2 cursor-pointer transition-all"
+                  style="border-color:#F472B6;background:rgba(244,114,182,0.14);">
+                  Team Oink (Pink)
+                </button>
+                <button id="btn-team-moo" onclick="selectCupTeam('moo')"
+                  class="py-2 px-2.5 rounded-lg text-xs font-bold border-2 cursor-pointer transition-all"
+                  style="border-color:#50739A;">
+                  Team Moo (Blue)
+                </button>
+              </div>
+              <label class="flex items-center gap-2 text-xs cursor-pointer pt-1">
+                <input id="kiosk-upsell-chk" type="checkbox" onchange="updateKioskPrice()" class="accent-[var(--primary)]" />
+                <span id="kiosk-upsell-lbl">Add Mini Desk Squishy (+₱149)</span>
+              </label>
+              <button onclick="orderDrinkToCubby()"
+                class="w-full py-2.5 rounded-lg text-xs font-bold text-white cursor-pointer transition-transform active:scale-95"
+                style="background:#DD4E34;">
+                Order &amp; Pay <span id="kiosk-total-price" class="font-mono">₱185</span> → Send to Cubby
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D OPENING TAKEAWAY PICKUP CUBBIES (Slide 3!) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">Takeaway Pickup Wall (Click Order Above to Open!)</span>
+              <span id="cubby-status-txt" class="text-[var(--muted-foreground)] font-mono">Ready for order</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 p-3 rounded-xl" style="background:#3B5B80;">
+              <!-- Cubby 01 -->
+              <div id="cubby-01" class="cubby-scene">
+                <div class="text-center text-xs font-bold mb-1.5 py-0.5 rounded" style="background:#F8F0D2;color:#1E293B;">01 COFFEE</div>
+                <div class="relative h-24 rounded-lg overflow-visible border-2 flex items-end justify-center pb-2" style="background:#1E293B;border-color:#DD4E34;">
+                  <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
+                    <div class="w-8 h-10 mx-auto rounded-b-md" style="background:#D9A066;border:2px solid #F8F0D2;"></div>
+                    <div class="text-xs font-mono font-bold mt-0.5" style="color:#FACC15;">#C104</div>
+                  </div>
+                  <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2" style="background:#50739A;border:2px solid #F8F0D2;">
+                    <div class="w-1.5 h-6 rounded-full" style="background:#CBD5E1;"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- Cubby 02 -->
+              <div id="cubby-02" class="cubby-scene">
+                <div class="text-center text-xs font-bold mb-1.5 py-0.5 rounded" style="background:#F8F0D2;color:#1E293B;">02 MATCHA</div>
+                <div class="relative h-24 rounded-lg overflow-visible border-2 flex items-end justify-center pb-2" style="background:#1E293B;border-color:#DD4E34;">
+                  <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
+                    <div class="w-8 h-10 mx-auto rounded-b-md" style="background:#65A30D;border:2px solid #F8F0D2;"></div>
+                    <div class="text-xs font-mono font-bold mt-0.5" style="color:#FACC15;">#M208</div>
+                  </div>
+                  <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2" style="background:#50739A;border:2px solid #F8F0D2;">
+                    <div class="w-1.5 h-6 rounded-full" style="background:#CBD5E1;"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- Cubby 03 -->
+              <div id="cubby-03" class="cubby-scene">
+                <div class="text-center text-xs font-bold mb-1.5 py-0.5 rounded" style="background:#F8F0D2;color:#1E293B;">03 SWEET SIPS</div>
+                <div class="relative h-24 rounded-lg overflow-visible border-2 flex items-end justify-center pb-2" style="background:#1E293B;border-color:#DD4E34;">
+                  <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
+                    <div class="w-8 h-10 mx-auto rounded-b-md" style="background:#F472B6;border:2px solid #F8F0D2;"></div>
+                    <div class="text-xs font-mono font-bold mt-0.5" style="color:#FACC15;">#S312</div>
+                  </div>
+                  <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2" style="background:#50739A;border:2px solid #F8F0D2;">
+                    <div class="w-1.5 h-6 rounded-full" style="background:#CBD5E1;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Storefront Scoreboard -->
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span style="color:#EC4899;">Team Oink (<span id="sb-oink-votes">142</span> cups today)</span>
+              <span style="color:#50739A;">Team Moo (<span id="sb-moo-votes">131</span> cups today)</span>
+            </div>
+            <div class="w-full h-3 rounded-full overflow-hidden flex bg-[var(--background)]">
+              <div id="sb-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F472B6;"></div>
+              <div id="sb-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#50739A;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: SUNNY SIDE BRUNCH MODULAR TOY KITCHEN + LIVE THERMAL SLIP -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider" style="color:#D97706;">Quarterly Lift-Off Counter (Slides 4–8)</span>
+              <h3 class="text-base font-bold">Sunny Side Brunch Toy Kitchen</h3>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] font-mono">Slot #14 • 5m ETA</span>
+          </div>
+
+          <!-- Quarterly Module Swapper -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button onclick="setKitchenModule('pancake')" data-kmod="pancake" class="kmod-btn py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer">Q1 Pancake</button>
+            <button onclick="setKitchenModule('icecream')" data-kmod="icecream" class="kmod-btn py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer">Q2 Ice Cream</button>
+            <button onclick="setKitchenModule('pumpkin')" data-kmod="pumpkin" class="kmod-btn py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer">Q3 Pumpkin</button>
+            <button onclick="setKitchenModule('christmas')" data-kmod="christmas" class="kmod-btn py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer">Q4 Cookie</button>
+          </div>
+
+          <!-- INTERACTIVE ANIMATED YELLOW COUNTER STAGE -->
+          <div class="relative rounded-xl border border-[var(--card-border)] overflow-hidden p-4 flex flex-col items-center justify-between"
+               style="background:linear-gradient(180deg,#50739A 0%,#3E5F85 58%,#F7CA44 58%,#EAB308 100%);min-height:235px;">
+            <!-- Signboard + Live Feedback -->
+            <div class="flex flex-col items-center gap-1">
+              <div class="px-4 py-1 rounded-full text-xs font-bold shadow-sm" style="background:#FFF8E7;color:#1E293B;border:2px solid #D97706;">
+                <span id="kitchen-sign">Sunny Side Brunch — Pancake Kitchen</span>
+              </div>
+              <div id="kitchen-status" class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background:rgba(30,41,59,0.72);color:#FEF08A;">
+                Tap the griddle or click Flip below!
+              </div>
+            </div>
+
+            <!-- Interactive Toy Module Container -->
+            <div id="kitchen-stage" class="relative my-2 flex items-center justify-center w-full" style="height:135px;">
+              <!-- Rendered dynamically by JS for each of the 4 quarterly modules -->
+            </div>
+
+            <!-- Action Controls on Counter -->
+            <div class="flex flex-wrap items-center justify-center gap-2 z-10">
+              <button id="kitchen-action-btn" onclick="triggerKitchenAction()"
+                class="px-4 py-2 rounded-lg text-xs font-bold text-white shadow cursor-pointer transition-transform active:scale-95"
+                style="background:#DD4E34;">
+                Flip Piggy Pancake!
+              </button>
+              <button id="bell-btn" onclick="ringBellAndPrint(event)"
+                class="px-4 py-2 rounded-lg text-xs font-bold shadow cursor-pointer transition-transform active:scale-95 flex items-center gap-1.5"
+                style="background:#FFF8E7;color:#1E293B;border:2px solid #1E293B;">
+                <span id="bell-icon" class="inline-block">🔔</span> Ring Bell &amp; Print Keepsake
+              </button>
+            </div>
+          </div>
+
+          <!-- Kid Personalization Inputs (Pre-Order Virtual Queue Form) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label for="kid-name" class="block text-[var(--muted-foreground)] mb-1">Child's Name</label>
+              <input id="kid-name" type="text" value="Mia" maxlength="18"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label for="slime-flavor" class="block text-[var(--muted-foreground)] mb-1">Syrup / Slime Color</label>
+              <select id="slime-flavor" onchange="renderKitchenStage()"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="Maple Gold|#F59E0B">Maple Gold Syrup</option>
+                <option value="Strawberry Swirl|#F472B6">Strawberry Swirl</option>
+                <option value="Ube Magic|#A855F7">Ube Potion Purple</option>
+                <option value="Matcha Mint|#22C55E">Matcha Slime Green</option>
+              </select>
+            </div>
+            <div>
+              <label for="play-job" class="block text-[var(--muted-foreground)] mb-1">Playtown Shop Played</label>
+              <select id="play-job"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="Sweet Pet Hospital">Sweet Pet Vet</option>
+                <option value="Barn Builder">Barn Builder</option>
+                <option value="Taffy Tune-Up Garage">Taffy Mechanic</option>
+                <option value="Sugar Sparkle Salon">Sparkle Stylist</option>
+                <option value="Sweetwater General Store">Sweetwater Grocer</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- LIVE THERMAL PRINTER OUTPUT (₱2 AI-Personalized Keepsake Story Card!) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">Auto-Printed Keepsake Order Slip (₱2 thermal cost)</span>
+              <span class="text-[var(--muted-foreground)]">Tucked into every takeout box</span>
+            </div>
+            <div class="rounded-lg p-2 bg-[var(--content)] border border-[var(--card-border)] flex justify-center">
+              <div id="thermal-slot" class="w-full max-w-sm">
+                <div class="text-xs text-center text-[var(--muted-foreground)] py-4">
+                  Interact with the toy kitchen above, then click <strong>Ring Bell &amp; Print Keepsake</strong> to see the AI thermal slip print live!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- MODULE 3B: TAGLISH AI EVENT CONCIERGE (MESSENGER / VIBER)          -->
+    <!-- ================================================================== -->
+    <section id="panel-mod3b" class="module-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- LEFT: INTERACTIVE MESSENGER / VIBER PHONE SIMULATOR -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col" style="min-height:560px;">
+          <!-- Chat Header -->
+          <div id="chat-header" class="px-4 py-3 flex items-center justify-between text-white transition-colors" style="background:#0084FF;">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs" style="background:#FFF8E7;color:#1E293B;">O&amp;M</div>
+              <div>
+                <div class="text-sm font-bold leading-tight">Oink &amp; Moo Party Concierge</div>
+                <div class="text-xs opacity-90">AI Assistant • Replies in ~2s • Taglish / EN</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 bg-black/20 rounded-lg p-0.5 text-xs">
+              <button id="ch-messenger" onclick="setChatChannel('messenger')" class="px-2 py-1 rounded-md font-semibold cursor-pointer bg-white/25">Messenger</button>
+              <button id="ch-viber" onclick="setChatChannel('viber')" class="px-2 py-1 rounded-md font-semibold cursor-pointer">Viber</button>
+            </div>
+          </div>
+
+          <!-- Messages Stream -->
+          <div id="chat-messages" class="flex-1 p-3.5 space-y-3 overflow-y-auto bg-[var(--background)]" style="max-height:370px;"></div>
+
+          <!-- Quick Reply Prompts (Realistic PH Parent Queries) -->
+          <div id="chat-quick-replies" class="px-3.5 py-2 border-t border-[var(--card-border)] bg-[var(--card)] flex flex-wrap gap-1.5"></div>
+
+          <!-- Text Composer -->
+          <form onsubmit="sendCustomChat(event)" class="p-3 border-t border-[var(--border)] bg-[var(--card)] flex items-center gap-2">
+            <input id="chat-input" type="text" placeholder="Type in Taglish or English (e.g. '25 kids, April 18, Team Moo')..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            <button type="submit" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">Send</button>
+            <button type="button" onclick="resetEventChat()" class="px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] cursor-pointer shrink-0" title="Reset conversation">Reset</button>
+          </form>
+        </div>
+
+        <!-- RIGHT: LIVE AI BRAIN — QUOTE, YIELD HEATMAP & KITCHEN RUN SHEET -->
+        <div class="lg:col-span-6 space-y-4">
+
+          <!-- Live Extracted Booking State -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Live AI Booking &amp; Margin Engine</h3>
+              <span id="ev-stage-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--primary)]">Discovering Needs</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Celebrant &amp; Theme</div>
+                <div id="ev-theme" class="font-bold mt-0.5">Pending...</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Guest Count</div>
+                <div id="ev-guests" class="font-bold font-mono mt-0.5">20 kids</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Selected Slot</div>
+                <div id="ev-slot" class="font-bold mt-0.5">Not locked</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Dynamic Quote</div>
+                <div id="ev-quote" class="font-bold font-mono text-sm mt-0.5 text-[var(--primary)]">₱42,000</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Walk-In Risk</div>
+                <div id="ev-risk" class="font-bold mt-0.5 text-[var(--success)]">Low</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">Est. Gross Margin</div>
+                <div id="ev-margin" class="font-bold font-mono mt-0.5 text-[var(--success)]">66%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Slot Yield Heatmap (Protecting Weekend Cinema Walk-Ins!) -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">April 2027 Space Yield Heatmap (No Closed Party Room)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">AI steers flexible families away from peak Saturday cinema hours into high-margin off-peak slots.</p>
+              </div>
+              <span id="ev-protected-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--content)] text-[var(--success)]">Walk-Ins Safe</span>
+            </div>
+            <div id="yield-grid" class="grid grid-cols-3 gap-2 text-xs"></div>
+          </div>
+
+          <!-- Auto-Generated Store Run Sheet -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">Auto-Generated Kitchen &amp; Squishy-Show Run Sheet</h3>
+              <span id="ev-deposit-badge" class="text-xs font-mono text-[var(--muted-foreground)]">Awaiting GCash Deposit</span>
+            </div>
+            <div id="ev-runsheet" class="space-y-1.5 text-xs text-[var(--muted-foreground)]">
+              <div class="p-2.5 rounded-lg bg-[var(--content)]">Chat with the concierge on the left to build a package and watch the operational checklist auto-populate here.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-4 pb-8 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <div><strong>Oink &amp; Moo Playtown &amp; Café</strong> • Robinsons Manila, Level 4 Midtown Wing (Unit 081–087) • Interactive AI Optimization &amp; Prototype Suite</div>
+      <div>Calibrated to Concept Overview F • Target Opening March 2027</div>
+    </footer>
+  </main>
+
+  <script>
+  // ============================================================================
+  // GLOBAL STATE & SHARED DATA
+  // ============================================================================
+  const state = {
+    activeTab: 'mod1',
+    sfxEnabled: true,
+    teamVotes: { oink: 142, moo: 131 },
+    // Module 1 Economics
+    preset: 'conservative',
+    chefs: 1,
+    aiLevers: {
+      virtualQueue: true,
+      cinemaSync: true,
+      eventConcierge: true,
+      loungeQR: true,
+      kioskForecast: true
+    },
+    simMode: 'cinema',
+    simPaused: false,
+    // Module 2 Stack (PHP costs)
+    stackPhaseFilter: 'all',
+    stackTools: [
+      { id: 'coach', name: 'AI Theatrical Staff Coach', phase: 'pre', phaseLabel: 'Pre-Open',
+        stack: 'Voice/Chat LLM roleplay scripts', capex: 8000, opex: 2500, lift: 35000, enabled: true,
+        desc: 'Trains Feb 2027 hires on upbeat Jellycat-style banter, shy toddlers, and weekend rush pacing.' },
+      { id: 'event_bot', name: 'Taglish AI Event Concierge', phase: 'pre', phaseLabel: 'Pre-Open',
+        stack: 'Manychat + LLM API + Cal + GCash', capex: 22000, opex: 6500, lift: 185000, enabled: true,
+        desc: '24/7 Messenger/Viber birthday quoting, dynamic off-peak slot steering, and deposit capture.' },
+      { id: 'vqueue', name: 'Brunch Virtual Queue + Chef Slips', phase: 'launch', phaseLabel: 'Day 1',
+        stack: 'Web QR Queue + Thermal Slip API', capex: 28000, opex: 7500, lift: 145000, enabled: true,
+        desc: 'Pre-captures squishy/slime/name before counter; auto-prints ₱2 personalized Chef Story Cards.' },
+      { id: 'kiosk_ai', name: 'Context-Aware Kiosk & Lounge QR', phase: 'launch', phaseLabel: 'Day 1',
+        stack: 'Cloud POS + QR Table Order + Timer', capex: 32000, opex: 11000, lift: 135000, enabled: true,
+        desc: 'Adapts Pick Your Sip combos by time/weather; sends 15-min Playtown exit-countdown upsells.' },
+      { id: 'cinema_sync', name: 'Cinema 6/7 Sync + SKU Forecaster', phase: 'scale', phaseLabel: 'M2–6',
+        stack: 'n8n Scraper + POS Inventory ML', capex: 12000, opex: 6000, lift: 85000, enabled: true,
+        desc: 'Alerts staff 15m before movie exits; prevents quarterly seasonal squishy dead-stock & café waste.' },
+      { id: 'footfall', name: 'Anon Edge Footfall & Dwell Sensor', phase: 'scale', phaseLabel: 'M2–6',
+        stack: 'Overhead People Counter (No Face ID)', capex: 16000, opex: 9000, lift: 55000, enabled: true,
+        desc: 'Measures storefront stop-rate & pretend-shop dwell time (100% PH DPA compliant) for Branch 2 data.' }
+    ],
+    // Module 3A Kiosk & Toy Kitchen
+    kioskContext: 'cinema',
+    selectedDrink: { cubby: '02', name: 'Cloud Matcha', price: 185, type: 'matcha' },
+    selectedCupTeam: 'oink',
+    kitchenModule: 'pancake',
+    kitchenCount: 0,
+    // Module 3B Event Concierge
+    chatChannel: 'messenger',
+    eventLead: {
+      celebrant: 'Pending...',
+      theme: null,
+      guests: 20,
+      slot: null,
+      slotPriceAdj: 0,
+      favors: true,
+      deposited: false,
+      step: 0
+    }
+  };
+
+  const SLIDE18 = {
+    adverse:      { playtown: 301965, cafe: 528000, events: 500000, souvenirs: 1000000 },
+    conservative: { playtown: 603930, cafe: 804000, events: 800000, souvenirs: 1250000 },
+    optimistic:   { playtown: 1207860, cafe: 1344000, events: 1000000, souvenirs: 1500000 }
+  };
+
+  function fmtPHP(n) {
+    return '₱' + Math.round(n).toLocaleString('en-US');
+  }
+
+  // ============================================================================
+  // SYNTHESIZED WEB AUDIO SFX ENGINE (ZERO EXTERNAL ASSETS)
+  // ============================================================================
+  function applyTheme(mode) {
+    const isDark = mode === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('light', !isDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    try { localStorage.setItem('oink_moo_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    window.dispatchEvent(new Event('themechange'));
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+    playSFX('pop');
+  }
+
+  let audioCtx = null;
+  function toggleSfx() {
+    state.sfxEnabled = !state.sfxEnabled;
+    const btn = document.getElementById('sfx-toggle-btn');
+    if (btn) btn.textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    if (state.sfxEnabled) playSFX('pop');
+  }
+
+  function playSFX(kind) {
+    if (!state.sfxEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (kind === 'bell') {
+        // Cheerful metallic diner bell harmonic
+        [1318.5, 2637, 3951].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14 / (idx + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.88);
+        });
+      } else if (kind === 'flip') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(580, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.28);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.32);
+      } else if (kind === 'cubby') {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.09, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.24);
+        });
+      } else {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(kind === 'chime' ? 740 : 480, now);
+        osc.frequency.exponentialRampToValueAtTime(kind === 'chime' ? 988 : 660, now + 0.09);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      }
+    } catch (_) {}
+  }
+
+  // ============================================================================
+  // CONFETTI & TEAM OINK VS MOO SCOREBOARD
+  // ============================================================================
+  function burstConfetti(x, y, colors) {
+    const palette = colors || ['#F472B6', '#50739A', '#FACC15', '#DD4E34', '#10B981'];
+    for (let i = 0; i < 18; i++) {
+      const bit = document.createElement('div');
+      bit.className = 'confetti-bit';
+      const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+      const dist = 40 + Math.random() * 65;
+      bit.style.left = x + 'px';
+      bit.style.top = y + 'px';
+      bit.style.background = palette[i % palette.length];
+      bit.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      bit.style.setProperty('--dy', (Math.sin(angle) * dist - 20) + 'px');
+      bit.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+      document.body.appendChild(bit);
+      setTimeout(() => bit.remove(), 920);
+    }
+  }
+
+  function voteTeam(team, evt) {
+    state.teamVotes[team]++;
+    updateTeamScoreboard();
+    playSFX('pop');
+    if (evt && evt.clientX) {
+      burstConfetti(evt.clientX, evt.clientY, team === 'oink' ? ['#F472B6', '#DD4E34', '#FACC15'] : ['#50739A', '#3B82F6', '#F8F0D2']);
+    }
+  }
+
+  function updateTeamScoreboard() {
+    const total = state.teamVotes.oink + state.teamVotes.moo;
+    const oPct = Math.round((state.teamVotes.oink / total) * 100);
+    const mPct = 100 - oPct;
+    ['hdr-oink-pct'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = oPct + '%'; });
+    ['hdr-moo-pct'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = mPct + '%'; });
+    ['hdr-oink-bar', 'sb-oink-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = oPct + '%'; });
+    ['hdr-moo-bar', 'sb-moo-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = mPct + '%'; });
+    const ov = document.getElementById('sb-oink-votes'); if (ov) ov.textContent = state.teamVotes.oink;
+    const mv = document.getElementById('sb-moo-votes'); if (mv) mv.textContent = state.teamVotes.moo;
+  }
+
+  // ============================================================================
+  // TAB NAVIGATION
+  // ============================================================================
+  function switchTab(modId) {
+    state.activeTab = modId;
+    document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
+    const target = document.getElementById('panel-' + modId);
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.add('anim-pop');
+      setTimeout(() => target.classList.remove('anim-pop'), 320);
+    }
+    const map = { mod1: 'tab-btn-1', mod2: 'tab-btn-2', mod3a: 'tab-btn-3a', mod3b: 'tab-btn-3b' };
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const active = b.id === map[modId];
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) {
+        b.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
+      } else {
+        b.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+      }
+    });
+    if (modId === 'mod1') resizeFloorplanCanvas();
+  }
+
+  // ============================================================================
+  // MODULE 1: UNIT ECONOMICS, QUEUE PHYSICS & LIVE FLOORPLAN CANVAS
+  // ============================================================================
+  const AI_LEVER_META = [
+    { key: 'virtualQueue',   title: 'AI Virtual Queue & Pre-Customization', sub: '-35% active counter time • -68% peak walk-aways' },
+    { key: 'cinemaSync',     title: 'Cinema 6 & 7 Synced Show Waves',       sub: '+18% walk-by stop rate • +8% pre-movie sips' },
+    { key: 'eventConcierge', title: '24/7 Taglish Event Concierge + Yield', sub: '+28% parties booked • protects Sat walk-ins' },
+    { key: 'loungeQR',       title: "Parent's Lounge QR + 15m Countdown",   sub: '+22% family café spend • +14% Playtown extensions' },
+    { key: 'kioskForecast',  title: 'Smart Kiosk Upsell + SKU Forecasting', sub: '+12% kiosk ticket • -3.5% Café/Souvenir COGS' }
+  ];
+
+  function renderAILevers() {
+    const wrap = document.getElementById('ai-levers-list');
+    wrap.innerHTML = AI_LEVER_META.map(item => {
+      const on = state.aiLevers[item.key];
+      return `
+        <button type="button" onclick="toggleAILever('${item.key}')"
+          class="w-full text-left p-2.5 rounded-lg border transition-all flex items-center justify-between gap-3 cursor-pointer ${on ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${item.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${item.sub}</div>
+          </div>
+          <div class="toggle-track ${on ? 'toggle-on' : ''}" style="background:${on ? '#10B981' : '#94A3B8'};">
+            <div class="toggle-thumb"></div>
+          </div>
+        </button>`;
+    }).join('');
+  }
+
+  function toggleAILever(key) {
+    state.aiLevers[key] = !state.aiLevers[key];
+    renderAILevers();
+    recalcEconomics();
+  }
+
+  function toggleAllAI(val) {
+    Object.keys(state.aiLevers).forEach(k => state.aiLevers[k] = val);
+    renderAILevers();
+    recalcEconomics();
+  }
+
+  function setChefs(n) {
+    state.chefs = n;
+    [1, 2].forEach(c => {
+      const b = document.getElementById('btn-chef-' + c);
+      if (c === n) {
+        b.className = 'py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
+      } else {
+        b.className = 'py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]';
+      }
+    });
+    document.getElementById('lbl-chefs').textContent = n === 1 ? '1 Chef' : '2 Chefs';
+    recalcEconomics();
+  }
+
+  function applyPreset(p) {
+    state.preset = p;
+    const cfg = {
+      adverse:      { showMins: 4.0, basket: 650, walkby: 1350, cafeTx: 76,  events: 12, chefs: 1, ai: false },
+      conservative: { showMins: 3.5, basket: 750, walkby: 1850, cafeTx: 115, events: 19, chefs: 1, ai: false },
+      optimistic:   { showMins: 3.0, basket: 800, walkby: 2400, cafeTx: 190, events: 24, chefs: 2, ai: false },
+      ai_max:       { showMins: 3.5, basket: 750, walkby: 1950, cafeTx: 120, events: 19, chefs: 1, ai: true }
+    }[p];
+    document.getElementById('sl-show-mins').value = cfg.showMins;
+    document.getElementById('sl-basket').value = cfg.basket;
+    document.getElementById('sl-walkby').value = cfg.walkby;
+    document.getElementById('sl-cafe-tx').value = cfg.cafeTx;
+    document.getElementById('sl-events').value = cfg.events;
+    Object.keys(state.aiLevers).forEach(k => state.aiLevers[k] = cfg.ai);
+    setChefs(cfg.chefs);
+    renderAILevers();
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      const active = btn.dataset.preset === p;
+      btn.className = active
+        ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-all bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+        : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-all bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]';
+    });
+    recalcEconomics();
+  }
+
+  function getActiveAiOpex() {
+    return state.stackTools.filter(t => t.enabled).reduce((s, t) => s + t.opex, 0);
+  }
+
+  function computeModel(useAI) {
+    const showMins = parseFloat(document.getElementById('sl-show-mins').value);
+    const basket   = parseFloat(document.getElementById('sl-basket').value);
+    const walkby   = parseFloat(document.getElementById('sl-walkby').value);
+    const cafeTx   = parseFloat(document.getElementById('sl-cafe-tx').value);
+    const baseEv   = parseFloat(document.getElementById('sl-events').value);
+    const chefs    = state.chefs;
+
+    const L = useAI ? state.aiLevers : { virtualQueue:false, cinemaSync:false, eventConcierge:false, loungeQR:false, kioskForecast:false };
+
+    // 1. Souvenirs & Sunny Side Brunch
+    const baseStopRate = 0.0325;
+    const effStopRate = baseStopRate * (L.cinemaSync ? 1.18 : 1.0);
+    const rawDailyOrders = walkby * effStopRate;
+    const effShowMins = L.virtualQueue ? Math.max(1.15, showMins * 0.65) : showMins;
+    const maxCapHr = (60 / effShowMins) * chefs;
+    const weekendPeakHrDemand = rawDailyOrders * 1.65 * 0.165;
+    const rho = weekendPeakHrDemand / Math.max(1, maxCapHr);
+
+    let estWait = 1.8 + Math.pow(Math.max(0, rho - 0.52), 1.85) * 26;
+    if (rho > 1.0) estWait += (rho - 1.0) * 22;
+    estWait = Math.min(48, estWait);
+    let peakAbandon = Math.min(0.52, Math.max(0, (estWait - 6.5) * 0.019));
+    if (L.virtualQueue) {
+      estWait = Math.max(2.5, estWait * 0.58);
+      peakAbandon *= 0.32;
+    }
+    const capturedOrders = rawDailyOrders * (1 - peakAbandon * 0.55);
+    const souvenirs = capturedOrders * basket * 30;
+    const lostSouvenirs = (rawDailyOrders - capturedOrders) * basket * 30;
+
+    // 2. Playtown (anchored to walkby & preset scale)
+    const playDailyKids = (walkby / 1850) * 44 * (L.cinemaSync ? 1.05 : 1.0);
+    const playTicket = 457.5 * (L.loungeQR ? 1.14 : 1.0);
+    const playCannib = (!L.eventConcierge && baseEv > 18) ? 0.94 : 1.0;
+    const playtown = playDailyKids * playTicket * 30 * playCannib;
+
+    // 3. Café (Pick Your Sip + Dining + Lounge Cross-sell)
+    const effCafeTx = cafeTx * (L.cinemaSync ? 1.08 : 1.0) * (L.loungeQR ? 1.12 : 1.0);
+    const effCafeTicket = 233 * (L.kioskForecast ? 1.12 : 1.0) * (L.loungeQR ? 1.06 : 1.0);
+    const cafeCannib = (!L.eventConcierge && baseEv > 18) ? 0.95 : 1.0;
+    const cafe = effCafeTx * effCafeTicket * 30 * cafeCannib;
+
+    // 4. Events
+    const effEvents = Math.min(34, baseEv * (L.eventConcierge ? 1.28 : 1.0));
+    const eventPkg = 42100 * (L.eventConcierge ? 1.04 : 1.0);
+    const events = effEvents * eventPkg;
+
+    const totalRev = souvenirs + playtown + cafe + events;
+
+    // Illustrative Manila Mall Unit Economics
+    const cogsSave = L.kioskForecast ? 0.035 : 0;
+    const cogs = souvenirs * (0.32 - cogsSave) + cafe * (0.30 - cogsSave) + events * 0.34 + playtown * 0.08;
+    const rent = 673000;
+    const payroll = 380000 + (chefs > 1 ? 22000 : 0);
+    const utilitiesMisc = 195000;
+    const anyAiOn = Object.values(L).some(Boolean);
+    const aiOpex = anyAiOn ? getActiveAiOpex() : 0;
+    const ebitda = totalRev - cogs - rent - payroll - utilitiesMisc - aiOpex;
+
+    return {
+      souvenirs, playtown, cafe, events, totalRev,
+      lostSouvenirs, weekendPeakHrDemand, maxCapHr, estWait, rho,
+      cogs, aiOpex, ebitda, anyAiOn
+    };
+  }
+
+  function recalcEconomics() {
+    document.getElementById('lbl-show-mins').textContent = parseFloat(document.getElementById('sl-show-mins').value).toFixed(1) + ' min';
+    document.getElementById('lbl-basket').textContent = fmtPHP(document.getElementById('sl-basket').value);
+    document.getElementById('lbl-walkby').textContent = Number(document.getElementById('sl-walkby').value).toLocaleString() + ' / day';
+    document.getElementById('lbl-cafe-tx').textContent = document.getElementById('sl-cafe-tx').value;
+    document.getElementById('lbl-events').textContent = document.getElementById('sl-events').value;
+
+    const base = computeModel(false);
+    const curr = computeModel(true);
+
+    // Header Sync
+    document.getElementById('hdr-rev').textContent = fmtPHP(curr.totalRev);
+    const badge = document.getElementById('hdr-ai-badge');
+    const activeCount = Object.values(state.aiLevers).filter(Boolean).length;
+    if (activeCount > 0) {
+      badge.textContent = `AI ON (${activeCount}/5)`;
+      badge.style.color = '#10B981';
+    } else {
+      badge.textContent = 'BASELINE';
+      badge.style.color = '#94A3B8';
+    }
+
+    // Bottleneck Stress-Test Card
+    document.getElementById('bn-peak-dem').textContent = curr.weekendPeakHrDemand.toFixed(1) + ' / hr';
+    document.getElementById('bn-max-cap').textContent = curr.maxCapHr.toFixed(1) + ' / hr';
+    document.getElementById('bn-wait').textContent = curr.estWait.toFixed(1) + ' min';
+    document.getElementById('bn-lost').textContent = fmtPHP(curr.lostSouvenirs);
+
+    const loadPct = Math.round(curr.rho * 100);
+    document.getElementById('bn-load-pct').textContent = loadPct + '%';
+    const bar = document.getElementById('bn-load-bar');
+    bar.style.width = Math.min(100, loadPct) + '%';
+    const pill = document.getElementById('bn-status-pill');
+    if (loadPct >= 100) {
+      bar.style.background = '#EF4444';
+      pill.textContent = 'Bottleneck Breached';
+      pill.style.background = 'rgba(239,68,68,0.16)';
+      pill.style.color = '#EF4444';
+    } else if (loadPct >= 80) {
+      bar.style.background = '#F59E0B';
+      pill.textContent = 'Tight Weekend Queue';
+      pill.style.background = 'rgba(245,158,11,0.16)';
+      pill.style.color = '#D97706';
+    } else {
+      bar.style.background = '#10B981';
+      pill.textContent = 'Smooth Flow';
+      pill.style.background = 'rgba(16,185,129,0.16)';
+      pill.style.color = '#10B981';
+    }
+
+    // 4 Revenue Bars vs Slide 18 Targets
+    const streams = [
+      { label: 'Souvenirs (Sunny Side Brunch + Shop)', val: curr.souvenirs, cons: SLIDE18.conservative.souvenirs, opt: SLIDE18.optimistic.souvenirs, color: '#DD4E34' },
+      { label: 'Café (Pick Your Sip + Dining + Lounge)', val: curr.cafe, cons: SLIDE18.conservative.cafe, opt: SLIDE18.optimistic.cafe, color: '#F59E0B' },
+      { label: 'Events (Birthdays & Private Parties)', val: curr.events, cons: SLIDE18.conservative.events, opt: SLIDE18.optimistic.events, color: '#EC4899' },
+      { label: 'Playtown (Admissions & Extensions)', val: curr.playtown, cons: SLIDE18.conservative.playtown, opt: SLIDE18.optimistic.playtown, color: '#50739A' }
+    ];
+    document.getElementById('revenue-bars').innerHTML = streams.map(s => {
+      const maxScale = Math.max(s.opt * 1.15, s.val * 1.05);
+      const valPct = Math.min(100, (s.val / maxScale) * 100);
+      const consPct = (s.cons / maxScale) * 100;
+      const optPct = (s.opt / maxScale) * 100;
+      const deltaCons = ((s.val - s.cons) / s.cons) * 100;
+      return `
+        <div class="space-y-1">
+          <div class="flex flex-wrap justify-between gap-1 text-xs">
+            <span class="font-semibold">${s.label}</span>
+            <span class="font-mono tabular-nums">
+              <strong>${fmtPHP(s.val)}</strong>
+              <span class="ml-1 ${deltaCons >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">(${deltaCons >= 0 ? '+' : ''}${deltaCons.toFixed(0)}% vs Cons.)</span>
+            </span>
+          </div>
+          <div class="relative h-3 rounded-full bg-[var(--content)] overflow-visible">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${valPct}%;background:${s.color};"></div>
+            <div title="Conservative Target: ${fmtPHP(s.cons)}" class="absolute top-[-3px] bottom-[-3px] w-0.5 bg-[var(--foreground)]" style="left:${consPct}%;"></div>
+            <div title="Optimistic Target: ${fmtPHP(s.opt)}" class="absolute top-[-2px] bottom-[-2px] w-0.5 opacity-50 bg-[var(--foreground)]" style="left:${optPct}%;"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // P&L Readouts & SVG Chart
+    const aiProfitLift = curr.ebitda - base.ebitda;
+    const roi = curr.aiOpex > 0 ? Math.max(0, (aiProfitLift + curr.aiOpex) / curr.aiOpex) : 0;
+    document.getElementById('pnl-total-rev').textContent = fmtPHP(curr.totalRev);
+    document.getElementById('pnl-ai-cost').textContent = fmtPHP(curr.aiOpex);
+    document.getElementById('pnl-ebitda').textContent = fmtPHP(curr.ebitda);
+    document.getElementById('pnl-ai-lift').textContent = (aiProfitLift >= 0 ? '+' : '') + fmtPHP(aiProfitLift) + '/mo';
+    document.getElementById('pnl-roi').textContent = curr.aiOpex > 0 ? roi.toFixed(1) + 'x' : 'AI Off';
+
+    renderPnlSvg(base, curr);
+  }
+
+  function renderPnlSvg(base, curr) {
+    const maxV = Math.max(curr.totalRev, base.totalRev, 5500000);
+    const items = [
+      { label: 'Baseline Sales', val: base.totalRev, color: '#94A3B8' },
+      { label: 'Current Sales',  val: curr.totalRev, color: '#50739A' },
+      { label: 'Baseline Profit', val: Math.max(0, base.ebitda), color: '#CBD5E1' },
+      { label: 'Current Profit',  val: Math.max(0, curr.ebitda), color: '#10B981' }
+    ];
+    const barW = 92, gap = 46, startX = 48, baseY = 126, maxH = 98;
+    const bars = items.map((it, idx) => {
+      const h = Math.max(6, (it.val / maxV) * maxH);
+      const x = startX + idx * (barW + gap);
+      const y = baseY - h;
+      return `
+        <g>
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${it.color}"/>
+          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${(it.val / 1e6).toFixed(2)}M</text>
+          <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${it.label}</text>
+        </g>`;
+    }).join('');
+    document.getElementById('pnl-svg-wrap').innerHTML = `
+      <svg viewBox="0 0 600 156" class="w-full" style="min-width:460px;height:152px;">
+        <line x1="28" y1="${baseY}" x2="572" y2="${baseY}" stroke="var(--border)" stroke-width="1"/>
+        ${bars}
+      </svg>`;
+  }
+
+  // ============================================================================
+  // LIVE ANIMATED FLOORPLAN & CROWD QUEUE CANVAS (Unit 081-087)
+  // ============================================================================
+  const sim = {
+    agents: [],
+    loungePings: [],
+    popups: [],
+    served: 0,
+    lost: 0,
+    loungeOrders: 0,
+    frame: 0,
+    carouselAngle: 0,
+    lastServeTick: 0,
+    demoFlash: 0
+  };
+
+  function addSimPopup(x, y, text, color) {
+    if (sim.popups.length > 16) sim.popups.shift();
+    sim.popups.push({ x, y, text, color, life: 52, maxLife: 52 });
+  }
+
+  function resizeFloorplanCanvas() {
+    const canvas = document.getElementById('floorplan-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(640, rect.width || 800);
+    const h = 270;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.dataset.w = w;
+    canvas.dataset.h = h;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function changeSimMode(mode) {
+    state.simMode = mode;
+    sim.agents = [];
+    sim.popups = [];
+    sim.served = 0; sim.lost = 0; sim.loungeOrders = 0;
+    for (let i = 0; i < 14; i++) spawnAgent(true);
+  }
+
+  function toggleSimPause() {
+    state.simPaused = !state.simPaused;
+    document.getElementById('sim-pause-btn').textContent = state.simPaused ? 'Resume' : 'Pause';
+  }
+
+  function triggerCinemaWave() {
+    playSFX('chime');
+    sim.demoFlash = 140;
+    for (let i = 0; i < 24; i++) {
+      spawnAgent(false, 'cinema');
+    }
+    if (state.aiLevers.cinemaSync) {
+      addSimPopup(328, 108, 'AI DEMO FLIP WAVE!', '#FACC15');
+    }
+  }
+
+  function spawnAgent(randomX, forcedType) {
+    const modes = {
+      cinema:  { cinema: 0.65, condo: 0.2, upm: 0.15 },
+      morning: { cinema: 0.1,  condo: 0.25, upm: 0.65 },
+      rainy:   { cinema: 0.2,  condo: 0.65, upm: 0.15 },
+      party:   { cinema: 0.35, condo: 0.50, upm: 0.15 }
+    }[state.simMode];
+    let type = forcedType;
+    if (!type) {
+      const r = Math.random();
+      type = r < modes.cinema ? 'cinema' : (r < modes.cinema + modes.condo ? 'condo' : 'upm');
+    }
+    const colors = { cinema: '#F59E0B', condo: '#10B981', upm: '#8B5CF6' };
+    const startX = randomX ? (60 + Math.random() * 680) : (type === 'cinema' ? 260 + Math.random() * 240 : (Math.random() < 0.5 ? 10 : 760));
+    const startY = type === 'cinema' && !randomX ? 255 : (220 + Math.random() * 38);
+
+    // Decide destination
+    let intent = 'pass';
+    const stopBoost = state.aiLevers.cinemaSync ? 1.25 : 1.0;
+    const roll = Math.random();
+    if (type === 'upm' && roll < 0.58) intent = 'sip';
+    else if (roll < 0.38 * stopBoost) intent = 'brunch';
+    else if (roll < 0.62) intent = 'playtown';
+    else if (roll < 0.78) intent = 'cafe';
+
+    sim.agents.push({
+      x: startX, y: startY,
+      vx: (Math.random() < 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.55),
+      vy: 0,
+      type, color: colors[type],
+      intent,
+      state: 'walking',
+      timer: 0,
+      tx: 0, ty: 0
+    });
+  }
+
+  function stepFloorplan() {
+    const canvas = document.getElementById('floorplan-canvas');
+    if (!canvas || state.activeTab !== 'mod1') return;
+    const w = parseFloat(canvas.dataset.w) || 800;
+    const h = parseFloat(canvas.dataset.h) || 270;
+    const sx = w / 800;
+
+    if (!state.simPaused) {
+      sim.frame++;
+      sim.carouselAngle += 0.028;
+      if (sim.demoFlash > 0) sim.demoFlash--;
+      const spawnProb = state.simMode === 'cinema' ? 0.11 : 0.075;
+      if (sim.agents.length < 75 && Math.random() < spawnProb) spawnAgent(false);
+
+      const brunchQ = sim.agents.filter(a => a.state === 'queued');
+      const vqCount = sim.agents.filter(a => a.state === 'vqueue').length;
+      const showMins = parseFloat(document.getElementById('sl-show-mins').value || 3.5);
+      const basket = Math.round(parseFloat(document.getElementById('sl-basket').value || 750));
+      const serveInterval = Math.max(16, Math.round((state.aiLevers.virtualQueue ? showMins * 0.65 : showMins) * 14 / state.chefs));
+
+      // Serve front of brunch queue
+      if (brunchQ.length > 0 && sim.frame - sim.lastServeTick >= serveInterval) {
+        const front = brunchQ[0];
+        front.state = 'leaving';
+        front.tx = front.x + (Math.random() < 0.5 ? -180 : 180);
+        front.ty = 248;
+        sim.served++;
+        sim.lastServeTick = sim.frame;
+        addSimPopup(328, 114, `+₱${basket}`, '#10B981');
+        const nextVQ = sim.agents.find(a => a.state === 'vqueue');
+        if (nextVQ) nextVQ.state = 'queued';
+      }
+
+      // Update each agent
+      sim.agents.forEach(a => {
+        if (a.state === 'walking') {
+          if (a.intent === 'pass') {
+            a.x += a.vx;
+            if (a.x < -20 || a.x > 820) a.dead = true;
+          } else if (a.intent === 'sip') {
+            a.tx = 225 + (Math.random() - 0.5) * 26; a.ty = 175;
+            moveToward(a, a.tx, a.ty, 1.4, () => { a.state = 'dining'; a.timer = 65; sim.served++; });
+          } else if (a.intent === 'cafe') {
+            a.tx = 75 + Math.random() * 85; a.ty = 75 + Math.random() * 85;
+            moveToward(a, a.tx, a.ty, 1.25, () => { a.state = 'dining'; a.timer = 150; sim.served++; });
+          } else if (a.intent === 'playtown') {
+            a.tx = 515 + Math.random() * 195; a.ty = 65 + Math.random() * 80;
+            moveToward(a, a.tx, a.ty, 1.3, () => { a.state = 'playing'; a.timer = 210; });
+          } else if (a.intent === 'brunch') {
+            const curQ = sim.agents.filter(g => g.state === 'queued').length;
+            moveToward(a, 330, 178, 1.35, () => {
+              if (curQ >= 7 && !state.aiLevers.virtualQueue) {
+                a.state = 'lost';
+                a.color = '#EF4444';
+                a.tx = a.x + (Math.random() < 0.5 ? -260 : 260);
+                a.ty = 252;
+                sim.lost++;
+                addSimPopup(330, 174, `-₱${basket} LOST`, '#EF4444');
+              } else if (curQ >= 3 && state.aiLevers.virtualQueue) {
+                a.state = 'vqueue';
+                a.tx = 395 + Math.random() * 35;
+                a.ty = 95 + Math.random() * 65;
+              } else {
+                a.state = 'queued';
+              }
+            });
+          }
+        } else if (a.state === 'queued') {
+          const pos = brunchQ.indexOf(a);
+          const qx = 330 - (pos % 4) * 11;
+          const qy = 140 + Math.floor(pos / 4) * 12;
+          moveToward(a, qx, qy, 1.2);
+          a.timer++;
+          if (!state.aiLevers.virtualQueue && pos >= 6 && a.timer > 110) {
+            a.state = 'lost'; a.color = '#EF4444'; a.tx = 520; a.ty = 255; sim.lost++;
+            addSimPopup(330, 165, `-₱${basket} WALK-AWAY`, '#EF4444');
+          }
+        } else if (a.state === 'vqueue') {
+          moveToward(a, a.tx, a.ty, 0.9);
+        } else if (a.state === 'playing' || a.state === 'dining') {
+          a.timer--;
+          if (a.state === 'playing' && a.timer === 90 && state.aiLevers.loungeQR && Math.random() < 0.45) {
+            sim.loungeOrders++;
+            const sxPos = 510 + Math.random() * 90;
+            sim.loungePings.push({ sx: sxPos, sy: 175, ex: 215, ey: 120, t: 0 });
+            addSimPopup(sxPos, 168, 'QR +₱230', '#F59E0B');
+          }
+          if (a.timer <= 0) {
+            a.state = 'leaving'; a.tx = a.x > 400 ? 790 : 10; a.ty = 248;
+          }
+        } else if (a.state === 'leaving' || a.state === 'lost') {
+          moveToward(a, a.tx, a.ty, 1.5, () => { a.dead = true; });
+        }
+      });
+
+      sim.agents = sim.agents.filter(a => !a.dead);
+      sim.loungePings.forEach(p => p.t += 0.035);
+      sim.loungePings = sim.loungePings.filter(p => p.t <= 1);
+      sim.popups.forEach(p => { p.y -= 0.45; p.life--; });
+      sim.popups = sim.popups.filter(p => p.life > 0);
+
+      if (sim.frame % 6 === 0) {
+        document.getElementById('sim-q-len').textContent = brunchQ.length + ' guests';
+        document.getElementById('sim-vq-len').textContent = vqCount + ' browsing';
+        document.getElementById('sim-lost-cnt').textContent = sim.lost + ' lost';
+        document.getElementById('sim-served-cnt').textContent = sim.served + ' served';
+        document.getElementById('sim-lounge-cnt').textContent = sim.loungeOrders + ' orders';
+      }
+    }
+
+    drawFloorplan(canvas, w, h, sx);
+  }
+
+  function moveToward(a, tx, ty, speed, onArrive) {
+    const dx = tx - a.x, dy = ty - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= speed + 2) {
+      a.x = tx; a.y = ty;
+      if (onArrive) onArrive();
+    } else {
+      a.x += (dx / d) * speed;
+      a.y += (dy / d) * speed;
+    }
+  }
+
+  function drawFloorplan(canvas, w, h, sx) {
+    const ctx = canvas.getContext('2d');
+    const cs = getComputedStyle(document.documentElement);
+    const bg = cs.getPropertyValue('--background').trim() || '#0F172A';
+    const card = cs.getPropertyValue('--card').trim() || '#1E293B';
+    const fg = cs.getPropertyValue('--foreground').trim() || '#F8FAFC';
+    const muted = cs.getPropertyValue('--muted-foreground').trim() || '#94A3B8';
+    const border = cs.getPropertyValue('--border').trim() || '#334155';
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.scale(sx, 1);
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 800, 270);
+
+    // Storefront Footprint Polygon (Curved 363.78m² shape from Slide 17)
+    ctx.beginPath();
+    ctx.moveTo(24, 24);
+    ctx.lineTo(750, 24);
+    ctx.lineTo(772, 162);
+    ctx.quadraticCurveTo(560, 205, 450, 184);
+    ctx.lineTo(24, 194);
+    ctx.closePath();
+    ctx.fillStyle = card;
+    ctx.fill();
+    ctx.strokeStyle = '#50739A';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    const zones = [
+      { x: 30,  y: 30, w: 145, h: 158, fill: 'rgba(245,158,11,0.12)', stroke: '#F59E0B', title: 'CAFÉ DINING', sub: '12m × 8m' },
+      { x: 180, y: 30, w: 92,  h: 158, fill: 'rgba(80,115,154,0.16)', stroke: '#50739A', title: 'PICK YOUR SIP', sub: 'Bar + Cubbies' },
+      { x: 277, y: 30, w: 102, h: 154, fill: 'rgba(250,204,21,0.20)', stroke: '#EAB308', title: 'SUNNY SIDE', sub: '3.62m Show' },
+      { x: 384, y: 30, w: 66,  h: 150, fill: 'rgba(236,72,153,0.13)', stroke: '#EC4899', title: 'SQUISHY', sub: 'Shop' },
+      { x: 455, y: 30, w: 292, h: 122, fill: 'rgba(16,185,129,0.10)', stroke: '#10B981', title: 'PLAYTOWN', sub: '5 Pretend Shops' }
+    ];
+
+    zones.forEach(z => {
+      ctx.fillStyle = z.fill;
+      ctx.fillRect(z.x, z.y, z.w, z.h);
+      ctx.strokeStyle = z.stroke;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(z.x, z.y, z.w, z.h);
+      ctx.fillStyle = fg;
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.fillText(z.title, z.x + 8, z.y + 19);
+      ctx.fillStyle = muted;
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(z.sub, z.x + 8, z.y + 35);
+    });
+
+    // 5 Pretend Play Shop Mini-Facades along Playtown North Wall (Slide 10!)
+    const shops = [
+      { x: 562, c: '#22C55E' }, // Sweet Pet Hospital
+      { x: 598, c: '#F59E0B' }, // Taffy Garage
+      { x: 634, c: '#3B82F6' }, // Sweetwater Store
+      { x: 670, c: '#D97706' }, // Barn Builder
+      { x: 706, c: '#EC4899' }  // Sugar Sparkle Salon
+    ];
+    shops.forEach(sh => {
+      ctx.fillStyle = sh.c;
+      ctx.fillRect(sh.x, 34, 30, 14);
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sh.x, 34, 30, 14);
+    });
+
+    // Gently Rotating Cactus Ride (Slide 10!)
+    ctx.save();
+    ctx.translate(602, 108);
+    ctx.rotate(-sim.carouselAngle * 0.7);
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(126,200,137,0.35)';
+    ctx.fill();
+    ctx.strokeStyle = '#22C55E';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#22C55E';
+    ctx.fill();
+    ctx.restore();
+
+    // Curved Parent's Lounge strip
+    ctx.fillStyle = 'rgba(221,78,52,0.14)';
+    ctx.fillRect(455, 155, 220, 28);
+    ctx.strokeStyle = '#DD4E34';
+    ctx.strokeRect(455, 155, 220, 28);
+    ctx.fillStyle = fg;
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillText("PARENT'S LOUNGE (QR)", 465, 173);
+
+    // Animated Cookie Carousel inside Playtown
+    const cx = 665, cy = 104, cr = 22;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(sim.carouselAngle);
+    ctx.beginPath();
+    ctx.arc(0, 0, cr, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(245,158,11,0.28)';
+    ctx.fill();
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(ang) * 14, Math.sin(ang) * 14, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#F472B6' : '#50739A';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Ball Pit Circle
+    ctx.beginPath();
+    ctx.arc(718, 118, 18, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(59,130,246,0.35)';
+    ctx.fill();
+    ctx.strokeStyle = '#3B82F6';
+    ctx.stroke();
+
+    // Cinema 6 & 7 Corridor Banner at bottom
+    ctx.fillStyle = border;
+    ctx.fillRect(215, 244, 310, 20);
+    ctx.fillStyle = fg;
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillText('▲ CINEMAS 6 & 7 CORRIDOR (LEVEL 4 MIDTOWN) ▲', 228, 258);
+
+    // Cinema Wave Demo Spotlight Ring over Sunny Side Counter
+    if (sim.demoFlash > 0 && state.aiLevers.cinemaSync) {
+      const r = 24 + ((140 - sim.demoFlash) % 30) * 1.1;
+      ctx.beginPath();
+      ctx.arc(328, 126, r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(250,204,21,${Math.max(0.1, (1 - (r - 24) / 33) * 0.85)})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Yellow Sunny Side Brunch Counter highlight
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(294, 118, 68, 16);
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(294, 118, 68, 16);
+
+    // Lounge QR Order Arcs flying to Café Bar
+    sim.loungePings.forEach(p => {
+      const mx = (p.sx + p.ex) / 2;
+      const my = Math.min(p.sy, p.ey) - 55;
+      const t = p.t;
+      const px = (1 - t) * (1 - t) * p.sx + 2 * (1 - t) * t * mx + t * t * p.ex;
+      const py = (1 - t) * (1 - t) * p.sy + 2 * (1 - t) * t * my + t * t * p.ey;
+      ctx.beginPath();
+      ctx.moveTo(p.sx, p.sy);
+      ctx.quadraticCurveTo(mx, my, p.ex, p.ey);
+      ctx.strokeStyle = 'rgba(245,158,11,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fill();
+    });
+
+    // Draw Moving Guest Agents
+    sim.agents.forEach(a => {
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.state === 'vqueue' ? 5.2 : 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = a.state === 'vqueue' ? '#3B82F6' : a.color;
+      ctx.fill();
+      if (a.state === 'vqueue' || a.state === 'lost') {
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+    });
+
+    // Draw Floating Revenue & Walk-Away Popups
+    sim.popups.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.fillStyle = p.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    });
+
+    // Crisp Wide-Spaced Legend
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    const leg = [
+      { c: '#F59E0B', t: 'Cinema' },
+      { c: '#10B981', t: 'Condo' },
+      { c: '#8B5CF6', t: 'UPM/PGH' },
+      { c: '#3B82F6', t: 'Virtual Q' },
+      { c: '#EF4444', t: 'Walk-Away' }
+    ];
+    let lx = 26;
+    leg.forEach(item => {
+      ctx.beginPath();
+      ctx.arc(lx, 216, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = item.c;
+      ctx.fill();
+      ctx.fillStyle = muted;
+      ctx.fillText(item.t, lx + 9, 220);
+      lx += 94;
+    });
+
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // MODULE 2: ARCHITECTURE INSPECTOR & BUDGET CONFIGURATOR
+  // ============================================================================
+  const ARCH_INFO = {
+    kiosk: { tag: 'Guest Touchpoint', title: 'Pick Your Sip Kiosk & Cubbies', phase: 'Launch Day (Mar 2027)',
+      stack: '21" Touch Tablet + Web Kiosk + POS Webhook', privacy: 'No PII required for walk-in takeaway orders.',
+      desc: 'Storefront self-order terminal facing Cinema 6 & 7 traffic. Dynamically promotes UPM/PGH coffee combos in the morning, movie drinks before showtimes, and Team Oink vs. Moo balloon handles.' },
+    qr: { tag: 'Guest Touchpoint', title: 'Brunch Virtual Queue & Lounge QR', phase: 'Launch Day (Mar 2027)',
+      stack: 'Static Table QR Codes → Zero-Download Web App', privacy: 'Session token only; child first name optional.',
+      desc: 'Eliminates dead standing queues at the 3.62m Sunny Side Brunch counter and bridges the 30m distance between the curved Parent’s Lounge and the Café Bar.' },
+    messaging: { tag: 'Guest Touchpoint', title: 'Messenger, Viber & Instagram DM', phase: 'Pre-Open (Jan–Feb 2027)',
+      stack: 'Meta Cloud API + Viber Bot + GCash/Maya Links', privacy: 'Explicit opt-in for birthday & quarterly theme alerts.',
+      desc: 'Meets Manila parents where they already chat. Powers 24/7 Taglish birthday party quotes, deposit links, and Team Oink vs. Moo collector loyalty without forcing an app download.' },
+    signals: { tag: 'Context Signals', title: 'Cinema 6/7 Schedule & Edge Sensors', phase: 'Months 2–6 (Scale)',
+      stack: 'Automated Cinema Scraper + Anonymized Overhead Counter', privacy: '100% PH DPA safe — infrared/edge counts only, zero faces or video stored.',
+      desc: 'Feeds exact movie start/end times and real-time Playtown occupancy into staffing alerts and off-peak condo resident nudges.' },
+    ai_upsell: { tag: 'AI Orchestration', title: 'Context-Aware Upsell Engine', phase: 'Launch Day (Mar 2027)',
+      stack: 'Rules + Lightweight Bandit Model on POS Menu', privacy: 'Uses time, weather & basket context only.',
+      desc: 'Tailors kiosk & QR cross-sells in real time—boosting Pick Your Sip average ticket by ~12% and converting Playtown exits into Sunny Side Brunch boxes.' },
+    ai_queue: { tag: 'AI Orchestration', title: 'Showtime & Keepsake Slip AI', phase: 'Launch Day (Mar 2027)',
+      stack: 'Web Queue ETA Engine + LLM Micro-Story Generator', privacy: 'First name only; auto-deleted after printing unless opted in.',
+      desc: 'Schedules Sunny Side Brunch show slots during weekend surges and instantly prints a personalized ₱2 Chef Story Card tucked inside each takeout box.' },
+    ai_concierge: { tag: 'AI Orchestration', title: 'Taglish Event & Birthday CRM AI', phase: 'Pre-Open (Jan–Feb 2027)',
+      stack: 'LLM Concierge + Dynamic Yield Pricing Calendar', privacy: 'Parent contact & child birth month stored with consent.',
+      desc: 'Handles late-night birthday inquiries in natural Taglish, protects Saturday walk-ins via off-peak perks, and triggers birthday reminders 6 weeks before past guests turn a year older.' },
+    ai_forecast: { tag: 'AI Orchestration', title: 'Demand, SKU & Prep Forecaster', phase: 'Months 2–6 (Scale)',
+      stack: 'POS Velocity + PH Payday/Holiday/Weather Model', privacy: 'Aggregated transaction data only.',
+      desc: 'Predicts hourly café milk/pastry prep and quarterly squishy reorder points so seasonal modules (Pumpkin Potion, Christmas Cookie) never leave trapped dead stock.' },
+    pos: { tag: 'Store Execution', title: 'Cloud POS, KDS & PH Payments', phase: 'Launch Day (Mar 2027)',
+      stack: 'StoreHub / Mosaic / Loyverse + GCash / Maya QRPH', privacy: 'PCI-DSS / BSP compliant payment gateways.',
+      desc: 'Single source of truth tying Café Bar, Pick Your Sip cubbies (01/02/03), Squishy Shop SKUs, and Playtown check-in timers together.' },
+    printer: { tag: 'Store Execution', title: 'Thermal Keepsake Slip Printer', phase: 'Launch Day (Mar 2027)',
+      stack: 'Epson TM-m30III / Star CloudPRNT (~₱2 per slip)', privacy: 'Local receipt print only.',
+      desc: 'Sits hidden under the yellow Sunny Side Brunch counter; prints Mia’s custom Chef Certificate & Oink/Moo mini-story as the chef packs her box.' },
+    calendar: { tag: 'Store Execution', title: 'Unified Events & Kitchen Run Sheets', phase: 'Pre-Open (Jan–Feb 2027)',
+      stack: 'Google Calendar + Auto-PDF / KDS Prep Sheets', privacy: 'Internal staff access only.',
+      desc: 'Automatically converts confirmed GCash party deposits into exact kitchen food trays, labeled squishy favor lists, and Playtown host assignments.' },
+    staff: { tag: 'Store Execution', title: 'Staff Alerts & Theatrical Coach', phase: 'Pre-Open (Jan–Feb 2027)',
+      stack: 'Viber Staff Group Alerts + AI Voice Roleplay Simulator', privacy: 'Internal training workspace.',
+      desc: 'Rehearses new hires on Jellycat-style warmth before March 2027 opening and pings floor staff 15 minutes before Cinema 6/7 waves arrive.' }
+  };
+
+  function inspectArch(id, silent) {
+    const d = ARCH_INFO[id];
+    if (!d) return;
+    if (!silent) playSFX('pop');
+    document.querySelectorAll('.arch-node').forEach(n => {
+      n.classList.toggle('arch-active', n.dataset.arch === id);
+    });
+    document.getElementById('arch-tag').textContent = d.tag;
+    document.getElementById('arch-title').textContent = d.title;
+    document.getElementById('arch-desc').textContent = d.desc;
+    document.getElementById('arch-stack').textContent = d.stack;
+    document.getElementById('arch-privacy').textContent = d.privacy;
+    document.getElementById('arch-phase').textContent = d.phase;
+  }
+
+  function filterStackPhase(ph) {
+    state.stackPhaseFilter = ph;
+    document.querySelectorAll('.sphase-btn').forEach(b => {
+      const act = b.dataset.sphase === ph;
+      b.className = act
+        ? 'sphase-btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+        : 'sphase-btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]';
+    });
+    renderStackCards();
+  }
+
+  function toggleStackTool(id) {
+    const t = state.stackTools.find(x => x.id === id);
+    if (t) t.enabled = !t.enabled;
+    playSFX('pop');
+    renderStackCards();
+    recalcEconomics();
+  }
+
+  function renderStackCards() {
+    const list = state.stackTools.filter(t => state.stackPhaseFilter === 'all' || t.phase === state.stackPhaseFilter);
+    document.getElementById('stack-cards-grid').innerHTML = list.map(t => `
+      <div class="p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-2.5 ${t.enabled ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)] opacity-75'}">
+        <div class="space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${t.phaseLabel}</span>
+              <h4 class="text-xs font-bold mt-1.5">${t.name}</h4>
+            </div>
+            <button type="button" onclick="toggleStackTool('${t.id}')" aria-label="Toggle ${t.name}"
+              class="toggle-track cursor-pointer ${t.enabled ? 'toggle-on' : ''}" style="background:${t.enabled ? '#10B981' : '#94A3B8'};">
+              <div class="toggle-thumb"></div>
+            </button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${t.desc}</p>
+          <div class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Stack:</strong> ${t.stack}</div>
+        </div>
+        <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs font-mono">
+          <span>Setup: <strong>${fmtPHP(t.capex)}</strong></span>
+          <span>OpEx: <strong>${fmtPHP(t.opex)}/mo</strong></span>
+          <span class="text-[var(--success)] font-bold">+${(t.lift/1000).toFixed(0)}k/mo</span>
+        </div>
+      </div>`).join('');
+
+    // Totals
+    const active = state.stackTools.filter(t => t.enabled);
+    const capex = active.reduce((s, t) => s + t.capex, 0);
+    const opex  = active.reduce((s, t) => s + t.opex, 0);
+    const lift  = active.reduce((s, t) => s + t.lift, 0);
+    const netMonthly = Math.max(1, lift - opex);
+    const paybackDays = capex === 0 ? 0 : Math.max(1, Math.round((capex / netMonthly) * 30));
+
+    document.getElementById('m2-capex').textContent = fmtPHP(capex);
+    document.getElementById('m2-opex').textContent = fmtPHP(opex);
+    document.getElementById('m2-opex-pct').textContent = ((opex / 3457930) * 100).toFixed(2) + '% of conservative sales';
+    document.getElementById('m2-lift').textContent = '+' + fmtPHP(lift);
+    document.getElementById('m2-payback').textContent = capex === 0 ? '—' : paybackDays + ' days';
+  }
+
+  // ============================================================================
+  // MODULE 3A: PICK YOUR SIP KIOSK & SUNNY SIDE BRUNCH TOY KITCHEN
+  // ============================================================================
+  const KIOSK_CONTEXTS = {
+    morning: {
+      pill: '8:30 AM • UPM / PGH Mode',
+      title: '15-min hospital break or heading to class?',
+      sub: 'AI prioritizes Express Iced Barn Latte + Stress-Relief Desk Squishy — zero-wait pickup in Cubby 01.',
+      upsellText: 'Add Stress-Relief Mini Oink Desk Squishy (+₱149)',
+      upsellPrice: 149,
+      recDrink: { cubby: '01', name: 'Iced Barn Latte', price: 165, type: 'coffee' }
+    },
+    cinema: {
+      pill: '3:10 PM • Cinema 6 & 7 Rush',
+      title: 'Movie starts in 14 mins? Skip the counter!',
+      sub: 'AI promotes Cloud Matcha with Team Oink/Moo cup handle + express pickup in Cubby 02 (2 min ready).',
+      upsellText: 'Add Movie-Pack Sweet Popcorn Slime (+₱129)',
+      upsellPrice: 129,
+      recDrink: { cubby: '02', name: 'Cloud Matcha', price: 185, type: 'matcha' }
+    },
+    rainy: {
+      pill: '4:00 PM • Rainy Condo Family',
+      title: 'Rainy afternoon at Robinsons Place Residences!',
+      sub: 'AI bundles Berry Piggy Milk + 1-Hr Playtown Pass Discount Voucher for direct-access condo families.',
+      upsellText: 'Add Sunny Side Brunch Priority Queue Pass (+₱199)',
+      upsellPrice: 199,
+      recDrink: { cubby: '03', name: 'Berry Piggy Milk', price: 175, type: 'sweet' }
+    }
+  };
+
+  function setKioskContext(ctx) {
+    state.kioskContext = ctx;
+    const c = KIOSK_CONTEXTS[ctx];
+    document.getElementById('kiosk-ctx-pill').textContent = c.pill;
+    document.getElementById('kiosk-ai-title').textContent = c.title;
+    document.getElementById('kiosk-ai-sub').textContent = c.sub;
+    document.getElementById('kiosk-upsell-lbl').textContent = c.upsellText;
+    document.querySelectorAll('.kctx-btn').forEach(b => {
+      const act = b.dataset.kctx === ctx;
+      b.className = act
+        ? 'kctx-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+        : 'kctx-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]';
+    });
+    updateKioskPrice();
+  }
+
+  function applyAiKioskCombo() {
+    const c = KIOSK_CONTEXTS[state.kioskContext];
+    playSFX('pop');
+    selectDrink(c.recDrink.cubby, c.recDrink.name, c.recDrink.price, c.recDrink.type);
+    document.getElementById('kiosk-upsell-chk').checked = true;
+    updateKioskPrice();
+  }
+
+  function selectDrink(cubby, name, price, type) {
+    state.selectedDrink = { cubby, name, price, type };
+    document.querySelectorAll('.drink-card').forEach(el => {
+      const act = el.dataset.drink === cubby;
+      el.className = act
+        ? 'drink-card p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer bg-[var(--content)] border-[var(--primary)]'
+        : 'drink-card p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-[var(--background)] border-[var(--card-border)]';
+    });
+    const liqColors = { coffee: '#C68B59', matcha: '#84CC16', sweet: '#F9A8D4' };
+    document.getElementById('cup-liquid').setAttribute('fill', liqColors[type] || '#FBCFE8');
+    updateKioskPrice();
+  }
+
+  function selectCupTeam(team) {
+    state.selectedCupTeam = team;
+    const pink = '#F472B6', blue = '#50739A';
+    const col = team === 'oink' ? pink : blue;
+    document.getElementById('cup-handle-arc').setAttribute('stroke', col);
+    document.getElementById('cup-ear-l').setAttribute('fill', col);
+    document.getElementById('cup-ear-r').setAttribute('fill', col);
+    document.getElementById('cup-collar').setAttribute('fill', col);
+    document.getElementById('cup-badge-bg').setAttribute('fill', team === 'oink' ? '#DD4E34' : '#50739A');
+    document.getElementById('cup-badge-txt').textContent = team === 'oink' ? 'O' : 'M';
+
+    document.getElementById('btn-team-oink').style.background = team === 'oink' ? 'rgba(244,114,182,0.18)' : 'transparent';
+    document.getElementById('btn-team-moo').style.background = team === 'moo' ? 'rgba(80,115,154,0.22)' : 'transparent';
+  }
+
+  function updateKioskPrice() {
+    const up = document.getElementById('kiosk-upsell-chk').checked ? KIOSK_CONTEXTS[state.kioskContext].upsellPrice : 0;
+    document.getElementById('kiosk-total-price').textContent = fmtPHP(state.selectedDrink.price + up);
+  }
+
+  function orderDrinkToCubby() {
+    const cubbyId = state.selectedDrink.cubby;
+    const status = document.getElementById('cubby-status-txt');
+    playSFX('pop');
+    ['01', '02', '03'].forEach(id => {
+      const el = document.getElementById('cubby-' + id);
+      el.classList.remove('cubby-open', 'cubby-ready');
+      el.querySelector('.cubby-drink').style.opacity = '0';
+    });
+
+    status.textContent = `Prepping ${state.selectedDrink.name}...`;
+    setTimeout(() => {
+      const target = document.getElementById('cubby-' + cubbyId);
+      target.classList.add('cubby-open', 'cubby-ready');
+      target.querySelector('.cubby-drink').style.opacity = '1';
+      status.textContent = `Ready in Cubby ${cubbyId}! (Team ${state.selectedCupTeam === 'oink' ? 'Oink' : 'Moo'} +1)`;
+      state.teamVotes[state.selectedCupTeam]++;
+      updateTeamScoreboard();
+      playSFX('cubby');
+      const rect = target.getBoundingClientRect();
+      burstConfetti(rect.left + rect.width / 2, rect.top + 30);
+    }, 520);
+  }
+
+  // SUNNY SIDE BRUNCH MODULAR TOY KITCHEN (4 Quarterly Modules!)
+  const KITCHEN_MODS = {
+    pancake:   { sign: 'Q1 • Pancake Kitchen (Toy Griddle)',       btn: 'Flip Piggy Pancake!',        toy: 'Piggy Pancake Stack Squishy', price: 750, prompt: 'Tap the piggy pancake or click Flip!' },
+    icecream:  { sign: 'Q2 • Ice Cream Parlour (Slime Swirl)',     btn: 'Pull Lever & Swirl Slime!',  toy: 'Moo Waffle Cone Squishy',     price: 780, prompt: 'Tap the dispenser or pull the lever!' },
+    pumpkin:   { sign: 'Q3 • Pumpkin Potion Lab (Cauldron Crank)', btn: 'Crank Magic Cauldron!',      toy: 'Pumpkin Oink Squishy',        price: 820, prompt: 'Tap the cauldron crank to reveal Oink!' },
+    christmas: { sign: 'Q4 • Christmas Cookie Factory (Oven)',     btn: 'Slide Out Star Cookie!',     toy: 'Star Oink Cookie Squishy',    price: 850, prompt: 'Tap the gingerbread oven to slide tray!' }
+  };
+
+  function setKitchenModule(mod) {
+    state.kitchenModule = mod;
+    state.kitchenCount = 0;
+    const cfg = KITCHEN_MODS[mod];
+    document.getElementById('kitchen-sign').textContent = cfg.sign;
+    document.getElementById('kitchen-action-btn').textContent = cfg.btn;
+    const st = document.getElementById('kitchen-status');
+    if (st) st.textContent = cfg.prompt;
+    document.querySelectorAll('.kmod-btn').forEach(b => {
+      const act = b.dataset.kmod === mod;
+      b.className = act
+        ? 'kmod-btn py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+        : 'kmod-btn py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]';
+    });
+    renderKitchenStage();
+  }
+
+  function getSlimeInfo() {
+    const raw = document.getElementById('slime-flavor').value.split('|');
+    return { name: raw[0], color: raw[1] };
+  }
+
+  function renderKitchenStage() {
+    const stage = document.getElementById('kitchen-stage');
+    const slime = getSlimeInfo();
+    const mod = state.kitchenModule;
+
+    if (mod === 'pancake') {
+      stage.innerHTML = `
+        <svg viewBox="0 0 240 135" onclick="triggerKitchenAction()" title="Click to flip!" class="w-60 h-32 overflow-visible toy-clickable">
+          <rect x="44" y="92" width="152" height="30" rx="12" fill="#F4A29E" stroke="#1E293B" stroke-width="2.5"/>
+          <ellipse cx="120" cy="92" rx="68" ry="12" fill="#334155" stroke="#1E293B" stroke-width="2"/>
+          <circle cx="84" cy="108" r="5" fill="#DD4E34" stroke="#1E293B" stroke-width="1.5"/>
+          <ellipse cx="120" cy="108" rx="9" ry="6" fill="#FBCFE8" stroke="#1E293B" stroke-width="1.5"/>
+          <circle cx="117" cy="108" r="1.4" fill="#1E293B"/><circle cx="123" cy="108" r="1.4" fill="#1E293B"/>
+          <circle cx="156" cy="108" r="5" fill="#DD4E34" stroke="#1E293B" stroke-width="1.5"/>
+          <g id="k-sparkles" opacity="0">
+            <circle cx="72" cy="70" r="3" fill="#FEF08A"/><circle cx="168" cy="66" r="3.5" fill="#FDE047"/><circle cx="120" cy="36" r="3" fill="#FFFFFF"/>
+          </g>
+          <g id="k-pancake-grp" style="transform-origin:120px 76px;">
+            <ellipse cx="120" cy="84" rx="46" ry="12" fill="#E59843" stroke="#1E293B" stroke-width="2"/>
+            <ellipse cx="120" cy="74" rx="45" ry="12" fill="#F4B254" stroke="#1E293B" stroke-width="2"/>
+            <ellipse cx="120" cy="64" rx="43" ry="12" fill="#FBC668" stroke="#1E293B" stroke-width="2"/>
+            <path d="M88 62 Q104 54, 120 60 T152 62 Q146 74, 138 69 T120 75 T100 70 Z" fill="${slime.color}" opacity="0.88"/>
+            <circle cx="94" cy="56" r="6" fill="#F472B6" stroke="#1E293B" stroke-width="1.6"/>
+            <circle cx="146" cy="56" r="6" fill="#F472B6" stroke="#1E293B" stroke-width="1.6"/>
+            <ellipse cx="120" cy="65" rx="8" ry="5" fill="#F472B6" stroke="#1E293B" stroke-width="1.6"/>
+            <circle cx="117.5" cy="65" r="1.3" fill="#1E293B"/><circle cx="122.5" cy="65" r="1.3" fill="#1E293B"/>
+          </g>
+          <rect id="k-butter" x="111" y="47" width="18" height="10" rx="3" fill="#FEF08A" stroke="#1E293B" stroke-width="1.6" style="transform-origin:120px 52px;"/>
+        </svg>`;
+    } else if (mod === 'icecream') {
+      stage.innerHTML = `
+        <svg viewBox="0 0 240 135" onclick="triggerKitchenAction()" title="Click to swirl slime!" class="w-60 h-32 overflow-visible toy-clickable">
+          <rect x="66" y="44" width="108" height="78" rx="14" fill="#9ED5B5" stroke="#1E293B" stroke-width="2.5"/>
+          <rect x="76" y="14" width="38" height="34" rx="8" fill="${slime.color}" fill-opacity="0.85" stroke="#1E293B" stroke-width="2"/>
+          <rect x="126" y="14" width="38" height="34" rx="8" fill="#F472B6" fill-opacity="0.85" stroke="#1E293B" stroke-width="2"/>
+          <rect x="110" y="62" width="20" height="16" rx="4" fill="#FFF8E7" stroke="#1E293B" stroke-width="2"/>
+          <g id="k-lever" style="transform-origin:132px 66px;transition:transform 0.35s ease;">
+            <line x1="132" y1="66" x2="156" y2="54" stroke="#DD4E34" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="158" cy="53" r="6" fill="#F472B6" stroke="#1E293B" stroke-width="1.8"/>
+          </g>
+          <path id="k-swirl-stream" d="M120 78 Q112 88, 120 96 T120 112" fill="none" stroke="${slime.color}" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <rect x="98" y="88" width="44" height="34" rx="7" fill="#FFF8E7" stroke="#1E293B" stroke-width="2"/>
+          <rect id="k-jar-fill" x="101" y="116" width="38" height="4" rx="3" fill="${slime.color}" style="transition:all 0.6s ease;"/>
+          <text x="120" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">SLIME</text>
+        </svg>`;
+    } else if (mod === 'pumpkin') {
+      stage.innerHTML = `
+        <svg viewBox="0 0 240 135" onclick="triggerKitchenAction()" title="Click to crank cauldron!" class="w-60 h-32 overflow-visible toy-clickable">
+          <g id="k-bubbles" opacity="0.35" style="transition:opacity 0.4s ease;">
+            <circle cx="104" cy="34" r="9" fill="#C084FC" stroke="#1E293B" stroke-width="1.5" class="anim-float"/>
+            <circle cx="126" cy="24" r="12" fill="${slime.color}" stroke="#1E293B" stroke-width="1.5" class="anim-float"/>
+            <circle cx="144" cy="38" r="7" fill="#4ADE80" stroke="#1E293B" stroke-width="1.5" class="anim-float"/>
+          </g>
+          <g id="k-pumpkin-oink" style="transform:translateY(26px);transition:transform 0.55s cubic-bezier(0.34,1.56,0.64,1);">
+            <ellipse cx="120" cy="54" rx="26" ry="20" fill="#FB923C" stroke="#1E293B" stroke-width="2.2"/>
+            <rect x="116" y="28" width="8" height="8" rx="2" fill="#22C55E" stroke="#1E293B" stroke-width="1.5"/>
+            <ellipse cx="120" cy="57" rx="8" ry="5" fill="#FDBA74" stroke="#1E293B" stroke-width="1.6"/>
+            <circle cx="111" cy="50" r="2.2" fill="#1E293B"/><circle cx="129" cy="50" r="2.2" fill="#1E293B"/>
+          </g>
+          <path d="M72 64 Q72 122, 120 122 Q168 122, 168 64 Z" fill="#6D28D9" stroke="#1E293B" stroke-width="2.5"/>
+          <ellipse cx="120" cy="64" rx="50" ry="10" fill="#4C1D95" stroke="#1E293B" stroke-width="2"/>
+          <g id="k-crank" style="transform-origin:170px 88px;transition:transform 0.6s ease;">
+            <line x1="168" y1="88" x2="196" y2="78" stroke="#FACC15" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="198" cy="77" r="7" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
+          </g>
+        </svg>`;
+    } else {
+      stage.innerHTML = `
+        <div id="k-oven-wrap" onclick="triggerKitchenAction()" title="Click to slide oven tray!" class="relative flex flex-col items-center toy-clickable">
+          <svg viewBox="0 0 240 135" class="w-60 h-32 overflow-visible">
+            <polygon points="56,48 120,12 184,48" fill="#B45309" stroke="#FFF8E7" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="64" y="48" width="112" height="74" rx="10" fill="#D97706" stroke="#1E293B" stroke-width="2.5"/>
+            <path d="M84 112 L84 74 A36 28 0 0 1 156 74 L156 112 Z" fill="#FEF08A" stroke="#1E293B" stroke-width="2.2"/>
+            <g class="oven-tray">
+              <rect x="86" y="96" width="68" height="10" rx="4" fill="#94A3B8" stroke="#1E293B" stroke-width="1.8"/>
+              <polygon points="120,62 126,76 141,77 130,86 133,100 120,92 107,100 110,86 99,77 114,76" fill="#FACC15" stroke="#1E293B" stroke-width="2"/>
+              <circle cx="116" cy="81" r="1.8" fill="#1E293B"/><circle cx="124" cy="81" r="1.8" fill="#1E293B"/>
+            </g>
+          </svg>
+        </div>`;
+    }
+  }
+
+  function triggerKitchenAction() {
+    state.kitchenCount++;
+    playSFX('flip');
+    const mod = state.kitchenModule;
+    const st = document.getElementById('kitchen-status');
+    if (mod === 'pancake') {
+      const p = document.getElementById('k-pancake-grp');
+      const b = document.getElementById('k-butter');
+      const s = document.getElementById('k-sparkles');
+      p.classList.remove('anim-pancake'); b.classList.remove('anim-butter');
+      void p.offsetWidth;
+      p.classList.add('anim-pancake'); b.classList.add('anim-butter');
+      s.style.opacity = '1';
+      if (st) st.textContent = `${state.kitchenCount} Flip${state.kitchenCount > 1 ? 's' : ''}! Golden Crisp ${'★'.repeat(Math.min(3, state.kitchenCount))}`;
+      setTimeout(() => { if (s) s.style.opacity = '0'; }, 800);
+    } else if (mod === 'icecream') {
+      const lever = document.getElementById('k-lever');
+      const stream = document.getElementById('k-swirl-stream');
+      const fill = document.getElementById('k-jar-fill');
+      lever.style.transform = 'rotate(48deg)';
+      stream.style.opacity = '1';
+      fill.setAttribute('y', '94');
+      fill.setAttribute('height', '26');
+      if (st) st.textContent = `Swirl #${state.kitchenCount} complete! Sealed jar ready to pack!`;
+      setTimeout(() => {
+        if (lever) lever.style.transform = 'rotate(0deg)';
+        if (stream) stream.style.opacity = '0';
+      }, 900);
+    } else if (mod === 'pumpkin') {
+      const crank = document.getElementById('k-crank');
+      const pop = document.getElementById('k-pumpkin-oink');
+      const bub = document.getElementById('k-bubbles');
+      crank.style.transform = `rotate(${state.kitchenCount * 360}deg)`;
+      pop.style.transform = 'translateY(-10px)';
+      bub.style.opacity = '1';
+      if (st) st.textContent = 'Boing! Pumpkin Oink popped out of the cauldron!';
+    } else {
+      const wrap = document.getElementById('k-oven-wrap');
+      wrap.classList.toggle('oven-open');
+      if (st) st.textContent = wrap.classList.contains('oven-open') ? 'Warm Star Oink Cookie out of the oven!' : 'Baking cozy holiday star cookie...';
+    }
+  }
+
+  function ringBellAndPrint(evt) {
+    playSFX('bell');
+    const bell = document.getElementById('bell-icon');
+    bell.classList.remove('anim-bell');
+    void bell.offsetWidth;
+    bell.classList.add('anim-bell');
+
+    if (evt && evt.clientX) burstConfetti(evt.clientX, evt.clientY);
+
+    const kid = (document.getElementById('kid-name').value || 'Mia').trim();
+    const slime = getSlimeInfo();
+    const job = document.getElementById('play-job').value;
+    const mod = KITCHEN_MODS[state.kitchenModule];
+    const orderNo = 'OM-' + (410 + state.kitchenCount);
+    const stars = '★'.repeat(Math.max(1, Math.min(3, state.kitchenCount || 3)));
+
+    const stories = {
+      pancake: `After helping at ${job}, Chef ${kid} flipped a golden Piggy Pancake so high it touched the clouds! Oink poured extra ${slime.name} syrup while Moo rang the brunch bell.`,
+      icecream: `Fresh off a shift at ${job}, Chef ${kid} swirled ${slime.name} slime into Moo's waffle cone parlor—earning the Golden Whisk badge at Robinsons Manila!`,
+      pumpkin: `Inside the glowing cauldron, Alchemist ${kid} mixed ${slime.name} sparkles from ${job} and summoned Pumpkin Oink just in time for trick-or-treating!`,
+      christmas: `Chef ${kid} pulled a warm Star Cookie straight from Oink & Moo's gingerbread oven—sprinkled with ${slime.name} cheer for the whole family!`
+    };
+
+    const slot = document.getElementById('thermal-slot');
+    slot.innerHTML = `
+      <div class="receipt-paper anim-receipt rounded-t-md p-3.5 font-mono text-xs space-y-2 shadow-md">
+        <div class="text-center border-b border-dashed border-gray-400 pb-2">
+          <div class="font-bold text-sm tracking-tight">★ OINK &amp; MOO BRUNCH SLIP ★</div>
+          <div>Robinsons Manila • L4 Midtown</div>
+          <div>Order #${orderNo} • Team ${state.selectedCupTeam === 'oink' ? 'Oink 🐷' : 'Moo 🐮'} • ${stars}</div>
+        </div>
+        <div class="space-y-0.5">
+          <div class="flex justify-between"><span>CHEF NAME:</span><strong>${escapeHtml(kid).toUpperCase()}</strong></div>
+          <div class="flex justify-between"><span>ITEM:</span><span>${mod.toy}</span></div>
+          <div class="flex justify-between"><span>SLIME JAR:</span><span>${slime.name}</span></div>
+          <div class="flex justify-between"><span>PLAYTOWN BADGE:</span><span>${job}</span></div>
+        </div>
+        <div class="border-t border-b border-dashed border-gray-400 py-2 font-sans text-xs leading-snug italic">
+          "${escapeHtml(stories[state.kitchenModule])}"
+        </div>
+        <div class="flex items-center justify-between pt-0.5">
+          <span>COLLECTOR STAMP: 1/4</span>
+          <span class="font-bold">VIP Q2 UNLOCKED</span>
+        </div>
+      </div>`;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  // ============================================================================
+  // MODULE 3B: TAGLISH AI EVENT CONCIERGE & YIELD ENGINE
+  // ============================================================================
+  const YIELD_SLOTS = [
+    { id: 'fri_pm', label: 'Fri 3:00 PM', risk: 'Low',  perk: 'Save ₱4,000 + Free Slime Bar', color: '#10B981', adj: -4000 },
+    { id: 'sat_am', label: 'Sat 10:00 AM', risk: 'Low', perk: 'Save ₱3,000 + Early Play',     color: '#10B981', adj: -3000 },
+    { id: 'sat_pm', label: 'Sat 2:00 PM', risk: 'Peak', perk: 'Cinema Peak (+₱8,000 Buyout)', color: '#EF4444', adj: 8000 },
+    { id: 'sun_am', label: 'Sun 10:00 AM', risk: 'Low', perk: 'Save ₱5,000 + Free Mascot!',   color: '#10B981', adj: -5000 },
+    { id: 'sun_pm', label: 'Sun 2:30 PM', risk: 'Med',  perk: 'Standard Weekend Rate',        color: '#F59E0B', adj: 3000 },
+    { id: 'wed_pm', label: 'Wed 4:00 PM', risk: 'Low',  perk: 'Condo Midweek (-₱5,000)',      color: '#10B981', adj: -5000 }
+  ];
+
+  function setChatChannel(ch) {
+    state.chatChannel = ch;
+    const hdr = document.getElementById('chat-header');
+    hdr.style.background = ch === 'messenger' ? '#0084FF' : '#7360F2';
+    document.getElementById('ch-messenger').className = ch === 'messenger'
+      ? 'px-2 py-1 rounded-md font-semibold cursor-pointer bg-white/25'
+      : 'px-2 py-1 rounded-md font-semibold cursor-pointer opacity-80';
+    document.getElementById('ch-viber').className = ch === 'viber'
+      ? 'px-2 py-1 rounded-md font-semibold cursor-pointer bg-white/25'
+      : 'px-2 py-1 rounded-md font-semibold cursor-pointer opacity-80';
+  }
+
+  function renderYieldGrid() {
+    document.getElementById('yield-grid').innerHTML = YIELD_SLOTS.map(s => {
+      const sel = state.eventLead.slot && state.eventLead.slot.id === s.id;
+      return `
+        <button type="button" onclick="pickYieldSlot('${s.id}')"
+          class="p-2.5 rounded-lg border text-left transition-all cursor-pointer ${sel ? 'border-2 bg-[var(--content)]' : 'bg-[var(--background)] border-[var(--card-border)]'}"
+          style="${sel ? 'border-color:' + s.color + ';' : ''}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold">${s.label}</span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color};"></span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-tight">${s.perk}</div>
+        </button>`;
+    }).join('');
+  }
+
+  function pickYieldSlot(id) {
+    const slot = YIELD_SLOTS.find(s => s.id === id);
+    if (!slot) return;
+    handleUserMessage(`Pwede po ba ang ${slot.label}?`);
+  }
+
+  function updateEventDashboard() {
+    const ev = state.eventLead;
+    const basePkg = 26000 + ev.guests * 850 + (ev.favors ? ev.guests * 320 : 0);
+    const total = basePkg + ev.slotPriceAdj;
+    const marginPct = ev.slot && ev.slot.risk === 'Peak' ? 61 : 68;
+
+    document.getElementById('ev-theme').textContent = ev.theme ? `${ev.celebrant} • ${ev.theme}` : 'Pending...';
+    document.getElementById('ev-guests').textContent = ev.guests + ' kids';
+    document.getElementById('ev-slot').textContent = ev.slot ? ev.slot.label : 'Not locked';
+    document.getElementById('ev-quote').textContent = fmtPHP(total);
+    document.getElementById('ev-margin').textContent = marginPct + '%';
+
+    const riskEl = document.getElementById('ev-risk');
+    const protEl = document.getElementById('ev-protected-pill');
+    if (ev.slot && ev.slot.risk === 'Peak') {
+      riskEl.textContent = 'High (Cinema Peak)'; riskEl.style.color = '#EF4444';
+      if (protEl) { protEl.textContent = 'Peak Buyout (+₱8k)'; protEl.style.color = '#EF4444'; }
+    } else if (ev.slot && ev.slot.risk === 'Med') {
+      riskEl.textContent = 'Medium'; riskEl.style.color = '#D97706';
+      if (protEl) { protEl.textContent = 'Standard Weekend'; protEl.style.color = '#D97706'; }
+    } else if (ev.slot) {
+      riskEl.textContent = 'Low (Walk-Ins Safe)'; riskEl.style.color = '#10B981';
+      if (protEl) { protEl.textContent = 'Walk-Ins Protected (+₱18k Saved)'; protEl.style.color = '#10B981'; }
+    } else {
+      riskEl.textContent = 'Low (Walk-Ins Safe)'; riskEl.style.color = '#10B981';
+      if (protEl) { protEl.textContent = 'Walk-Ins Safe'; protEl.style.color = '#10B981'; }
+    }
+
+    const stagePill = document.getElementById('ev-stage-pill');
+    stagePill.textContent = ev.deposited ? 'Booked & Synced!' : (ev.slot ? 'Quote Sent' : 'Discovering Needs');
+
+    const depBadge = document.getElementById('ev-deposit-badge');
+    depBadge.textContent = ev.deposited ? `50% GCash Paid (${fmtPHP(total * 0.5)})` : 'Awaiting GCash Deposit';
+    depBadge.style.color = ev.deposited ? '#10B981' : '';
+
+    if (ev.slot || ev.theme) {
+      document.getElementById('ev-runsheet').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-[var(--content)] flex justify-between">
+          <span><strong>Sunny Side Brunch Favors:</strong> ${ev.guests}× Personalized ${ev.theme || 'Oink & Moo'} Boxes + Slime</span>
+          <span class="font-mono">${ev.deposited ? 'LOCKED' : 'DRAFT'}</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--content)] flex justify-between">
+          <span><strong>Café Bar &amp; Dining:</strong> ${ev.guests} Kids Meals + ${Math.round(ev.guests * 1.2)} Parent Sips</span>
+          <span class="font-mono">${ev.slot ? ev.slot.label : 'TBD'}</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--content)] flex justify-between">
+          <span><strong>Playtown Crew:</strong> 2 Dedicated Hosts + Custom Welcome Screen</span>
+          <span class="font-mono text-[var(--success)]">${ev.slot && ev.slot.risk === 'Low' ? 'OFF-PEAK BONUS' : 'STANDARD'}</span>
+        </div>`;
+    }
+    renderYieldGrid();
+  }
+
+  function appendChatBubble(sender, html) {
+    const box = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = sender === 'user' ? 'flex justify-end anim-pop' : 'flex justify-start anim-pop';
+    div.innerHTML = sender === 'user'
+      ? `<div class="max-w-[85%] rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs text-white leading-relaxed" style="background:#3B82F6;">${html}</div>`
+      : `<div class="max-w-[88%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] leading-relaxed">${html}</div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setQuickReplies(replies) {
+    document.getElementById('chat-quick-replies').innerHTML = replies.map(r => `
+      <button type="button" onclick="handleUserMessage('${r.replace(/'/g, "\\'")}')"
+        class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+        ${r}
+      </button>`).join('');
+  }
+
+  function sendCustomChat(e) {
+    e.preventDefault();
+    const inp = document.getElementById('chat-input');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    handleUserMessage(txt);
+  }
+
+  function handleUserMessage(text) {
+    playSFX('pop');
+    appendChatBubble('user', escapeHtml(text));
+    const box = document.getElementById('chat-messages');
+    const typing = document.createElement('div');
+    typing.id = 'typing-ind';
+    typing.className = 'flex justify-start';
+    typing.innerHTML = `<div class="rounded-2xl px-3.5 py-2.5 bg-[var(--card)] border border-[var(--border)] flex gap-1.5"><span class="typing-dot bg-[var(--muted-foreground)]"></span><span class="typing-dot bg-[var(--muted-foreground)]"></span><span class="typing-dot bg-[var(--muted-foreground)]"></span></div>`;
+    box.appendChild(typing);
+    box.scrollTop = box.scrollHeight;
+
+    setTimeout(() => {
+      const t = document.getElementById('typing-ind'); if (t) t.remove();
+      processConciergeReply(text);
+    }, 520);
+  }
+
+  function processConciergeReply(text) {
+    const low = text.toLowerCase();
+    const ev = state.eventLead;
+    playSFX('chime');
+
+    // Parse additive ("add 5 extra kids") vs absolute ("25 kids") guest counts
+    const mAdd = low.match(/(?:add|dagdag|extra|\+)\s*(\d+)/);
+    const mGuests = low.match(/(\d+)\s*(?:extra\s*)?(kids|kid|pax|guests|bata)/);
+    if (mAdd) {
+      ev.guests = Math.min(45, ev.guests + parseInt(mAdd[1], 10));
+    } else if (mGuests) {
+      ev.guests = Math.min(45, Math.max(10, parseInt(mGuests[1], 10)));
+    }
+
+    // Parse theme
+    if (low.includes('oink')) { ev.theme = 'Team Oink'; if (ev.celebrant === 'Pending...') ev.celebrant = 'Baby Mia'; }
+    if (low.includes('moo'))  { ev.theme = 'Team Moo';  if (ev.celebrant === 'Pending...') ev.celebrant = 'Lucas'; }
+
+    // Check deposit confirmation
+    if (low.includes('gcash') || low.includes('maya') || low.includes('book na') || low.includes('pay') || low.includes('reserve')) {
+      if (!ev.slot) { ev.slot = YIELD_SLOTS[3]; ev.slotPriceAdj = ev.slot.adj; }
+      if (!ev.theme) { ev.theme = 'Team Oink'; ev.celebrant = 'Baby Mia'; }
+      ev.deposited = true;
+      const total = 26000 + ev.guests * 850 + ev.guests * 320 + ev.slotPriceAdj;
+      playSFX('cubby');
+      appendChatBubble('bot', `
+        <strong>🎉 Confirmed na po! GCash Deposit Link Ready:</strong><br/>
+        • <strong>Slot:</strong> ${ev.slot.label} (Robinsons Manila)<br/>
+        • <strong>Package:</strong> ${ev.guests} Kids • ${ev.theme} + Personalized Sunny Side Brunch Takeout Boxes<br/>
+        • <strong>Total:</strong> ${fmtPHP(total)} (50% Deposit: <strong>${fmtPHP(total * 0.5)}</strong>)<br/><br/>
+        Auto-sent na rin po ang prep list sa kitchen at Sunny Side Brunch chefs namin! Look at the live Run Sheet on the right →
+      `);
+      setQuickReplies(['Add 5 extra kids', 'Switch to Team Moo', 'Start a new inquiry']);
+      updateEventDashboard();
+      return;
+    }
+
+    if (low.includes('new inquiry')) { resetEventChat(); return; }
+
+    // Check specific slot picks
+    let matchedSlot = null;
+    if (low.includes('sat 2') || low.includes('saturday 2') || low.includes('sabado')) matchedSlot = YIELD_SLOTS[2];
+    else if (low.includes('sun 10') || low.includes('sunday morning') || low.includes('sunday 10')) matchedSlot = YIELD_SLOTS[3];
+    else if (low.includes('fri') || low.includes('friday')) matchedSlot = YIELD_SLOTS[0];
+    else if (low.includes('sat 10')) matchedSlot = YIELD_SLOTS[1];
+    else if (low.includes('sun 2')) matchedSlot = YIELD_SLOTS[4];
+    else if (low.includes('wed')) matchedSlot = YIELD_SLOTS[5];
+
+    if (matchedSlot) {
+      ev.slot = matchedSlot;
+      ev.slotPriceAdj = matchedSlot.adj;
+      const total = 26000 + ev.guests * 850 + ev.guests * 320 + ev.slotPriceAdj;
+      if (matchedSlot.risk === 'Peak') {
+        appendChatBubble('bot', `
+          Available po ang <strong>${matchedSlot.label}</strong>, pero peak cinema hours po ito kaya may full-space buyout rate (<strong>${fmtPHP(total)}</strong> para sa ${ev.guests} kids).<br/><br/>
+          💡 <strong>Smart Tip:</strong> Kung flexible kayo sa <strong>Sun 10:00 AM</strong> o <strong>Fri 3:00 PM</strong>, <strong>makakatipid kayo ng ₱12,000–₱13,000</strong> plus <strong>FREE Oink &amp; Moo Mascot Appearance + Slime Swirl Upgrade!</strong> Gusto n'yo i-compare?
+        `);
+        setQuickReplies(['Switch to Sun 10:00 AM (Save ₱13k!)', 'Keep Sat 2:00 PM & pay via GCash', 'Try Fri 3:00 PM']);
+      } else {
+        appendChatBubble('bot', `
+          Sulit choice po ang <strong>${matchedSlot.label}</strong>! 🎉<br/>
+          • <strong>${ev.guests} Kids (${ev.theme || 'Team Oink / Moo'})</strong><br/>
+          • Includes Playtown access, Café dining setup, at <strong>${ev.guests}× Personalized Sunny Side Brunch Squishy + Slime Favors</strong><br/>
+          • <strong>Off-Peak Perk:</strong> ${matchedSlot.perk}<br/>
+          • <strong>All-In Quote:</strong> <strong>${fmtPHP(total)}</strong><br/><br/>
+          Ready na po ba i-lock via 50% GCash/Maya deposit?
+        `);
+        setQuickReplies(['Book na namin via GCash!', 'Gawin nating 25 kids', 'Switch theme to Team Moo']);
+      }
+      updateEventDashboard();
+      return;
+    }
+
+    // Post-booking update response (e.g., Add 5 extra kids / Switch theme)
+    if (ev.deposited || ev.slot) {
+      const total = 26000 + ev.guests * 850 + ev.guests * 320 + ev.slotPriceAdj;
+      appendChatBubble('bot', `
+        Updated na po ang booking &amp; Kitchen Run Sheet! ✨<br/>
+        • <strong>Updated Package:</strong> ${ev.guests} Kids • ${ev.theme || 'Team Oink'} (${ev.slot ? ev.slot.label : 'Flex'})<br/>
+        • <strong>New Total:</strong> <strong>${fmtPHP(total)}</strong><br/>
+        Synced na po agad sa Sunny Side Brunch favor count!
+      `);
+      setQuickReplies(ev.deposited ? ['Add 5 extra kids', 'Switch to Team Oink', 'Start a new inquiry'] : ['Book na namin via GCash!', 'Add 5 extra kids', 'Switch to Sun 10:00 AM']);
+      updateEventDashboard();
+      return;
+    }
+
+    // Default intelligent Taglish quote response
+    if (!ev.theme) { ev.theme = 'Team Oink'; ev.celebrant = 'Baby Mia'; }
+    const est = 26000 + ev.guests * 850 + ev.guests * 320;
+    appendChatBubble('bot', `
+      Hi Mommy/Daddy! 🐷🐮 Super excited kami for <strong>${ev.theme}</strong> party para sa <strong>${ev.guests} kids</strong>!<br/><br/>
+      Base package starts around <strong>${fmtPHP(est)}</strong> (includes Playtown play pass, Café meal trays, at live <strong>Sunny Side Brunch squishy-flipping favors</strong> with each kid's name on the takeout box!).<br/><br/>
+      Kailan n'yo po balak? Pwede rin kayong pumili ng date sa <em>Yield Heatmap</em> sa kanan!
+    `);
+    setQuickReplies(['Available ba Saturday 2 PM?', 'How about Sunday 10:00 AM?', 'Fri 3:00 PM • 25 kids Team Moo']);
+    updateEventDashboard();
+  }
+
+  function resetEventChat() {
+    state.eventLead = { celebrant: 'Pending...', theme: null, guests: 20, slot: null, slotPriceAdj: 0, favors: true, deposited: false, step: 0 };
+    document.getElementById('chat-messages').innerHTML = '';
+    document.getElementById('ev-runsheet').innerHTML = `<div class="p-2.5 rounded-lg bg-[var(--content)]">Chat with the concierge on the left to build a package and watch the operational checklist auto-populate here.</div>`;
+    appendChatBubble('bot', `
+      <strong>Hi! Welcome to Oink &amp; Moo Playtown &amp; Café (Robinsons Manila)!</strong> 🐷🐮<br/>
+      Planning a birthday party for March–May 2027? Tell me how many kids, preferred date, at kung <strong>Team Oink</strong> or <strong>Team Moo</strong> — gagawa ako ng instant quote in seconds!
+    `);
+    setQuickReplies([
+      'Magkano birthday party for 20 kids? Team Oink!',
+      'Available ba Saturday 2 PM for 25 kids?',
+      'Sun 10:00 AM for 18 kids • Team Moo'
+    ]);
+    updateEventDashboard();
+  }
+
+  // ============================================================================
+  // INIT & THEME SYNC
+  // ============================================================================
+  function init() {
+    let savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('oink_moo_theme') || 'light'; } catch (_) {}
+    applyTheme(savedTheme);
+    switchTab('mod1');
+    renderStackCards();
+    filterStackPhase('all');
+    inspectArch('ai_queue', true);
+    applyPreset('ai_max');
+    setKioskContext('cinema');
+    selectDrink('02', 'Cloud Matcha', 185, 'matcha');
+    selectCupTeam('oink');
+    setKitchenModule('pancake');
+    resetEventChat();
+    updateTeamScoreboard();
+
+    // Seed floorplan agents & start animation loop
+    resizeFloorplanCanvas();
+    for (let i = 0; i < 16; i++) spawnAgent(true);
+    (function loop() {
+      stepFloorplan();
+      requestAnimationFrame(loop);
+    })();
+
+    window.addEventListener('resize', resizeFloorplanCanvas);
+    window.addEventListener('themechange', () => {
+      resizeFloorplanCanvas();
+      recalcEconomics();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
