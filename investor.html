@@ -58,7 +58,12 @@
       --shadow-hard-sm: 0 3px 0 #090E17;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -66,6 +71,10 @@
       background-color: var(--background);
       color: var(--foreground);
       transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.tts-dock-open {
+      padding-bottom: 108px;
     }
 
     h1, h2, h3, .font-display {
@@ -141,6 +150,11 @@
       35% { transform: scale(1.12) rotate(-8deg); }
       70% { transform: scale(1.06) rotate(6deg); }
     }
+    @keyframes teamScorePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.96) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -172,11 +186,61 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(247, 202, 68, 0); }
       50% { box-shadow: 0 0 0 7px rgba(247, 202, 68, 0.45); }
     }
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes liveDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
 
     .anim-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .anim-bell { animation: bellRing 0.65s ease-in-out; transform-origin: top center; }
     .anim-stage-bounce { animation: stageBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .badge-wiggle:hover { animation: bounceBadge 0.48s ease-in-out; }
+    .team-score-pop { animation: teamScorePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .live-dot { animation: liveDot 1.6s ease-in-out infinite; }
+
+    /* Word-by-Word Smooth Voice Reader Highlighting */
+    .tts-active-block {
+      outline: 2.5px solid #DE4D33;
+      outline-offset: 4px;
+      border-radius: 10px;
+      background-color: rgba(247, 202, 68, 0.14);
+      transition: background-color 0.2s ease, outline-color 0.2s ease;
+    }
+    .tts-word {
+      border-radius: 4px;
+      transition: background-color 0.08s ease, color 0.08s ease, box-shadow 0.08s ease;
+    }
+    .tts-word-spoken {
+      background-color: rgba(247, 202, 68, 0.24);
+    }
+    .tts-word-current {
+      background-color: #F7CA44 !important;
+      color: #1F242D !important;
+      box-shadow: 0 2px 0 #DE4D33;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+    .tts-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .tts-eq span {
+      display: block;
+      width: 2.5px;
+      height: 100%;
+      border-radius: 2px;
+      background: currentColor;
+      transform-origin: bottom;
+      animation: eqPulse 0.75s ease-in-out infinite;
+    }
+    .tts-eq span:nth-child(2) { animation-delay: 0.18s; }
+    .tts-eq span:nth-child(3) { animation-delay: 0.36s; }
 
     /* 3D Swinging Takeaway Cubby Doors */
     .cubby-scene { perspective: 560px; }
@@ -207,154 +271,215 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    input[type="range"] { height: 7px; border-radius: 999px; cursor: pointer; }
+    input[type="range"] { height: 8px; border-radius: 999px; cursor: pointer; }
   </style>
 </head>
 <body class="antialiased m-0 p-0">
 
   <!-- ===================================================================== -->
-  <!-- OFFICIAL OINK & MOO BARN-BLUE HEADER & INVESTOR NAVIGATION            -->
+  <!-- MOBILE-FIRST OINK & MOO BARN-BLUE HEADER & INVESTOR NAVIGATION        -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40" style="background-color:#567CA2;">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 pt-2.5 pb-2">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-3">
         <!-- Official Cropped Logo -->
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0 shrink-0">
           <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
-               class="h-11 sm:h-14 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
-          <div class="hidden sm:block min-w-0">
+               class="h-9 sm:h-12 md:h-14 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
+          <div class="hidden lg:block min-w-0">
             <div class="text-xs font-bold uppercase tracking-wider" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
             <div class="text-xs font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • Level 4 Midtown Wing (Unit 081–087, 363.78 m²)</div>
           </div>
         </div>
 
-        <!-- Investor HUD Controls -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <!-- Interactive Oink vs Moo Mascot Pill -->
-          <div class="game-pill flex items-center gap-1.5 px-2 py-1 text-xs" style="background:#FFFDF7;color:#1F242D;">
-            <button type="button" onclick="voteTeam('oink', event)" title="Tap to cheer Team Oink!"
-              class="badge-wiggle flex items-center gap-1 cursor-pointer focus:outline-none">
-              <img src="assets/oink-badge.png" alt="Team Oink" class="w-7 h-7 aspect-square object-contain" />
-              <span class="font-bold font-display" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
+        <!-- Mobile-First Investor HUD Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <!-- Live Moving Oink vs Moo Battle Pill (Always Visible & Animated!) -->
+          <div class="game-pill flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] sm:text-xs shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — moves automatically as guests order!">
+            <span class="hidden sm:inline-block w-2 h-2 rounded-full live-dot shrink-0" style="background:#16A34A;" aria-hidden="true"></span>
+            <button id="hdr-oink-btn" type="button" onclick="voteTeam('oink', event)" title="Tap to cheer Team Oink!"
+              class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
+              <img src="assets/oink-badge.png" alt="Team Oink" class="w-5 h-5 sm:w-6 sm:h-6 aspect-square object-contain" />
+              <span class="font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
             </button>
-            <div class="w-14 h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
+            <div class="w-9 sm:w-14 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
               <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
               <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
             </div>
-            <button type="button" onclick="voteTeam('moo', event)" title="Tap to cheer Team Moo!"
-              class="badge-wiggle flex items-center gap-1 cursor-pointer focus:outline-none">
-              <span class="font-bold font-display" style="color:#567CA2;"><span id="hdr-moo-pct">48%</span></span>
-              <img src="assets/moo-badge.png" alt="Team Moo" class="w-7 h-7 aspect-square object-contain" />
+            <button id="hdr-moo-btn" type="button" onclick="voteTeam('moo', event)" title="Tap to cheer Team Moo!"
+              class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
+              <span class="font-bold font-display tabular-nums" style="color:#567CA2;"><span id="hdr-moo-pct">48%</span></span>
+              <img src="assets/moo-badge.png" alt="Team Moo" class="w-5 h-5 sm:w-6 sm:h-6 aspect-square object-contain" />
             </button>
           </div>
 
-          <!-- Active Scenario Monthly Target Pill -->
-          <button type="button" onclick="switchTab('mod3')" class="game-pill hidden md:flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer" style="background:#FFFDF7;color:#1F242D;" title="Jump to Financial Projections">
+          <!-- Active Scenario Monthly Target Pill (Desktop) -->
+          <button type="button" onclick="switchTab('mod3')" class="game-pill hidden xl:flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Jump to Financial Projections">
             <span class="font-semibold text-[#546072]">Monthly Target:</span>
             <span id="hdr-rev" class="font-bold font-mono tabular-nums">₱3,457,930</span>
             <span id="hdr-scen-badge" class="px-1.5 py-0.5 rounded-full text-xs font-bold" style="background:#F7CA44;color:#1F242D;">Conservative</span>
           </button>
 
+          <!-- Smooth Voice Read-Aloud Button (Word-by-Word Highlighting) -->
+          <button id="tts-hdr-btn" type="button" onclick="toggleTTS()"
+            class="game-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 shrink-0 text-white"
+            style="background:#DE4D33;" title="Read this pitch aloud with word-by-word highlighting">
+            <span id="tts-hdr-icon">🔊</span>
+            <span id="tts-hdr-label">Listen</span>
+          </button>
+
           <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
-            SFX: ON
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
+            <span class="sm:hidden">🔔</span><span class="hidden sm:inline">SFX: ON</span>
           </button>
           <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
-            Night Mode
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
+            <span class="sm:hidden">🌙</span><span class="hidden sm:inline">Night Mode</span>
           </button>
         </div>
       </div>
 
-      <!-- 5 Investor Navigation Tabs -->
-      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Investor Deck Sections">
+      <!-- 5 Mobile-First Scrollable Investor Navigation Tabs -->
+      <nav class="mt-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 snap-x" role="tablist" aria-label="Investor Deck Sections">
         <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1')"
-          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          1. Investment Overview &amp; Live Store
+          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          1. Overview &amp; Video
         </button>
         <button id="tab-btn-2" role="tab" aria-selected="false" onclick="switchTab('mod2')"
-          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          2. Robinsons Manila Site &amp; Zones
+          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          2. Site &amp; Zones
         </button>
         <button id="tab-btn-3" role="tab" aria-selected="false" onclick="switchTab('mod3')"
-          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          3. Financials &amp; March 2027 Roadmap
+          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          3. Financials &amp; 2027
         </button>
         <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4')"
-          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          4. Guest Experience &amp; Video (5:47)
+          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          4. Interactive Demos
         </button>
         <button id="tab-btn-5" role="tab" aria-selected="false" onclick="switchTab('mod5')"
-          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          5. Story Comic (12 Pages)
+          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          5. Story Comic (12)
         </button>
       </nav>
     </div>
     <div class="diner-stripe"></div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-2.5 sm:px-5 py-3.5 sm:py-5 space-y-5">
 
     <!-- ================================================================== -->
-    <!-- TAB 1: INVESTMENT OVERVIEW & LIVE STOREFRONT EXPERIENCE            -->
+    <!-- TAB 1: TOP CONCEPT FILM, INVESTMENT OVERVIEW & LIVE STORE          -->
     <!-- ================================================================== -->
     <section id="panel-mod1" class="module-panel space-y-5">
 
-      <!-- Executive Investor Hero Card -->
-      <div class="game-card overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div class="lg:col-span-6 p-5 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="game-pill px-3 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">FUNDING ROUND • TARGET OPENING MARCH 2027</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-bold leading-tight">
-              A new way to shop for toys, dine, and play.
-            </h1>
-            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              <strong>Oink &amp; Moo Playtown &amp; Café</strong> brings viral experiential retail to a curving <strong>363.78 m²</strong> flagship site beside Cinemas 6 &amp; 7 at <strong>Robinsons Manila</strong>. Four high-synergy revenue engines turn everyday mall walk-bys, university &amp; hospital regulars, and condo families into repeat visits.
-            </p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs pt-1">
-              <div class="game-subcard p-2.5">
-                <div class="text-[var(--muted-foreground)] font-semibold">Monthly Sales</div>
-                <div class="text-sm font-bold font-mono mt-0.5 text-[var(--primary)]">₱2.3M–₱5.1M</div>
-              </div>
-              <div class="game-subcard p-2.5">
-                <div class="text-[var(--muted-foreground)] font-semibold">Souvenir Target</div>
-                <div class="text-sm font-bold font-mono mt-0.5">₱1.0M–₱1.5M</div>
-              </div>
-              <div class="game-subcard p-2.5">
-                <div class="text-[var(--muted-foreground)] font-semibold">Footprint</div>
-                <div class="text-sm font-bold font-mono mt-0.5">363.78 m²</div>
-              </div>
-              <div class="game-subcard p-2.5">
-                <div class="text-[var(--muted-foreground)] font-semibold">Frontage</div>
-                <div class="text-sm font-bold font-mono mt-0.5">47.05 m</div>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <button type="button" onclick="switchTab('mod3')" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
-                Explore Financial Model →
-              </button>
-              <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
-                ▶ Watch 5:47 Video
-              </button>
-              <button type="button" onclick="openComicTab(1)" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
-                📖 Read 12-Page Comic
-              </button>
+      <!-- TOP HERO + PLAYABLE 5:47 HD CONCEPT VIDEO (MOBILE-FIRST!) -->
+      <div id="hero-video-card" class="game-card overflow-hidden">
+        <!-- Mobile-First Cinema Ribbon at the Very Top -->
+        <div class="px-3.5 sm:px-5 py-2.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2" style="background:#DE4D33;color:#FFFDF7;">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="assets/oink-badge.png" alt="Oink" class="w-7 h-7 aspect-square object-contain shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F7CA44;">🎬 Concept Film • 5:47 HD</div>
+              <div class="text-xs sm:text-sm font-bold font-display truncate">Oink &amp; Moo: The Blueprint of Experiential Retail</div>
             </div>
           </div>
-          <div class="lg:col-span-6 border-t-2 lg:border-t-0 lg:border-l-2 border-[#1F242D] bg-[var(--bg-subtle)]">
-            <button type="button" onclick="openLightbox('assets/storefront.jpg','Oink & Moo Storefront & Pick Your Sip — Robinsons Manila (Slide 2)')" class="block w-full cursor-pointer group overflow-hidden">
-              <img src="assets/storefront.jpg" alt="Oink & Moo Storefront and Pick Your Sip" class="img-natural transition-transform duration-300 group-hover:scale-[1.02]" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleVideoPiP()"
+              class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-bold" style="background:#567CA2;color:#FFFDF7;">
+              PiP
             </button>
+            <a href="assets/blueprint-video.mp4" download="Oink_and_Moo_The_Blueprint_of_Experiential_Retail.mp4"
+               class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1" style="background:#F7CA44;color:#1F242D;">
+              Download
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <!-- VIDEO COLUMN: FIRST ON MOBILE (AT THE VERY TOP!), HERO FOCAL POINT ON DESKTOP -->
+          <div class="order-1 lg:order-2 lg:col-span-7 bg-[#1F242D] border-b-2 lg:border-b-0 lg:border-l-2 border-[#1F242D] flex flex-col justify-between">
+            <div class="w-full bg-[#1F242D]">
+              <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg?v=2"
+                     class="w-full h-auto block" style="aspect-ratio:1080/604;">
+                <source src="assets/blueprint-video.mp4?v=2" type="video/mp4" />
+                Your browser does not support embedded MP4 playback. You can download the video using the button above.
+              </video>
+            </div>
+            <!-- Compact Speed + Chapter Jump Strip (Touch-Scrollable on Mobile) -->
+            <div class="p-2.5 sm:p-3 space-y-2 border-t-2 border-[#1F242D] bg-[var(--bg-subtle)] tts-skip">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <span class="font-bold text-[var(--muted-foreground)]">Speed:</span>
+                  <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#DE4D33;color:#FFFFFF;">1x</button>
+                  <button type="button" onclick="setVideoSpeed(1.25)" data-vspeed="1.25" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.25x</button>
+                  <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.5x</button>
+                  <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">2x</button>
+                </div>
+                <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Tap a chapter to jump:</span>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px]">
+                <button type="button" onclick="seekBlueprintVideo(0)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">0:00</span> Hook</button>
+                <button type="button" onclick="seekBlueprintVideo(45)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">0:45</span> 363 m² Park</button>
+                <button type="button" onclick="seekBlueprintVideo(75)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">1:15</span> Robinsons Site</button>
+                <button type="button" onclick="seekBlueprintVideo(135)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">2:15</span> Squishy Show</button>
+                <button type="button" onclick="seekBlueprintVideo(200)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">3:20</span> Floor Plan</button>
+                <button type="button" onclick="seekBlueprintVideo(270)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">4:30</span> Quarterly Counter</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXECUTIVE SUMMARY & KPI COLUMN -->
+          <div class="order-2 lg:order-1 lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="game-pill px-3 py-0.5 text-[11px] sm:text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">FUNDING ROUND • TARGET OPENING MARCH 2027</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-tight">
+                A new way to shop for toys, dine, and play.
+              </h1>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                <strong>Oink &amp; Moo Playtown &amp; Café</strong> brings viral experiential retail to a curving <strong>363.78 m²</strong> flagship site beside Cinemas 6 &amp; 7 at <strong>Robinsons Manila</strong>. Four high-synergy revenue engines turn everyday mall walk-bys, university &amp; hospital regulars, and condo families into repeat visits.
+              </p>
+              <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
+                <div class="game-subcard p-2.5">
+                  <div class="text-[var(--muted-foreground)] font-semibold">Monthly Sales</div>
+                  <div class="text-sm font-bold font-mono mt-0.5 text-[var(--primary)]">₱2.3M–₱5.1M</div>
+                </div>
+                <div class="game-subcard p-2.5">
+                  <div class="text-[var(--muted-foreground)] font-semibold">Souvenir Target</div>
+                  <div class="text-sm font-bold font-mono mt-0.5">₱1.0M–₱1.5M</div>
+                </div>
+                <div class="game-subcard p-2.5">
+                  <div class="text-[var(--muted-foreground)] font-semibold">Footprint</div>
+                  <div class="text-sm font-bold font-mono mt-0.5">363.78 m²</div>
+                </div>
+                <div class="game-subcard p-2.5">
+                  <div class="text-[var(--muted-foreground)] font-semibold">Frontage</div>
+                  <div class="text-sm font-bold font-mono mt-0.5">47.05 m</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 tts-skip">
+              <button id="tts-hero-btn" type="button" onclick="toggleTTS()" class="game-btn sm:col-span-2 px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2" style="background:#F7CA44;color:#1F242D;">
+                <span>🎙️</span><span id="tts-hero-label">Listen &amp; Follow Word-by-Word</span>
+              </button>
+              <button type="button" onclick="switchTab('mod3')" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                Financial Model →
+              </button>
+              <button type="button" onclick="openComicTab(1)" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+                📖 12-Page Comic
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- 4 Core Revenue Pillars -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="game-card p-4 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">#1 Driver</span>
             <span class="text-xs font-mono font-bold">₱1.0M–₱1.5M/mo</span>
           </div>
@@ -365,7 +490,7 @@
         </div>
 
         <div class="game-card p-4 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F7CA44;color:#1F242D;">High-Margin F&amp;B</span>
             <span class="text-xs font-mono font-bold">₱528k–₱1.34M/mo</span>
           </div>
@@ -376,7 +501,7 @@
         </div>
 
         <div class="game-card p-4 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">High-Ticket</span>
             <span class="text-xs font-mono font-bold">₱500k–₱1.0M/mo</span>
           </div>
@@ -387,7 +512,7 @@
         </div>
 
         <div class="game-card p-4 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#567CA2;">Repeat Anchor</span>
             <span class="text-xs font-mono font-bold">₱302k–₱1.21M/mo</span>
           </div>
@@ -400,29 +525,29 @@
 
       <!-- LIVE ANIMATED STOREFRONT & GUEST FLOW VISUALIZER (1:1 UNSTRETCHED!) -->
       <div class="game-card overflow-hidden">
-        <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="color:#1F242D;">
+        <div class="tile-yellow-bar px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5" style="color:#1F242D;">
           <div class="flex items-center gap-2.5">
             <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
             <div>
-              <h2 class="text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
-              <p class="text-xs font-medium opacity-85">See how cinema traffic, condo families, UPM students &amp; PGH staff flow across all 4 revenue zones. Click Cinema doors or the Yellow Counter!</p>
+              <h2 class="text-sm sm:text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
+              <p class="text-xs font-medium opacity-85">Watch cinema crowds, condo families, UPM students &amp; PGH staff order live — and watch the Oink &amp; Moo % meter at the top swing in real time!</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 tts-skip">
             <select id="sim-time-mode" onchange="changeSimMode(this.value)"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 border-[#1F242D] bg-[#FFFDF7] text-[#1F242D] cursor-pointer">
+              class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 border-[#1F242D] bg-[#FFFDF7] text-[#1F242D] cursor-pointer">
               <option value="cinema">Sat 3:15 PM — Cinema 6 &amp; 7 Movie Rush</option>
               <option value="morning">Tue 9:00 AM — UPM &amp; PGH Coffee Traffic</option>
               <option value="condo">Thu 3:30 PM — Condo Resident Families</option>
               <option value="party">Sun 1:00 PM — Birthday Party &amp; Walk-Ins</option>
             </select>
             <button type="button" onclick="triggerCinemaWave()"
-              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
-              Cinema Crowd Wave (+18)
+              class="game-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+              Cinema Wave (+18)
             </button>
             <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg', 'Official Unit 081–087 Floor Plan & Storefront Elevation (Slide 17)')"
               class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7] text-[#1F242D]">
-              Official Floor Plan
+              Floor Plan
             </button>
             <button id="sim-pause-btn" type="button" onclick="toggleSimPause()"
               class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#567CA2] text-white">
@@ -431,70 +556,71 @@
           </div>
         </div>
 
-        <div class="p-3 sm:p-4 space-y-3">
+        <div class="p-2.5 sm:p-4 space-y-3">
+          <div class="sm:hidden flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--content)] text-[var(--foreground)] tts-skip">
+            <span>👆 Swipe floorplan left/right</span>
+            <span style="color:#DE4D33;">Tap Yellow Counter!</span>
+          </div>
           <div id="canvas-shell" class="w-full overflow-x-auto rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE]">
-            <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:680px;"></canvas>
+            <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:560px;"></canvas>
           </div>
 
           <!-- Clean Activity Counters -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
             <div class="game-subcard p-2.5">
               <div class="text-[var(--muted-foreground)] font-semibold">Walk-In Brunch Boxes</div>
-              <div id="sim-brunch-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">0 packed</div>
+              <div id="sim-brunch-cnt" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">0 packed</div>
             </div>
             <div class="game-subcard p-2.5">
               <div class="text-[var(--muted-foreground)] font-semibold">Pick Your Sip Cups</div>
-              <div id="sim-sip-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5" style="color:var(--barn-blue);">0 served</div>
+              <div id="sim-sip-cnt" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5" style="color:var(--barn-blue);">0 served</div>
             </div>
             <div class="game-subcard p-2.5">
               <div class="text-[var(--muted-foreground)] font-semibold">Families in Playtown</div>
-              <div id="sim-play-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">0 playing</div>
+              <div id="sim-play-cnt" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">0 playing</div>
             </div>
             <div class="game-subcard p-2.5">
               <div class="text-[var(--muted-foreground)] font-semibold">Café Dining Guests</div>
-              <div id="sim-cafe-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--warning)]">0 seated</div>
+              <div id="sim-cafe-cnt" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--warning)]">0 seated</div>
             </div>
             <div class="game-subcard p-2.5 col-span-2 sm:col-span-1">
               <div class="text-[var(--muted-foreground)] font-semibold">Live Sample Sales</div>
-              <div id="sim-cash" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱0</div>
+              <div id="sim-cash" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱0</div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--muted-foreground)]">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--muted-foreground)] tts-skip">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span class="font-bold text-[var(--foreground)]">Guests Shown:</span>
-              <span>👨‍👧 Condo &amp; Local Families</span>
-              <span>🎬 Cinema 6 &amp; 7 Crowd</span>
-              <span>🩺 PGH Staff &amp; 🎒 UPM Students</span>
-              <span>👩‍🍳 Brunch Chef &amp; Barista</span>
-              <span>🎁 Pink Takeout Box &amp; Team Cups</span>
+              <span>👨‍👧 Families</span>
+              <span>🎬 Cinema Crowd</span>
+              <span>🩺 PGH &amp; 🎒 UPM</span>
+              <span>👩‍🍳 Chef &amp; Barista</span>
+              <span>🎁 Takeout Box &amp; Team Cups</span>
             </div>
-            <span class="font-medium">Tip: Click the <strong>Yellow Counter</strong> for a live pancake flip!</span>
+            <span class="hidden sm:inline font-medium">Tip: Click the <strong>Yellow Counter</strong> for a live pancake flip!</span>
           </div>
         </div>
       </div>
 
-      <!-- FEATURED MEDIA SHOWCASE: 5:47 CONCEPT FILM + 12-PAGE STORY COMIC -->
+      <!-- FEATURED VISUAL SHOWCASE: FLAGSHIP STOREFRONT + 12-PAGE STORY COMIC -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="game-card overflow-hidden flex flex-col">
-          <button type="button" onclick="openVideoTab()" class="relative group cursor-pointer text-left block overflow-hidden border-b-2 border-[#1F242D]">
-            <img src="assets/video-poster.jpg?v=2" alt="Oink & Moo: The Blueprint of Experiential Retail" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
-            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-              <div class="game-btn w-14 h-14 rounded-full flex items-center justify-center text-white text-xl pl-1" style="background:#DE4D33;">▶</div>
-            </div>
-            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">5:47 HD</span>
+          <button type="button" onclick="openLightbox('assets/storefront.jpg','Oink & Moo Storefront & Pick Your Sip — Robinsons Manila (Slide 2)')" class="relative group cursor-pointer text-left block overflow-hidden border-b-2 border-[#1F242D]">
+            <img src="assets/storefront.jpg" alt="Oink & Moo Storefront and Pick Your Sip" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
+            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">47.05m Frontage ↗</span>
           </button>
           <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
             <div class="space-y-2">
-              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">🎬 CONCEPT FILM • 5:47 HD</span>
-              <h3 class="text-lg font-bold leading-snug">Oink &amp; Moo: The Blueprint of Experiential Retail</h3>
+              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#567CA2] text-white">ROBINSONS MANILA • L4 MIDTOWN</span>
+              <h3 class="text-lg font-bold leading-snug">High-Visibility Curved Storefront Beside Cinemas 6 &amp; 7</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                A 5-minute narrated walkthrough of the Oink &amp; Moo investment thesis: how the 363.78 m² micro-theme park integrates Café, Sunny Side Brunch Toy Shop, and Playtown inside Robinsons Manila.
+                Designed to convert mall foot traffic at first glance: open-access Pick Your Sip takeaway cubbies, barn-wood framing, and clear window sightlines directly into Sunny Side Brunch and Playtown.
               </p>
             </div>
-            <div>
-              <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
-                ▶ Watch Full Concept Video
+            <div class="tts-skip">
+              <button type="button" onclick="switchTab('mod2')" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#567CA2;">
+                Explore Site &amp; All 6 Zones →
               </button>
             </div>
           </div>
@@ -516,7 +642,7 @@
                 Follow 7-year-old Mia, Mom Elena, and Chef Nico to see how Sunny Side Brunch turns walk-in traffic into interactive toy theater — and why one fixed counter powers four seasonal refreshes a year.
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 tts-skip">
               <button type="button" onclick="openComicTab(1)" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
                 📖 Open 12-Page Comic Reader →
               </button>
@@ -896,75 +1022,26 @@
     </section>
 
     <!-- ================================================================== -->
-    <!-- TAB 4: INTERACTIVE GUEST EXPERIENCE & 5:47 CONCEPT VIDEO           -->
+    <!-- TAB 4: INTERACTIVE GUEST EXPERIENCE DEMOS                          -->
     <!-- ================================================================== -->
     <section id="panel-mod4" class="module-panel hidden space-y-5">
 
-      <!-- OINK & MOO MINI-CINEMA (5:47 HD VIDEO — STRICTLY UNSTRETCHED 1080×604!) -->
-      <div class="game-card overflow-hidden">
-        <div class="px-4 py-3.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="background:#DE4D33;color:#FFFDF7;">
-          <div class="flex items-center gap-3">
-            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">🎬 Concept Film • 5:47 HD</div>
-              <h2 class="text-base sm:text-lg font-bold leading-tight">Oink &amp; Moo: The Blueprint of Experiential Retail</h2>
-            </div>
+      <!-- Compact Intro Card -->
+      <div class="game-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
+          <div>
+            <h2 class="text-base sm:text-lg font-bold leading-tight">Interactive Guest Experience Demos</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Try the two signature storefront hooks hands-on: Pick Your Sip takeaway cubbies with viral Team Oink vs. Moo balloon handles, and Sunny Side Brunch’s quarterly lift-off toy counter.</p>
           </div>
-          <a href="assets/blueprint-video.mp4" download="Oink_and_Moo_The_Blueprint_of_Experiential_Retail.mp4"
-             class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="background:#F7CA44;color:#1F242D;">
-            Download MP4
-          </a>
         </div>
-
-        <div class="p-4 sm:p-5 space-y-4">
-          <div class="max-w-5xl mx-auto rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#1F242D]" style="box-shadow:0 5px 0 #1F242D;">
-            <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg?v=2"
-                   class="w-full h-auto block" style="aspect-ratio:1080/604;">
-              <source src="assets/blueprint-video.mp4?v=2" type="video/mp4" />
-              Your browser does not support embedded MP4 playback. You can download the video using the button above.
-            </video>
-          </div>
-
-          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 game-subcard p-3">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="font-bold mr-1">Playback Speed:</span>
-              <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#DE4D33;color:#FFFFFF;">1x</button>
-              <button type="button" onclick="setVideoSpeed(1.25)" data-vspeed="1.25" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.25x</button>
-              <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.5x</button>
-              <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">2x</button>
-            </div>
-            <button type="button" onclick="toggleVideoPiP()"
-              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#567CA2;color:#FFFDF7;">
-              Float Picture-in-Picture
-            </button>
-          </div>
-
-          <div class="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-            <button type="button" onclick="seekBlueprintVideo(0)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
-              <div class="flex items-center justify-between"><span class="font-bold">1. Experiential Retail Hook</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">0:00</span></div>
-              <div class="text-[var(--muted-foreground)] mt-1">Turning toy shopping into theatrical interactive play.</div>
-            </button>
-            <button type="button" onclick="seekBlueprintVideo(45)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
-              <div class="flex items-center justify-between"><span class="font-bold">2. 363 m² Micro-Theme Park</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">0:45</span></div>
-              <div class="text-[var(--muted-foreground)] mt-1">Specialty Café (85 m²) • Toy Shop (78 m²) • Playground (200 m²).</div>
-            </button>
-            <button type="button" onclick="seekBlueprintVideo(75)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
-              <div class="flex items-center justify-between"><span class="font-bold">3. Robinsons Manila Site</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">1:15</span></div>
-              <div class="text-[var(--muted-foreground)] mt-1">Direct-access condos, UP Manila / PGH &amp; Level 4 cinemas.</div>
-            </button>
-            <button type="button" onclick="seekBlueprintVideo(135)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
-              <div class="flex items-center justify-between"><span class="font-bold">4. Step-by-Step Squishy Show</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">2:15</span></div>
-              <div class="text-[var(--muted-foreground)] mt-1">Ordering, flipping pancakes, swirling slime &amp; takeout boxes.</div>
-            </button>
-            <button type="button" onclick="seekBlueprintVideo(200)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
-              <div class="flex items-center justify-between"><span class="font-bold">5. Unit 081–087 Floor Plan</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">3:20</span></div>
-              <div class="text-[var(--muted-foreground)] mt-1">47.05m curved frontage sightlines from Café to Playtown.</div>
-            </button>
-            <button type="button" onclick="seekBlueprintVideo(270)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
-              <div class="flex items-center justify-between"><span class="font-bold">6. Modular Quarterly Counter</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">4:30</span></div>
-              <div class="text-[var(--muted-foreground)] mt-1">Fixed yellow counter with low-CapEx seasonal swaps.</div>
-            </button>
-          </div>
+        <div class="flex flex-wrap items-center gap-2 tts-skip">
+          <button type="button" onclick="openVideoTab()" class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+            ▶ Watch Top 5:47 Video
+          </button>
+          <button type="button" onclick="openComicTab(1)" class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+            📖 12-Page Comic
+          </button>
         </div>
       </div>
 
@@ -1298,6 +1375,41 @@
     </footer>
   </main>
 
+  <!-- FLOATING SMOOTH VOICE NARRATOR DOCK (MOBILE-FIRST!) -->
+  <div id="tts-dock"
+       class="fixed bottom-2.5 left-2.5 right-2.5 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-[600px] sm:max-w-[94vw] z-40 hidden">
+    <div class="game-card overflow-hidden" style="box-shadow:0 6px 0 #1F242D;">
+      <div class="w-full h-1.5 bg-[var(--content)] overflow-hidden">
+        <div id="tts-progress-bar" class="h-full transition-all duration-300" style="width:0%;background:#DE4D33;"></div>
+      </div>
+      <div class="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="tts-dock-eq" class="w-7 h-7 rounded-xl border-2 border-[#1F242D] flex items-center justify-center shrink-0 text-white" style="background:#DE4D33;">
+            <span class="tts-eq"><span></span><span></span><span></span></span>
+          </div>
+          <div class="min-w-0">
+            <div id="tts-dock-status" class="text-xs font-bold font-display truncate">Reading Pitch Aloud…</div>
+            <div id="tts-dock-voice" class="text-[11px] text-[var(--muted-foreground)] truncate">Smooth natural voice • Word-by-word highlight</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+          <button type="button" onclick="stepTTSBlock(-1)" aria-label="Previous section"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">⏮</button>
+          <button id="tts-play-btn" type="button" onclick="toggleTTS()"
+            class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">⏸ Pause</button>
+          <button type="button" onclick="stepTTSBlock(1)" aria-label="Next section"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">⏭</button>
+          <button id="tts-speed-btn" type="button" onclick="cycleTTSSpeed()"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold font-mono bg-[#F7CA44]" style="color:#1F242D;" title="Change voice speed">1.0x</button>
+          <button id="tts-alltabs-btn" type="button" onclick="toggleTTSAllTabs()"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold" style="background:#567CA2;color:#FFFDF7;" title="Automatically continue reading through all 5 tabs">All Tabs</button>
+          <button type="button" onclick="stopTTS(true)" aria-label="Stop and close voice reader"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- UNSTRETCHED FULL-RES LIGHTBOX MODAL -->
   <div id="lightbox-modal" onclick="closeLightbox()"
        class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
@@ -1320,6 +1432,7 @@
     activeTab: 'mod1',
     sfxEnabled: true,
     teamVotes: { oink: 142, moo: 131 },
+    liveCupWindow: Array.from({ length: 40 }, (_, i) => (i % 2 === 0 || i === 39 ? 'oink' : 'moo')),
     scenario: 'conservative',
     simMode: 'cinema',
     simPaused: false,
@@ -1359,7 +1472,11 @@
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     document.documentElement.classList.toggle('light', !isDark);
     const btn = document.getElementById('theme-toggle-btn');
-    if (btn) btn.textContent = isDark ? 'Day Mode' : 'Night Mode';
+    if (btn) {
+      btn.innerHTML = isDark
+        ? '<span class="sm:hidden">☀️</span><span class="hidden sm:inline">Day Mode</span>'
+        : '<span class="sm:hidden">🌙</span><span class="hidden sm:inline">Night Mode</span>';
+    }
     try { localStorage.setItem('oink_moo_inv_theme', isDark ? 'dark' : 'light'); } catch (_) {}
     window.dispatchEvent(new Event('themechange'));
   }
@@ -1373,7 +1490,12 @@
   let audioCtx = null;
   function toggleSfx() {
     state.sfxEnabled = !state.sfxEnabled;
-    document.getElementById('sfx-toggle-btn').textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    const btn = document.getElementById('sfx-toggle-btn');
+    if (btn) {
+      btn.innerHTML = state.sfxEnabled
+        ? '<span class="sm:hidden">🔔</span><span class="hidden sm:inline">SFX: ON</span>'
+        : '<span class="sm:hidden">🔕</span><span class="hidden sm:inline">SFX: OFF</span>';
+    }
     if (state.sfxEnabled) playSFX('pop');
   }
 
@@ -1443,31 +1565,64 @@
     }
   }
 
+  function pickLiveOrderTeam() {
+    const w = state.liveCupWindow;
+    const oCount = w.reduce((acc, t) => acc + (t === 'oink' ? 1 : 0), 0);
+    const oShare = oCount / Math.max(1, w.length);
+    // Elastic tug-of-war keeps the live battle swinging organically (~40%-60%)
+    const probOink = Math.max(0.24, Math.min(0.76, 0.50 + (0.50 - oShare) * 1.1 + (Math.random() - 0.5) * 0.36));
+    return Math.random() < probOink ? 'oink' : 'moo';
+  }
+
+  function recordLiveTeamOrder(team, count = 1, pulse = true) {
+    const chosen = team === 'oink' || team === 'moo' ? team : pickLiveOrderTeam();
+    state.teamVotes[chosen] += count;
+    for (let i = 0; i < count; i++) {
+      state.liveCupWindow.push(chosen);
+      if (state.liveCupWindow.length > 40) state.liveCupWindow.shift();
+    }
+    updateTeamScoreboard(pulse ? chosen : null);
+  }
+
   function voteTeam(team, evt) {
-    state.teamVotes[team]++;
-    updateTeamScoreboard();
+    recordLiveTeamOrder(team, 2, true);
     playSFX('pop');
     if (evt && evt.clientX) {
       burstConfetti(evt.clientX, evt.clientY, team === 'oink' ? ['#F4A5BA', '#DE4D33', '#F7CA44'] : ['#567CA2', '#93C5FD', '#F6EBC6']);
     }
   }
 
-  function updateTeamScoreboard() {
-    const tot = state.teamVotes.oink + state.teamVotes.moo;
-    const oPct = Math.round((state.teamVotes.oink / tot) * 100);
+  function updateTeamScoreboard(pulseTeam) {
+    const w = state.liveCupWindow;
+    const oCount = w.reduce((acc, t) => acc + (t === 'oink' ? 1 : 0), 0);
+    const oPct = Math.round((oCount / Math.max(1, w.length)) * 100);
     const mPct = 100 - oPct;
-    document.getElementById('hdr-oink-pct').textContent = oPct + '%';
-    document.getElementById('hdr-moo-pct').textContent = mPct + '%';
+    const oEl = document.getElementById('hdr-oink-pct');
+    const mEl = document.getElementById('hdr-moo-pct');
+    if (oEl) oEl.textContent = oPct + '%';
+    if (mEl) mEl.textContent = mPct + '%';
     ['hdr-oink-bar', 'sb-oink-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = oPct + '%'; });
     ['hdr-moo-bar', 'sb-moo-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = mPct + '%'; });
     const ov = document.getElementById('sb-oink-votes'); if (ov) ov.textContent = state.teamVotes.oink;
     const mv = document.getElementById('sb-moo-votes'); if (mv) mv.textContent = state.teamVotes.moo;
+
+    if (pulseTeam === 'oink' || pulseTeam === 'moo') {
+      const btn = document.getElementById(pulseTeam === 'oink' ? 'hdr-oink-btn' : 'hdr-moo-btn');
+      if (btn) {
+        btn.classList.remove('team-score-pop');
+        void btn.offsetWidth;
+        btn.classList.add('team-score-pop');
+      }
+    }
   }
 
   // ============================================================================
   // NAVIGATION & VIDEO CONTROLS
   // ============================================================================
-  function switchTab(modId) {
+  function switchTab(modId, opts = {}) {
+    if (!opts.fromTTS && typeof ttsState !== 'undefined' && ttsState.active) {
+      pauseTTSForTabSwitch();
+    }
     state.activeTab = modId;
     document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
     const target = document.getElementById('panel-' + modId);
@@ -1482,9 +1637,14 @@
       b.setAttribute('aria-selected', act ? 'true' : 'false');
       b.style.background = act ? '#F7CA44' : '#FFFDF7';
       b.style.color = '#1F242D';
+      if (act && !opts.silentScroll && b.parentElement) {
+        const nav = b.parentElement;
+        const left = b.offsetLeft - (nav.clientWidth - b.clientWidth) / 2;
+        nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
     });
     if (modId === 'mod1') resizeFloorplanCanvas();
-    if (modId !== 'mod4') {
+    if (modId !== 'mod1') {
       const vid = document.getElementById('blueprint-video');
       if (vid && !vid.paused && document.pictureInPictureElement !== vid) vid.pause();
     }
@@ -1493,8 +1653,11 @@
 
   function openVideoTab() {
     playSFX('pop');
-    switchTab('mod4');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof ttsState !== 'undefined' && ttsState.active) pauseTTS();
+    switchTab('mod1');
+    const card = document.getElementById('hero-video-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
     const vid = document.getElementById('blueprint-video');
     if (vid) vid.play().catch(() => {});
   }
@@ -1509,6 +1672,7 @@
 
   function seekBlueprintVideo(seconds) {
     playSFX('pop');
+    if (typeof ttsState !== 'undefined' && ttsState.active) pauseTTS();
     const vid = document.getElementById('blueprint-video');
     if (!vid) return;
     vid.currentTime = seconds;
@@ -1543,6 +1707,9 @@
   // TAB 3: SLIDE 18 FINANCIAL SCENARIOS & INVESTOR WORKSHEET
   // ============================================================================
   function setScenario(scen) {
+    if (typeof ttsState !== 'undefined' && ttsState.activeEl && state.activeTab === 'mod3') {
+      pauseTTSForTabSwitch();
+    }
     state.scenario = scen;
     playSFX('pop');
     const sc = SCENARIOS[scen];
@@ -1653,7 +1820,7 @@
         </g>`;
     }).join('');
     document.getElementById('calc-svg-wrap').innerHTML = `
-      <svg viewBox="0 0 560 150" preserveAspectRatio="xMidYMid meet" class="w-full h-auto" style="min-width:380px;">
+      <svg viewBox="0 0 560 150" preserveAspectRatio="xMidYMid meet" class="w-full h-auto" style="min-width:300px;">
         <line x1="30" y1="${baseY}" x2="530" y2="${baseY}" stroke="#1F242D" stroke-width="2"/>
         ${bars}
       </svg>`;
@@ -1689,7 +1856,7 @@
     const shell = document.getElementById('canvas-shell');
     if (!canvas || !shell) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const cssW = Math.max(680, shell.clientWidth - 4);
+    const cssW = Math.max(560, shell.clientWidth - 4);
     const scale = cssW / VW;
     const cssH = Math.round(VH * scale);
     canvas.style.width = cssW + 'px';
@@ -1699,6 +1866,10 @@
     canvas.dataset.scale = scale;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    if (!shell.dataset.centered && cssW > shell.clientWidth) {
+      shell.scrollLeft = Math.round((cssW - shell.clientWidth) * 0.38);
+      shell.dataset.centered = '1';
+    }
   }
 
   function handleCanvasClick(evt) {
@@ -1711,6 +1882,7 @@
       sim.chefFlipTimer = 42;
       playSFX('flip');
       addSimPopup(392, 132, 'PANCAKE FLIP! ✨', '#DE4D33');
+      recordLiveTeamOrder(pickLiveOrderTeam(), 1, true);
       burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
     } else if (y >= 365 && x >= 240 && x <= 680) {
       triggerCinemaWave();
@@ -1773,7 +1945,7 @@
       shirt: role === 'nurse' ? '#6EE7B7' : SHIRT_PAL[Math.floor(Math.random() * SHIRT_PAL.length)],
       kidShirt: SHIRT_PAL[Math.floor(Math.random() * SHIRT_PAL.length)],
       kidHat: Math.random() < 0.45 ? (Math.random() < 0.5 ? 'oink' : 'moo') : 'none',
-      team: Math.random() < 0.52 ? 'oink' : 'moo',
+      team: pickLiveOrderTeam(),
       intent,
       state: 'walking',
       carried: null,
@@ -1815,6 +1987,7 @@
         sim.cash += 750;
         sim.chefFlipTimer = 34;
         sim.lastServeTick = sim.frame;
+        recordLiveTeamOrder(front.team, 1, true);
         addSimPopup(392, 148, '+₱750 🥞', '#15803D');
       }
 
@@ -1827,13 +2000,15 @@
             moveToward(a, 270 + (Math.random() - 0.5) * 18, 286, 1.5, () => {
               a.state = 'dining'; a.timer = 55; a.carried = 'cup'; a.mood = 'love';
               sim.sipServed++; sim.cash += 185;
-              addSimPopup(270, 245, '+₱185 ☕', '#567CA2');
+              recordLiveTeamOrder(a.team, 1, true);
+              addSimPopup(270, 245, a.team === 'oink' ? '+₱185 🐷' : '+₱185 🐮', a.team === 'oink' ? '#DE4D33' : '#567CA2');
             });
           } else if (a.intent === 'cafe') {
             if (!a.tx) { a.tx = 66 + Math.random() * 118; a.ty = 116 + Math.random() * 125; }
             moveToward(a, a.tx, a.ty, 1.35, () => {
               a.state = 'dining'; a.timer = 165; a.carried = 'cup';
               sim.cash += 260;
+              recordLiveTeamOrder(a.team, 1, true);
             });
           } else if (a.intent === 'playtown') {
             if (!a.tx) { a.tx = 575 + Math.random() * 195; a.ty = 266 + Math.random() * 18; }
@@ -2225,8 +2400,7 @@
       target.classList.add('cubby-open', 'cubby-ready');
       target.querySelector('.cubby-drink').style.opacity = '1';
       status.textContent = `Ready in Cubby ${cubbyId}! (Team ${state.selectedCupTeam === 'oink' ? 'Oink' : 'Moo'} +1)`;
-      state.teamVotes[state.selectedCupTeam]++;
-      updateTeamScoreboard();
+      recordLiveTeamOrder(state.selectedCupTeam, 2, true);
       playSFX('cubby');
       const rect = target.getBoundingClientRect();
       burstConfetti(rect.left + rect.width / 2, rect.top + 30);
@@ -2505,6 +2679,544 @@
   }
 
   // ============================================================================
+  // SMOOTH AUDIO VOICE NARRATOR + WORD-BY-WORD HIGHLIGHTING ENGINE
+  // ============================================================================
+  const TAB_ORDER = ['mod1', 'mod2', 'mod3', 'mod4', 'mod5'];
+  const TAB_NAMES = {
+    mod1: 'Overview & Video',
+    mod2: 'Site & Zones',
+    mod3: 'Financials & 2027',
+    mod4: 'Interactive Demos',
+    mod5: 'Story Comic'
+  };
+  const TTS_SPEEDS = [0.95, 1.0, 1.15, 1.25];
+
+  const ttsState = {
+    active: false,
+    paused: false,
+    dockVisible: false,
+    allTabs: true,
+    rate: 1.0,
+    runId: 0,
+    blocks: [],
+    blockIdx: 0,
+    activeEl: null,
+    savedHTML: '',
+    wordSpans: [],
+    wordMap: [],
+    fallbackTimer: null,
+    watchdogTimer: null,
+    nextTimer: null,
+    voiceName: 'Smooth Natural Voice'
+  };
+
+  function pickSmoothVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const eng = voices.filter(v => /^en\b/i.test(v.lang || ''));
+    const pool = eng.length ? eng : voices;
+
+    const scoreVoice = (v) => {
+      const n = (v.name || '').toLowerCase();
+      const l = (v.lang || '').toLowerCase();
+      let s = 0;
+      if (/natural|neural|premium|enhanced|siri/.test(n)) s += 110;
+      if (/google us english|google uk english female|samantha|ava|zoe|aria|jenny|allison|serena|karen|moira|daniel|guy/.test(n)) s += 85;
+      if (l.startsWith('en-us') || l.startsWith('en-ph')) s += 35;
+      else if (l.startsWith('en-gb') || l.startsWith('en-au')) s += 25;
+      if (!v.localService && /google|microsoft/.test(n)) s += 20;
+      if (/espeak|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|fred|ralph|junior/.test(n)) s -= 120;
+      return s;
+    };
+
+    const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    const best = sorted[0] || null;
+    if (best && best.name) {
+      ttsState.voiceName = best.name.replace(/Microsoft |Google |Apple /g, '').split('(')[0].trim() || best.name;
+    }
+    return best;
+  }
+
+  function normalizeTokenForSpeech(raw) {
+    let t = raw.trim();
+    if (!t) return '';
+    // Strip decorative symbols & icons so the narrator never speaks icon names
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}•→←↗✕▶⏸⏮⏭★☆🔔🎙📖🎬]/gu, '').trim();
+    if (!t || /^[-–—|/·]+$/.test(t)) return '';
+
+    // Natural spoken pronunciation for Philippine Peso figures, units, and business terms
+    t = t.replace(/₱(\d+(?:\.\d+)?)M[–-]₱(\d+(?:\.\d+)?)M(?:\/mo)?/gi, '$1 million to $2 million pesos');
+    t = t.replace(/₱(\d+(?:\.\d+)?)k[–-]₱(\d+(?:\.\d+)?)M(?:\/mo)?/gi, '$1 thousand to $2 million pesos');
+    t = t.replace(/₱(\d+(?:\.\d+)?)k[–-]₱(\d+(?:\.\d+)?)k(?:\/day|\/mo)?/gi, '$1 thousand to $2 thousand pesos');
+    t = t.replace(/₱([\d,]+(?:\.\d+)?)M/gi, '$1 million pesos');
+    t = t.replace(/₱([\d,]+(?:\.\d+)?)k/gi, '$1 thousand pesos');
+    t = t.replace(/₱([\d,]+(?:\.\d+)?)/g, '$1 pesos');
+    t = t.replace(/m²/g, 'square meters');
+    t = t.replace(/\b(\d+(?:\.\d+)?)m\b/gi, '$1 meters');
+    t = t.replace(/\/mo\b/gi, ' per month');
+    t = t.replace(/\/yr\b/gi, ' per year');
+    t = t.replace(/\/day\b/gi, ' per day');
+    t = t.replace(/\bF&B\b/g, 'food and beverage');
+    t = t.replace(/\bCapEx\b/g, 'cap-ex');
+    t = t.replace(/\bOpEx\b/g, 'op-ex');
+    t = t.replace(/\bL4\b/g, 'Level 4');
+    t = t.replace(/\bQ1[–-]Q4\b/g, 'Q1 to Q4');
+    t = t.replace(/\bNov[–-]Dec\b/g, 'November to December');
+    t = t.replace(/\bJan[–-]Feb\b/g, 'January to February');
+    t = t.replace(/\bDec\b/g, 'December');
+    t = t.replace(/\b081[–-]087\b/g, '081 to 087');
+    t = t.replace(/^&$/, 'and');
+    t = t.replace(/(\d)[–-](\d)/g, '$1 to $2');
+    t = t.replace(/\s+/g, ' ').trim();
+    return t;
+  }
+
+  function clearTTSTimers() {
+    if (ttsState.fallbackTimer) { clearTimeout(ttsState.fallbackTimer); ttsState.fallbackTimer = null; }
+    if (ttsState.watchdogTimer) { clearTimeout(ttsState.watchdogTimer); ttsState.watchdogTimer = null; }
+    if (ttsState.nextTimer) { clearTimeout(ttsState.nextTimer); ttsState.nextTimer = null; }
+  }
+
+  function unwrapActiveBlock() {
+    if (ttsState.activeEl) {
+      ttsState.activeEl.classList.remove('tts-active-block');
+      if (ttsState.savedHTML !== '') {
+        ttsState.activeEl.innerHTML = ttsState.savedHTML;
+      }
+      ttsState.activeEl = null;
+      ttsState.savedHTML = '';
+      ttsState.wordSpans = [];
+      ttsState.wordMap = [];
+    }
+  }
+
+  function isElementVisible(el) {
+    if (!el || el.offsetParent === null) return false;
+    if (el.closest('.hidden, .tts-skip, button, select, input, video, canvas, svg, script, style')) return false;
+    return true;
+  }
+
+  function collectReadableBlocks(panel) {
+    if (!panel) return [];
+    const raw = [];
+    const candidates = panel.querySelectorAll('h1, h2, h3, p, tbody tr, .game-subcard, #comic-page-title');
+    candidates.forEach(el => {
+      if (!isElementVisible(el)) return;
+      if (el.classList.contains('game-subcard')) {
+        // Only treat compact KPI/metric subcards as single spoken blocks; skip wrapper cards or live simulation counters
+        if (el.querySelector('h1, h2, h3, p, input, select, button, table, [id^="sim-"]')) return;
+      }
+      if (el.querySelector('[id^="sim-"]')) return;
+      // Avoid duplicate nested blocks
+      if (raw.some(prev => prev.contains(el) || el.contains(prev))) return;
+
+      const txt = (el.textContent || '').trim();
+      if (txt.length < 2) return;
+      const norm = txt.split(/\s+/).map(normalizeTokenForSpeech).filter(Boolean).join(' ');
+      if (norm.length < 2) return;
+      raw.push(el);
+    });
+    return raw;
+  }
+
+  function wrapBlockWords(el) {
+    unwrapActiveBlock();
+    ttsState.activeEl = el;
+    ttsState.savedHTML = el.innerHTML;
+    el.classList.add('tts-active-block');
+
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest('.tts-skip, button, svg, script, style')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const textNodes = [];
+    let n;
+    while ((n = walker.nextNode())) textNodes.push(n);
+
+    const spans = [];
+    const wordMap = [];
+    let spokenStr = '';
+    let widx = 0;
+
+    textNodes.forEach(tNode => {
+      const frag = document.createDocumentFragment();
+      const parts = tNode.nodeValue.split(/(\s+)/);
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const sp = document.createElement('span');
+          sp.className = 'tts-word';
+          sp.dataset.widx = String(widx);
+          sp.textContent = part;
+          frag.appendChild(sp);
+          spans.push(sp);
+
+          const spokenTok = normalizeTokenForSpeech(part);
+          if (spokenTok) {
+            const start = spokenStr.length;
+            const end = start + spokenTok.length;
+            wordMap.push({ widx, start, end, text: spokenTok });
+            spokenStr += spokenTok + ' ';
+          }
+          widx++;
+        }
+      });
+      tNode.parentNode.replaceChild(frag, tNode);
+    });
+
+    ttsState.wordSpans = spans;
+    ttsState.wordMap = wordMap;
+    return spokenStr.trim();
+  }
+
+  function highlightWord(targetWidx) {
+    const spans = ttsState.wordSpans;
+    if (!spans || !spans.length) return;
+    for (let i = 0; i < spans.length; i++) {
+      const sp = spans[i];
+      if (i < targetWidx) {
+        sp.classList.remove('tts-word-current');
+        sp.classList.add('tts-word-spoken');
+      } else if (i === targetWidx) {
+        sp.classList.remove('tts-word-spoken');
+        sp.classList.add('tts-word-current');
+      } else {
+        sp.classList.remove('tts-word-current', 'tts-word-spoken');
+      }
+    }
+  }
+
+  function updateTTSUI() {
+    const dock = document.getElementById('tts-dock');
+    const hdrBtn = document.getElementById('tts-hdr-btn');
+    const hdrIcon = document.getElementById('tts-hdr-icon');
+    const hdrLabel = document.getElementById('tts-hdr-label');
+    const heroLabel = document.getElementById('tts-hero-label');
+    const playBtn = document.getElementById('tts-play-btn');
+    const eqBox = document.getElementById('tts-dock-eq');
+    const statusEl = document.getElementById('tts-dock-status');
+    const voiceEl = document.getElementById('tts-dock-voice');
+    const progEl = document.getElementById('tts-progress-bar');
+    const speedBtn = document.getElementById('tts-speed-btn');
+    const allBtn = document.getElementById('tts-alltabs-btn');
+
+    if (dock) dock.classList.toggle('hidden', !ttsState.dockVisible);
+    document.body.classList.toggle('tts-dock-open', ttsState.dockVisible);
+
+    const playing = ttsState.active && !ttsState.paused;
+    if (hdrBtn) {
+      hdrBtn.style.background = playing ? '#15803D' : '#DE4D33';
+    }
+    if (hdrIcon) {
+      hdrIcon.innerHTML = playing ? '<span class="tts-eq"><span></span><span></span><span></span></span>' : '🔊';
+    }
+    if (hdrLabel) hdrLabel.textContent = playing ? 'Reading' : (ttsState.paused ? 'Resume' : 'Listen');
+    if (heroLabel) heroLabel.textContent = playing ? 'Pause Voice Reader' : (ttsState.paused ? 'Resume Voice Reader' : 'Listen & Follow Word-by-Word');
+    if (playBtn) {
+      playBtn.textContent = playing ? '⏸ Pause' : '▶ Play';
+      playBtn.style.background = playing ? '#DE4D33' : '#15803D';
+    }
+    if (eqBox) {
+      eqBox.style.background = playing ? '#DE4D33' : '#567CA2';
+      eqBox.innerHTML = playing ? '<span class="tts-eq"><span></span><span></span><span></span></span>' : '🔊';
+    }
+    if (speedBtn) speedBtn.textContent = ttsState.rate.toFixed(ttsState.rate % 1 === 0 ? 1 : 2) + 'x';
+    if (allBtn) {
+      allBtn.style.background = ttsState.allTabs ? '#567CA2' : '#FFFDF7';
+      allBtn.style.color = ttsState.allTabs ? '#FFFDF7' : '#1F242D';
+      allBtn.textContent = ttsState.allTabs ? 'All Tabs' : '1 Tab';
+    }
+
+    const total = Math.max(1, ttsState.blocks.length);
+    const cur = Math.min(total, ttsState.blockIdx + 1);
+    const tabTitle = TAB_NAMES[state.activeTab] || 'Deck';
+    if (statusEl) {
+      statusEl.textContent = playing
+        ? `Reading ${tabTitle} • ${cur} / ${total}`
+        : (ttsState.paused ? `Paused on ${tabTitle} • ${cur} / ${total}` : 'Ready to Read Aloud');
+    }
+    if (voiceEl) {
+      voiceEl.textContent = `${ttsState.voiceName} • Word-by-word highlight`;
+    }
+    if (progEl) {
+      progEl.style.width = Math.round((cur / total) * 100) + '%';
+    }
+  }
+
+  function advanceAfterBlock(myRunId) {
+    if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
+    unwrapActiveBlock();
+    ttsState.blockIdx++;
+
+    if (ttsState.blockIdx < ttsState.blocks.length) {
+      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 200);
+      return;
+    }
+
+    // On Tab 5 Single Page Comic mode, smoothly turn to next comic page up to Page 12!
+    if (state.activeTab === 'mod5' && state.comicView === 'single' && state.comicPage < COMIC_PAGES.length) {
+      setComicPage(state.comicPage + 1, false);
+      ttsState.blocks = collectReadableBlocks(document.getElementById('panel-mod5'));
+      // Skip repeating the comic marquee H2 on pages 2..12 so flow stays crisp
+      ttsState.blockIdx = ttsState.blocks.length > 1 ? 1 : 0;
+      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 320);
+      return;
+    }
+
+    // Auto-advance to the next tab when All Tabs mode is enabled
+    if (ttsState.allTabs) {
+      const idx = TAB_ORDER.indexOf(state.activeTab);
+      if (idx >= 0 && idx < TAB_ORDER.length - 1) {
+        const nextTab = TAB_ORDER[idx + 1];
+        switchTab(nextTab, { fromTTS: true });
+        if (nextTab === 'mod5') setComicPage(1, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        ttsState.blocks = collectReadableBlocks(document.getElementById('panel-' + nextTab));
+        ttsState.blockIdx = 0;
+        ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 420);
+        return;
+      }
+    }
+
+    // Reached the very end cleanly!
+    stopTTS(false);
+    const statusEl = document.getElementById('tts-dock-status');
+    if (statusEl) statusEl.textContent = 'Finished Reading Pitch Deck!';
+  }
+
+  function speakCurrentBlock(myRunId) {
+    if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
+    clearTTSTimers();
+
+    const panel = document.getElementById('panel-' + state.activeTab);
+    if (!ttsState.blocks.length) {
+      ttsState.blocks = collectReadableBlocks(panel);
+      ttsState.blockIdx = 0;
+    }
+    if (ttsState.blockIdx >= ttsState.blocks.length) {
+      advanceAfterBlock(myRunId);
+      return;
+    }
+
+    const el = ttsState.blocks[ttsState.blockIdx];
+    if (!el || !document.body.contains(el) || !isElementVisible(el)) {
+      ttsState.blockIdx++;
+      speakCurrentBlock(myRunId);
+      return;
+    }
+
+    const spokenStr = wrapBlockWords(el);
+    if (!spokenStr || !ttsState.wordMap.length) {
+      unwrapActiveBlock();
+      ttsState.blockIdx++;
+      speakCurrentBlock(myRunId);
+      return;
+    }
+
+    updateTTSUI();
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+    highlightWord(ttsState.wordMap[0].widx);
+
+    const map = ttsState.wordMap;
+    let usedNativeBoundary = false;
+    let speechStarted = false;
+    let cadenceIdx = 0;
+
+    // Hybrid precision cadence highlighter (fallback when browser/OS omits onboundary or OS TTS engine)
+    const runCadenceStep = (autoAdvanceOnFinish) => {
+      if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused || usedNativeBoundary) return;
+      if (cadenceIdx >= map.length) {
+        if (autoAdvanceOnFinish) advanceAfterBlock(myRunId);
+        return;
+      }
+      const entry = map[cadenceIdx];
+      highlightWord(entry.widx);
+      const punctPause = /[.!?]$/.test(entry.text) ? 240 : (/[,;:]$/.test(entry.text) ? 130 : 0);
+      const ms = Math.round(((Math.max(2, entry.text.length) * 44) + 115 + punctPause) / ttsState.rate);
+      cadenceIdx++;
+      ttsState.fallbackTimer = setTimeout(() => runCadenceStep(autoAdvanceOnFinish), ms);
+    };
+
+    const hasSynth = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+    if (!hasSynth) {
+      ttsState.voiceName = 'Guided Read-Along';
+      updateTTSUI();
+      runCadenceStep(true);
+      return;
+    }
+
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+    const utter = new SpeechSynthesisUtterance(spokenStr);
+    const voice = pickSmoothVoice();
+    if (voice) {
+      utter.voice = voice;
+      utter.lang = voice.lang || 'en-US';
+    } else {
+      utter.lang = 'en-US';
+    }
+    utter.rate = ttsState.rate;
+    utter.pitch = 1.0;
+    utter.volume = 1.0;
+    updateTTSUI();
+
+    utter.onstart = () => {
+      if (myRunId !== ttsState.runId) return;
+      speechStarted = true;
+      if (ttsState.watchdogTimer) { clearTimeout(ttsState.watchdogTimer); ttsState.watchdogTimer = null; }
+      // Start gentle fallback cadence only if onboundary doesn't fire within 340ms
+      ttsState.fallbackTimer = setTimeout(() => {
+        if (!usedNativeBoundary && myRunId === ttsState.runId && ttsState.active && !ttsState.paused) {
+          cadenceIdx = 1;
+          runCadenceStep(false);
+        }
+      }, 340);
+    };
+
+    utter.onboundary = (e) => {
+      if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
+      if (typeof e.charIndex !== 'number') return;
+      usedNativeBoundary = true;
+      if (ttsState.fallbackTimer) { clearTimeout(ttsState.fallbackTimer); ttsState.fallbackTimer = null; }
+      const ci = e.charIndex;
+      let match = map[0];
+      for (let i = 0; i < map.length; i++) {
+        if (ci >= map[i].start && ci <= map[i].end + 1) { match = map[i]; break; }
+        if (map[i].start <= ci) match = map[i];
+      }
+      if (match) highlightWord(match.widx);
+    };
+
+    utter.onend = () => {
+      if (myRunId !== ttsState.runId) return;
+      clearTTSTimers();
+      if (map.length) highlightWord(map[map.length - 1].widx);
+      advanceAfterBlock(myRunId);
+    };
+
+    utter.onerror = (e) => {
+      if (myRunId !== ttsState.runId) return;
+      if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+      clearTTSTimers();
+      ttsState.voiceName = 'Guided Read-Along';
+      updateTTSUI();
+      cadenceIdx = 0;
+      runCadenceStep(true);
+    };
+
+    // Watchdog: if headless/device speech engine never fires onstart within 700ms, smoothly run guided read-along highlight
+    ttsState.watchdogTimer = setTimeout(() => {
+      if (!speechStarted && myRunId === ttsState.runId && ttsState.active && !ttsState.paused) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        ttsState.voiceName = 'Guided Read-Along';
+        updateTTSUI();
+        cadenceIdx = 0;
+        runCadenceStep(true);
+      }
+    }, 700);
+
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      clearTTSTimers();
+      ttsState.voiceName = 'Guided Read-Along';
+      updateTTSUI();
+      runCadenceStep(true);
+    }
+  }
+
+  function startTTS(fromIndex) {
+    // Pause top video so audio tracks never clash
+    const vid = document.getElementById('blueprint-video');
+    if (vid && !vid.paused) vid.pause();
+
+    ttsState.runId++;
+    clearTTSTimers();
+    unwrapActiveBlock();
+
+    const panel = document.getElementById('panel-' + state.activeTab);
+    ttsState.blocks = collectReadableBlocks(panel);
+    if (typeof fromIndex === 'number') {
+      ttsState.blockIdx = Math.max(0, Math.min(ttsState.blocks.length - 1, fromIndex));
+    } else if (ttsState.blockIdx >= ttsState.blocks.length) {
+      ttsState.blockIdx = 0;
+    }
+
+    ttsState.active = true;
+    ttsState.paused = false;
+    ttsState.dockVisible = true;
+    updateTTSUI();
+    speakCurrentBlock(ttsState.runId);
+  }
+
+  function pauseTTS() {
+    ttsState.runId++;
+    clearTTSTimers();
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    ttsState.paused = true;
+    ttsState.active = false;
+    updateTTSUI();
+  }
+
+  function pauseTTSForTabSwitch() {
+    pauseTTS();
+    unwrapActiveBlock();
+    ttsState.blocks = [];
+    ttsState.blockIdx = 0;
+    updateTTSUI();
+  }
+
+  function stopTTS(hideDock = true) {
+    ttsState.runId++;
+    clearTTSTimers();
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    unwrapActiveBlock();
+    ttsState.active = false;
+    ttsState.paused = false;
+    ttsState.blockIdx = 0;
+    if (hideDock) ttsState.dockVisible = false;
+    updateTTSUI();
+  }
+
+  function toggleTTS() {
+    if (ttsState.active && !ttsState.paused) {
+      pauseTTS();
+    } else if (ttsState.paused && ttsState.blocks.length) {
+      startTTS(ttsState.blockIdx);
+    } else {
+      startTTS(0);
+    }
+  }
+
+  function stepTTSBlock(delta) {
+    const panel = document.getElementById('panel-' + state.activeTab);
+    if (!ttsState.blocks.length) ttsState.blocks = collectReadableBlocks(panel);
+    const nextIdx = Math.max(0, Math.min(Math.max(0, ttsState.blocks.length - 1), ttsState.blockIdx + delta));
+    startTTS(nextIdx);
+  }
+
+  function cycleTTSSpeed() {
+    const i = TTS_SPEEDS.indexOf(ttsState.rate);
+    ttsState.rate = TTS_SPEEDS[(i + 1) % TTS_SPEEDS.length];
+    updateTTSUI();
+    if (ttsState.active && !ttsState.paused) {
+      startTTS(ttsState.blockIdx);
+    }
+  }
+
+  function toggleTTSAllTabs() {
+    ttsState.allTabs = !ttsState.allTabs;
+    updateTTSUI();
+  }
+
+  // ============================================================================
   // INIT
   // ============================================================================
   function init() {
@@ -2512,7 +3224,7 @@
     try { savedTheme = localStorage.getItem('oink_moo_inv_theme') || 'light'; } catch (_) {}
     applyTheme(savedTheme);
 
-    switchTab('mod1');
+    switchTab('mod1', { silentScroll: true });
     setScenario('conservative');
     selectDrink('02', 'Cloud Matcha', 185);
     selectCupTeam('oink');
@@ -2523,12 +3235,36 @@
     setComicPage(1, false);
     initComicInteractions();
 
+    // Warm up smooth natural speech voices
+    if ('speechSynthesis' in window) {
+      pickSmoothVoice();
+      window.speechSynthesis.onvoiceschanged = () => { pickSmoothVoice(); updateTTSUI(); };
+    }
+
+    // Auto-pause voice narrator if user plays the 5:47 concept film
+    const vid = document.getElementById('blueprint-video');
+    if (vid) {
+      vid.addEventListener('play', () => {
+        if (ttsState.active) pauseTTS();
+      });
+    }
+
     const canvas = document.getElementById('floorplan-canvas');
     canvas.addEventListener('click', handleCanvasClick);
     resizeFloorplanCanvas();
     for (let i = 0; i < 14; i++) spawnAgent(true);
     (function loop() { stepFloorplan(); requestAnimationFrame(loop); })();
 
+    // Keep the top Oink vs Moo live battle moving gently across all tabs too
+    setInterval(() => {
+      if (!state.simPaused && state.activeTab !== 'mod1') {
+        recordLiveTeamOrder(null, 1, true);
+      }
+    }, 2400);
+
+    window.addEventListener('beforeunload', () => {
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    });
     window.addEventListener('resize', resizeFloorplanCanvas);
     window.addEventListener('themechange', () => resizeFloorplanCanvas());
   }
