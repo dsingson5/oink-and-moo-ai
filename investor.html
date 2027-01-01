@@ -320,10 +320,9 @@
       z-index: 50;
       pointer-events: none;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 4px 11px 3px;
+      padding: 5px 12px;
       border-radius: 14px;
       background: linear-gradient(180deg, #FFE46B 0%, #F7CA44 100%);
       color: #1F242D;
@@ -339,14 +338,6 @@
       line-height: 1.05;
       color: #15803D;
       text-shadow: 0 1px 0 rgba(255,253,247,0.85);
-    }
-    .peso-kaching-sub {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      line-height: 1.1;
-      color: #1F242D;
     }
 
     .confetti-bit {
@@ -3943,13 +3934,13 @@
       interior.setAttribute('aria-label', `Cubby ${cubbyId}`);
     }
 
-    // Spawn brief floating Peso Ka-Ching badge directly above the cubby
+    // Spawn brief floating Peso price badge directly above the cubby
     target.querySelectorAll('.peso-kaching-pop').forEach(n => n.remove());
     const pop = document.createElement('div');
     pop.className = 'peso-kaching-pop tts-skip';
     pop.setAttribute('role', 'status');
     pop.setAttribute('aria-live', 'polite');
-    pop.innerHTML = `<span class="peso-kaching-amt">+₱${order.price}</span><span class="peso-kaching-sub">KA-CHING!</span>`;
+    pop.innerHTML = `<span class="peso-kaching-amt">+₱${order.price}</span>`;
     target.appendChild(pop);
 
     const rect = target.getBoundingClientRect();
@@ -3957,7 +3948,7 @@
     burstConfetti(rect.left + rect.width / 2, rect.top + 48, goldPalette);
 
     if (status) {
-      status.textContent = `Picked up ${order.name}! +₱${order.price} Ka-Ching!`;
+      status.textContent = `Picked up ${order.name}! +₱${order.price}`;
     }
 
     if (cubbyCloseTimers[cubbyId]) clearTimeout(cubbyCloseTimers[cubbyId]);
