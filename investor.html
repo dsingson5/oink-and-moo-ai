@@ -1334,7 +1334,7 @@
               <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
               <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
             </div>
-            <span class="text-xs text-[var(--muted-foreground)] font-medium">Tap page for full screen • Swipe left/right to turn pages</span>
+            <span class="text-xs text-[var(--muted-foreground)] font-medium">Tap page for Fit-Tall full screen • Swipe up/down to turn pages</span>
           </div>
 
           <!-- Strict 16:9 Unstretched Comic Stage -->
@@ -1502,9 +1502,9 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="cfs-rotate-btn" type="button" onclick="toggleComicFullscreenRotate()"
-          class="game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold" style="background:#F7CA44;color:#1F242D;"
-          title="Rotate 90° to fill tall portrait screens">
-          ↻ Fit Tall
+          class="game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold" style="background:#DE4D33;color:#FFFFFF;"
+          title="Switch back to upright view">
+          ↺ Upright
         </button>
         <button type="button" onclick="closeComicFullscreen()" aria-label="Close full-screen comic"
           class="game-btn px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">
@@ -1525,7 +1525,7 @@
       <!-- Subtle First-Open Swipe Hint Pill -->
       <div id="cfs-swipe-hint"
            class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border border-white/25 bg-black/75 text-[#F7CA44] transition-opacity duration-500">
-        ← Swipe right-to-left for Next • left-to-right for Back →
+        ↑ Swipe bottom-to-top for Next • top-to-bottom for Back ↓
       </div>
 
       <!-- Desktop Side Edge Arrows -->
@@ -3059,7 +3059,10 @@
       applyComicFullscreenLayout();
       if (track && slideDir !== 0) {
         track.style.transition = 'none';
-        track.style.transform = `translate3d(${slideDir > 0 ? '28%' : '-28%'}, 0, 0)`;
+        const enterTransform = comicFS.rotated
+          ? `translate3d(0, ${slideDir > 0 ? '28%' : '-28%'}, 0)`
+          : `translate3d(${slideDir > 0 ? '28%' : '-28%'}, 0, 0)`;
+        track.style.transform = enterTransform;
         track.style.opacity = '0.25';
         void track.offsetWidth;
         track.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
@@ -3075,11 +3078,32 @@
     if (comicFS.animTimer) { clearTimeout(comicFS.animTimer); comicFS.animTimer = null; }
     if (track && slideDir !== 0) {
       track.style.transition = 'transform 0.14s ease-in, opacity 0.14s ease-in';
-      track.style.transform = `translate3d(${slideDir > 0 ? '-42%' : '42%'}, 0, 0)`;
+      const exitTransform = comicFS.rotated
+        ? `translate3d(0, ${slideDir > 0 ? '-42%' : '42%'}, 0)`
+        : `translate3d(${slideDir > 0 ? '-42%' : '42%'}, 0, 0)`;
+      track.style.transform = exitTransform;
       track.style.opacity = '0';
       comicFS.animTimer = setTimeout(swapImageAndSettle, 130);
     } else {
       swapImageAndSettle();
+    }
+  }
+
+  function updateComicFullscreenChrome() {
+    const rotBtn = document.getElementById('cfs-rotate-btn');
+    if (rotBtn) {
+      rotBtn.textContent = comicFS.rotated ? '↺ Upright' : '↻ Fit Tall';
+      rotBtn.style.background = comicFS.rotated ? '#DE4D33' : '#F7CA44';
+      rotBtn.style.color = comicFS.rotated ? '#FFFFFF' : '#1F242D';
+      rotBtn.title = comicFS.rotated
+        ? 'Switch back to upright view'
+        : 'Rotate 90° to fill tall portrait screens';
+    }
+    const hint = document.getElementById('cfs-swipe-hint');
+    if (hint) {
+      hint.textContent = comicFS.rotated
+        ? '↑ Swipe bottom-to-top for Next • top-to-bottom for Back ↓'
+        : '← Swipe right-to-left for Next • left-to-right for Back →';
     }
   }
 
@@ -3091,15 +3115,10 @@
     const fs = document.getElementById('comic-fullscreen');
     if (!fs) return;
     comicFS.open = true;
-    comicFS.rotated = false;
+    comicFS.rotated = true; // Default to Fit Tall portrait view
     comicFS.usedNativeFS = false;
 
-    const rotBtn = document.getElementById('cfs-rotate-btn');
-    if (rotBtn) {
-      rotBtn.textContent = '↻ Fit Tall';
-      rotBtn.style.background = '#F7CA44';
-      rotBtn.style.color = '#1F242D';
-    }
+    updateComicFullscreenChrome();
 
     const hint = document.getElementById('cfs-swipe-hint');
     if (hint) hint.style.opacity = comicFS.hintHidden ? '0' : '1';
@@ -3150,12 +3169,7 @@
   function toggleComicFullscreenRotate() {
     playSFX('pop');
     comicFS.rotated = !comicFS.rotated;
-    const btn = document.getElementById('cfs-rotate-btn');
-    if (btn) {
-      btn.textContent = comicFS.rotated ? '↺ Upright' : '↻ Fit Tall';
-      btn.style.background = comicFS.rotated ? '#DE4D33' : '#F7CA44';
-      btn.style.color = comicFS.rotated ? '#FFFFFF' : '#1F242D';
-    }
+    updateComicFullscreenChrome();
     applyComicFullscreenLayout();
   }
 
@@ -3202,8 +3216,8 @@
     document.addEventListener('keydown', (e) => {
       if (comicFS.open) {
         if (e.key === 'Escape') { e.preventDefault(); closeComicFullscreen(); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(1); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(-1); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(-1); }
         return;
       }
       const lbOpen = !document.getElementById('lightbox-modal').classList.contains('hidden');
@@ -3242,46 +3256,60 @@
     }
 
     // Full-Screen Portrait Stage: Real-time finger-following touch + mouse swipe!
+    // In Fit Tall (default): bottom-to-top = Next (+1), top-to-bottom = Back (-1).
+    // In Upright: right-to-left = Next (+1), left-to-right = Back (-1).
     const fsStage = document.getElementById('cfs-stage');
     const fsTrack = document.getElementById('cfs-track');
     if (fsStage && fsTrack) {
       let active = false;
       let startX = 0;
+      let startY = 0;
       let curX = 0;
+      let curY = 0;
       let startTime = 0;
 
-      const onStart = (clientX) => {
+      const onStart = (clientX, clientY) => {
         active = true;
         startX = clientX;
+        startY = clientY;
         curX = clientX;
+        curY = clientY;
         startTime = Date.now();
         fsTrack.style.transition = 'none';
       };
 
-      const onMove = (clientX) => {
+      const onMove = (clientX, clientY) => {
         if (!active) return;
         curX = clientX;
-        let dx = curX - startX;
-        // Gentle elastic resistance at first and last page
-        if ((state.comicPage === 1 && dx > 0) || (state.comicPage === COMIC_PAGES.length && dx < 0)) {
-          dx = dx * 0.25;
+        curY = clientY;
+        if (comicFS.rotated) {
+          let dy = curY - startY;
+          if ((state.comicPage === 1 && dy > 0) || (state.comicPage === COMIC_PAGES.length && dy < 0)) {
+            dy = dy * 0.25;
+          }
+          fsTrack.style.transform = `translate3d(0, ${dy}px, 0)`;
+        } else {
+          let dx = curX - startX;
+          if ((state.comicPage === 1 && dx > 0) || (state.comicPage === COMIC_PAGES.length && dx < 0)) {
+            dx = dx * 0.25;
+          }
+          fsTrack.style.transform = `translate3d(${dx}px, 0, 0)`;
         }
-        fsTrack.style.transform = `translate3d(${dx}px, 0, 0)`;
       };
 
       const onEnd = () => {
         if (!active) return;
         active = false;
-        const dx = curX - startX;
+        const delta = comicFS.rotated ? (curY - startY) : (curX - startX);
         const dt = Math.max(1, Date.now() - startTime);
-        const vel = Math.abs(dx) / dt;
-        const turnedRightToLeft = dx < -42 || (dx < -20 && vel > 0.35);
-        const turnedLeftToRight = dx > 42 || (dx > 20 && vel > 0.35);
+        const vel = Math.abs(delta) / dt;
+        const turnedNext = delta < -42 || (delta < -20 && vel > 0.35);
+        const turnedPrev = delta > 42 || (delta > 20 && vel > 0.35);
 
-        if (turnedRightToLeft && state.comicPage < COMIC_PAGES.length) {
+        if (turnedNext && state.comicPage < COMIC_PAGES.length) {
           hideComicSwipeHint();
           stepComicFullscreen(1, false);
-        } else if (turnedLeftToRight && state.comicPage > 1) {
+        } else if (turnedPrev && state.comicPage > 1) {
           hideComicSwipeHint();
           stepComicFullscreen(-1, false);
         } else {
@@ -3291,15 +3319,15 @@
         }
       };
 
-      // Mobile touch events (prevents browser horizontal scroll/back gesture!)
+      // Mobile touch events (prevents browser scroll / pull-to-refresh while swiping!)
       fsStage.addEventListener('touchstart', (e) => {
         if (e.target.closest('button')) return;
-        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX);
+        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
       fsStage.addEventListener('touchmove', (e) => {
         if (!active || !e.touches || e.touches.length !== 1) return;
         e.preventDefault();
-        onMove(e.touches[0].clientX);
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: false });
       fsStage.addEventListener('touchend', () => onEnd(), { passive: true });
       fsStage.addEventListener('touchcancel', () => onEnd(), { passive: true });
@@ -3307,12 +3335,12 @@
       // Desktop / mouse drag swipe support
       fsStage.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch' || e.target.closest('button')) return;
-        onStart(e.clientX);
+        onStart(e.clientX, e.clientY);
         try { fsStage.setPointerCapture(e.pointerId); } catch (_) {}
       });
       fsStage.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch' || !active) return;
-        onMove(e.clientX);
+        onMove(e.clientX, e.clientY);
       });
       fsStage.addEventListener('pointerup', (e) => {
         if (e.pointerType === 'touch') return;
