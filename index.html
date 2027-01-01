@@ -342,6 +342,10 @@
           class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
           3B. Taglish AI Event Concierge
         </button>
+        <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4')"
+          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          4. Blueprint Video (5:50)
+        </button>
       </nav>
     </div>
     <!-- Signature PDF 3-Color Racing Stripe -->
@@ -603,6 +607,38 @@
                 <div class="text-[var(--muted-foreground)]">Incremental AI Profit</div>
                 <div id="pnl-ai-lift" class="text-sm font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">+₱540,000/mo</div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURED MINI-CINEMA VIDEO OVERVIEW TEASER (100% UNSTRETCHED 16:9!) -->
+      <div class="game-card overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center">
+          <button type="button" onclick="openVideoTab()" class="md:col-span-5 relative group cursor-pointer text-left block overflow-hidden border-b-2 md:border-b-0 md:border-r-2 border-[#1F242D]">
+            <img src="assets/video-poster.jpg" alt="Oink & Moo: The Blueprint of Experiential Retail Video Overview" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
+            <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+              <div class="game-btn w-14 h-14 rounded-full flex items-center justify-center text-white text-xl pl-1" style="background:#DE4D33;">▶</div>
+            </div>
+            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">5:50 HD</span>
+          </button>
+          <div class="md:col-span-7 p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="game-pill px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">🎬 NOW SHOWING • NOTEBOOKLM OVERVIEW</span>
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">Audio + Animated Storyboard</span>
+            </div>
+            <h3 class="text-lg font-bold leading-snug">Oink &amp; Moo: The Blueprint of Experiential Retail</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Watch the 5-minute narrated deep dive covering the 363 m² micro-theme park strategy (85 m² Café • 78 m² Toy Shop • 200 m² Playtown), the Sunny Side Brunch show flow, Robinsons Manila catchment, and the quarterly lift-off counter model.
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                ▶ Watch in Mini-Cinema
+              </button>
+              <a href="https://notebooklm.link.google/RqsxCevKkb2K" target="_blank" rel="noopener noreferrer"
+                 class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="background:#FFFDF7;color:#1F242D;">
+                Open in NotebookLM ↗
+              </a>
             </div>
           </div>
         </div>
@@ -1180,6 +1216,100 @@
       </div>
     </section>
 
+    <!-- ================================================================== -->
+    <!-- MODULE 4: OINK & MOO MINI-CINEMA — NOTEBOOKLM BLUEPRINT VIDEO      -->
+    <!-- ================================================================== -->
+    <section id="panel-mod4" class="module-panel hidden space-y-5">
+      <div class="game-card overflow-hidden">
+        <!-- Robinsons Level 4 Mini-Cinema Marquee Header -->
+        <div class="px-4 py-3.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="background:#DE4D33;color:#FFFDF7;">
+          <div class="flex items-center gap-3">
+            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">🎬 Now Showing • Robinsons L4 Mini-Cinema</div>
+              <h2 class="text-base sm:text-lg font-bold leading-tight">Oink &amp; Moo: The Blueprint of Experiential Retail</h2>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://notebooklm.link.google/RqsxCevKkb2K" target="_blank" rel="noopener noreferrer"
+               class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="background:#F7CA44;color:#1F242D;">
+              Open in NotebookLM ↗
+            </a>
+            <a href="assets/blueprint-video.mp4" download="Oink_and_Moo_The_Blueprint_of_Experiential_Retail.mp4"
+               class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="background:#FFFDF7;color:#1F242D;">
+              Download MP4
+            </a>
+          </div>
+        </div>
+
+        <!-- Strictly Unstretched 16:9 HD Video Stage -->
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="max-w-5xl mx-auto rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#1F242D]" style="box-shadow:0 5px 0 #1F242D;">
+            <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg"
+                   class="w-full h-auto block aspect-video">
+              <source src="assets/blueprint-video.mp4" type="video/mp4" />
+              Your browser does not support embedded MP4 playback. You can download the video or view it in NotebookLM.
+            </video>
+          </div>
+
+          <!-- Interactive Cinema Controls Strip -->
+          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 game-subcard p-3">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-bold mr-1">Speed:</span>
+              <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#DE4D33;color:#FFFFFF;">1x</button>
+              <button type="button" onclick="setVideoSpeed(1.25)" data-vspeed="1.25" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.25x</button>
+              <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.5x</button>
+              <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">2x</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" onclick="toggleVideoPiP()"
+                class="game-btn px-3 py-1.5 rounded-xl font-bold" style="background:#567CA2;color:#FFFDF7;">
+                Float Picture-in-Picture (Watch While Playing!)
+              </button>
+              <button type="button" onclick="switchTab('mod1')"
+                class="game-btn px-3 py-1.5 rounded-xl font-bold" style="background:#F7CA44;color:#1F242D;">
+                Back to Playtown Tycoon
+              </button>
+            </div>
+          </div>
+
+          <!-- Clickable Video Chapters (Verified Timestamps from the 5:50 Video!) -->
+          <div class="max-w-5xl mx-auto space-y-2.5 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold font-display text-sm">Jump to Chapter</span>
+              <span class="text-[var(--muted-foreground)]">Duration: 5:50 • 1280×720 HD • Fast-Start Stream</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+              <button type="button" onclick="seekBlueprintVideo(0)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
+                <div class="flex items-center justify-between"><span class="font-bold">1. Experiential Retail Hook</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">0:00</span></div>
+                <div class="text-[var(--muted-foreground)] mt-1">Why plush diner theater turns toy shopping into a live show.</div>
+              </button>
+              <button type="button" onclick="seekBlueprintVideo(45)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
+                <div class="flex items-center justify-between"><span class="font-bold">2. 363 m² Micro-Theme Park</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">0:45</span></div>
+                <div class="text-[var(--muted-foreground)] mt-1">Specialty Café (85 m²) • Toy Shop (78 m²) • Indoor Playground (200 m²).</div>
+              </button>
+              <button type="button" onclick="seekBlueprintVideo(75)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
+                <div class="flex items-center justify-between"><span class="font-bold">3. Robinsons Manila Site</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">1:15</span></div>
+                <div class="text-[var(--muted-foreground)] mt-1">Direct-access condos, UP Manila / PGH traffic &amp; Level 4 cinemas.</div>
+              </button>
+              <button type="button" onclick="seekBlueprintVideo(135)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
+                <div class="flex items-center justify-between"><span class="font-bold">4. Step-by-Step Squishy Show</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">2:15</span></div>
+                <div class="text-[var(--muted-foreground)] mt-1">How kids order, flip pancakes, pick slime &amp; pack takeout boxes.</div>
+              </button>
+              <button type="button" onclick="seekBlueprintVideo(200)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
+                <div class="flex items-center justify-between"><span class="font-bold">5. Unit 081–087 Floor Plan</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">3:20</span></div>
+                <div class="text-[var(--muted-foreground)] mt-1">47.05m curved frontage sightlines from Café Bar to Parents' Lounge.</div>
+              </button>
+              <button type="button" onclick="seekBlueprintVideo(270)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
+                <div class="flex items-center justify-between"><span class="font-bold">6. Modular Quarterly Counter</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">4:30</span></div>
+                <div class="text-[var(--muted-foreground)] mt-1">Fixed yellow tiled counter with lift-off seasonal kitchen swaps.</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SIGNATURE FOOTER WITH RACING STRIPE -->
     <footer class="pt-4 pb-8 space-y-3">
       <div class="diner-stripe rounded-full"></div>
@@ -1189,7 +1319,10 @@
           <img src="assets/moo-badge.png" alt="Moo" class="w-6 h-6 aspect-square object-contain" />
           <span><strong class="text-[var(--foreground)]">Oink &amp; Moo Playtown &amp; Café</strong> • Robinsons Manila L4 Midtown (Unit 081–087)</span>
         </div>
-        <div>Target Opening: March 2027 • Interactive AI Strategy &amp; Prototype Suite</div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <a href="https://notebooklm.link.google/RqsxCevKkb2K" target="_blank" rel="noopener noreferrer" class="font-bold underline" style="color:var(--barn-blue);">NotebookLM Hub ↗</a>
+          <span>Target Opening: March 2027</span>
+        </div>
       </div>
     </footer>
   </main>
@@ -1405,7 +1538,7 @@
       target.classList.add('anim-pop');
       setTimeout(() => target.classList.remove('anim-pop'), 300);
     }
-    const map = { mod1: 'tab-btn-1', mod2: 'tab-btn-2', mod3a: 'tab-btn-3a', mod3b: 'tab-btn-3b' };
+    const map = { mod1: 'tab-btn-1', mod2: 'tab-btn-2', mod3a: 'tab-btn-3a', mod3b: 'tab-btn-3b', mod4: 'tab-btn-4' };
     document.querySelectorAll('.tab-btn').forEach(b => {
       const act = b.id === map[modId];
       b.setAttribute('aria-selected', act ? 'true' : 'false');
@@ -1416,6 +1549,56 @@
       }
     });
     if (modId === 'mod1') resizeFloorplanCanvas();
+    if (modId !== 'mod4') {
+      const vid = document.getElementById('blueprint-video');
+      if (vid && !vid.paused && document.pictureInPictureElement !== vid) {
+        vid.pause();
+      }
+    }
+  }
+
+  // ============================================================================
+  // MODULE 4: MINI-CINEMA VIDEO CONTROLS
+  // ============================================================================
+  function openVideoTab() {
+    playSFX('pop');
+    switchTab('mod4');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const vid = document.getElementById('blueprint-video');
+    if (vid) vid.play().catch(() => {});
+  }
+
+  function seekBlueprintVideo(seconds) {
+    playSFX('pop');
+    const vid = document.getElementById('blueprint-video');
+    if (!vid) return;
+    vid.currentTime = seconds;
+    vid.play().catch(() => {});
+  }
+
+  function setVideoSpeed(rate) {
+    playSFX('pop');
+    const vid = document.getElementById('blueprint-video');
+    if (vid) vid.playbackRate = rate;
+    document.querySelectorAll('.vspeed-btn').forEach(b => {
+      const act = parseFloat(b.dataset.vspeed) === rate;
+      b.style.background = act ? '#DE4D33' : '#FFFDF7';
+      b.style.color = act ? '#FFFFFF' : '#1F242D';
+    });
+  }
+
+  async function toggleVideoPiP() {
+    playSFX('pop');
+    const vid = document.getElementById('blueprint-video');
+    if (!vid || !document.pictureInPictureEnabled) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        if (vid.paused) await vid.play().catch(() => {});
+        await vid.requestPictureInPicture();
+      }
+    } catch (_) {}
   }
 
   // ============================================================================
