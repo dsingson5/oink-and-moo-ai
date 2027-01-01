@@ -790,7 +790,7 @@
 
           <div class="sm:hidden flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--content)] text-[var(--foreground)] tts-skip">
             <span>👆 Swipe floorplan left/right</span>
-            <span style="color:#DE4D33;">Tap Yellow Counter!</span>
+            <span style="color:#DE4D33;">Tap Staff, Kids &amp; Counter!</span>
           </div>
           <div id="canvas-shell" class="w-full overflow-x-auto rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE]">
             <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:560px;"></canvas>
@@ -826,10 +826,10 @@
               <span>👨‍👧 Families</span>
               <span>🎬 Cinema Crowd</span>
               <span>🩺 PGH &amp; 🎒 UPM</span>
-              <span>👩‍🍳 Chef &amp; Barista</span>
-              <span>🎁 Takeout Box &amp; Team Cups</span>
+              <span>👩‍🍳 Store Staff</span>
+              <span>💬 Live Chats</span>
             </div>
-            <span class="hidden sm:inline font-medium">Tip: Click the <strong>Yellow Counter</strong> for a live pancake flip!</span>
+            <span class="hidden sm:inline font-medium">Tip: Click the <strong>Yellow Counter</strong> to flip, or click any <strong>staff or guest</strong> to chat!</span>
           </div>
         </div>
       </div>
@@ -2473,18 +2473,234 @@
   const sim = {
     agents: [],
     popups: [],
+    bubbles: [],
+    pendingReplies: [],
+    sparks: [],
+    staff: [],
     brunchServed: 0,
     sipServed: 0,
     cash: 0,
     frame: 0,
     carouselAngle: 0,
     lastServeTick: 0,
-    chefFlipTimer: 0
+    chefFlipTimer: 0,
+    lastSocialTick: 0,
+    nextAgentId: 1
   };
 
   const HAIR_PAL = ['#27201C', '#4A3122', '#6B4226', '#1F242D', '#8C5A3C'];
   const SHIRT_PAL = ['#F4A5BA', '#567CA2', '#F7CA44', '#FB923C', '#34D399', '#A78BFA', '#38BDF8', '#DE4D33'];
   const SKIN_PAL = ['#FAD4B8', '#F2C19E', '#E3AC84', '#F8DEC9'];
+
+  const SIM_DIALOGUES = {
+    chefKid: [
+      ['Watch this piggy flip! 🥞', 'Whoa!! Flip it high!! ✨'],
+      ['Hot pancake stack up!', 'YAY! Syrup slime too! 🎁'],
+      ['Flipping fresh for you!', 'HAHA! Do it again!! 🥞']
+    ],
+    chefParent: [
+      ['Piggy brunch box ready!', 'Salamat po! Kids love it!'],
+      ['Fresh off the griddle! 🥞', 'Looks so cute! Thank you!']
+    ],
+    baristaOink: [
+      ['Team Oink or Team Moo?', 'Pink Oink handle pls! 🐷'],
+      ['Cloud Matcha ready! ✨', 'Cute pink balloon cup! 💖']
+    ],
+    baristaMoo: [
+      ['Team Oink or Team Moo?', 'Blue Moo handle pls! 🐮'],
+      ['Iced Barn Latte up! ☕', 'Go Team Moo! Salamat! 💙']
+    ],
+    baristaNurse: [
+      ['PGH coffee boost up! ☕', 'Lifesaver! Thank you! 🩺'],
+      ['Extra smooth oat latte!', 'Ready for rounds now! ✨']
+    ],
+    baristaStudent: [
+      ['Study fuel coming up!', 'Cloud Matcha for UPM! 🎒'],
+      ['Team Oink cup ready! 🐷', 'Best study break ever!']
+    ],
+    hostKid: [
+      ['Welcome to Playtown! 🎉', 'Ball pit! Ball pit!! 🎈'],
+      ['Cookie Carousel is open!', 'Let’s ride the piggy! 🐷']
+    ],
+    hostParent: [
+      ['Lounge coffee is ready!', 'Finally, a coffee break ☕'],
+      ['Playtown is all yours!', 'Awesome, kids are set! ✨']
+    ],
+    kidToKid: [
+      ['Race to the ball pit!', 'Haha wait for me!! 😆'],
+      ['Look, I’m Team Oink! 🐷', 'I’m Team Moo! Moo!! 🐮'],
+      ['Let’s play Vet shop!', 'Okay, I’m the doctor! 🩺'],
+      ['Ride the carousel? 🎠', 'Tara! I pick Oink!! ✨'],
+      ['Slide with me!!', 'Wheee!! Again, again! 🎉']
+    ],
+    serverCafe: [
+      ['Fresh brunch & latte! ☕', 'Ang sarap! Salamat po!'],
+      ['Warm pancakes for you!', 'Best brunch in Manila! 🥞'],
+      ['Enjoy your coffee! ✨', 'So cozy here, love it!']
+    ],
+    shopperKid: [
+      ['Want to squish Oink? 🐷', 'Mama, can we get one?!'],
+      ['So soft & squishy! ✨', 'Ooh I want Moo plush! 🐮']
+    ],
+    shopperParent: [
+      ['Fresh Q1 squishies! 💖', 'So cute! Grabbing two!'],
+      ['Great gift for kids! 🎁', 'Adding this to our box!']
+    ],
+    parentLounge: [
+      ['Kids haven’t stopped smiling!', 'Right? Best weekend spot!'],
+      ['Love that balloon cup! 🎈', 'Team Oink all the way! 🐷'],
+      ['Coming back next quarter!', 'Same! New toy menu! ✨']
+    ],
+    cinemaFamily: [
+      ['Mama! Oink & Moo!! 🐷', 'Tara! Pancakes & coffee!'],
+      ['Awesome movie at C7! 🎬', 'Now Playtown please!! 🎉'],
+      ['Ooh smells like pancakes!', 'Let’s grab a takeout box!']
+    ],
+    viralCup: [
+      ['Ooh, cute balloon cup! 🎈', 'Oink & Moo right here! 👉'],
+      ['Where’s that drink from?', 'Pick Your Sip! Try it! ☕'],
+      ['What’s in that pink box?', 'Piggy pancakes & slime! 🥞']
+    ]
+  };
+
+  function pickRand(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function initSimStaff() {
+    sim.staff = [
+      { id: 'barista', roleLabel: 'Barista', x: 268, y: 144, homeX: 268, homeY: 144, tx: 268, ty: 144,
+        scale: 0.96, shirt: '#FFFDF7', apron: '#567CA2', hair: '#27201C', skin: '#FAD4B8',
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+      { id: 'chef', roleLabel: 'Chef', x: 392, y: 158, homeX: 392, homeY: 158, tx: 392, ty: 158,
+        scale: 1.0, shirt: '#FFFDF7', apron: '#C89B6E', hair: '#1F242D', skin: '#F2C19E', chefHat: true,
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+      { id: 'shopper', roleLabel: 'Shop Crew', x: 498, y: 128, homeX: 498, homeY: 128, tx: 498, ty: 128,
+        scale: 0.92, shirt: '#FFFDF7', apron: '#F4A5BA', hair: '#4A3122', skin: '#F8DEC9',
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+      { id: 'host', roleLabel: 'Play Host', x: 540, y: 212, homeX: 540, homeY: 212, tx: 540, ty: 212,
+        scale: 0.92, shirt: '#F4A5BA', apron: '#FFFDF7', hair: '#6B4226', skin: '#FAD4B8',
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+      { id: 'server', roleLabel: 'Café Server', x: 118, y: 168, homeX: 118, homeY: 168, tx: 118, ty: 168,
+        scale: 0.93, shirt: '#FFFDF7', apron: '#DE4D33', hair: '#27201C', skin: '#E3AC84',
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0, serveWait: 0, targetGuestId: null }
+    ];
+  }
+
+  function getStaffById(id) {
+    return sim.staff.find(s => s.id === id) || null;
+  }
+
+  function getZoneKey(x, y) {
+    if (y > 304) return 'promenade';
+    if (x < 212) return 'cafe';
+    if (x < 328) return 'sip';
+    if (x < 460) return 'brunch';
+    if (x < 544) return 'squishy';
+    return 'playtown';
+  }
+
+  function getSpeakerInfo(ref) {
+    if (!ref) return null;
+    if (ref.type === 'staff') {
+      const s = ref.obj;
+      if (!s) return null;
+      return { x: s.x, y: s.y, alive: true, kind: 'staff', headH: s.chefHat ? 30 : 24, team: 'oink' };
+    }
+    if (ref.type === 'agent') {
+      const a = ref.obj;
+      if (!a || a.dead) return null;
+      if (ref.isKid && a.hasKid) {
+        const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
+        const ky = a.state === 'playing' ? a.kidPlayY : a.y + a.kidOffsetY;
+        return { x: kx, y: ky, alive: true, kind: 'kid', headH: 20, team: a.kidHat === 'moo' ? 'moo' : (a.kidHat === 'oink' ? 'oink' : a.team) };
+      }
+      return { x: a.x, y: a.y, alive: true, kind: 'guest', headH: 24, team: a.team };
+    }
+    return null;
+  }
+
+  function animateSpeaker(ref, faceDir) {
+    if (!ref || !ref.obj) return;
+    if (ref.type === 'staff') {
+      ref.obj.talkTimer = 58;
+      ref.obj.waveTimer = 46;
+      if (faceDir) ref.obj.facing = faceDir;
+      ref.obj.chatCooldown = 85;
+    } else if (ref.type === 'agent') {
+      if (ref.isKid) {
+        ref.obj.kidTalkTimer = 58;
+        ref.obj.kidHopTimer = 36;
+        if (faceDir) ref.obj.kidFacing = faceDir;
+      } else {
+        ref.obj.talkTimer = 58;
+        ref.obj.waveTimer = 42;
+        if (faceDir) ref.obj.facing = faceDir;
+      }
+      ref.obj.chatCooldown = 110;
+    }
+  }
+
+  function addSimSpark(x, y, emoji) {
+    if (sim.sparks.length > 14) sim.sparks.shift();
+    sim.sparks.push({ x, y, emoji: emoji || '✨', life: 42, maxLife: 42 });
+  }
+
+  function addSpeechBubble(ref, text, opts) {
+    const info = getSpeakerInfo(ref);
+    if (!info || !text) return false;
+    const o = opts || {};
+    const zone = getZoneKey(info.x, info.y);
+    const maxCap = o.isReply ? 6 : 4;
+    if (!o.force) {
+      if (sim.bubbles.length >= maxCap) return false;
+      if (!o.isReply && sim.bubbles.some(b => b.zone === zone)) return false;
+    } else if (sim.bubbles.length >= 6) {
+      sim.bubbles.shift();
+    }
+    // Replace any existing bubble on this exact speaker
+    sim.bubbles = sim.bubbles.filter(b => !(b.ref.obj === ref.obj && !!b.ref.isKid === !!ref.isKid));
+    const life = o.life || 118;
+    sim.bubbles.push({
+      ref,
+      text,
+      kind: info.kind,
+      team: info.team,
+      zone,
+      life,
+      maxLife: life,
+      age: 0
+    });
+    return true;
+  }
+
+  function queueDialogue(refA, textA, refB, textB, opts) {
+    const infoA = getSpeakerInfo(refA);
+    if (!infoA) return false;
+    const infoB = refB ? getSpeakerInfo(refB) : null;
+    const o = opts || {};
+    const ok = addSpeechBubble(refA, textA, { force: !!o.force, life: o.lifeA || 116, isReply: false });
+    if (!ok) return false;
+
+    const dir = infoB ? (infoB.x >= infoA.x ? 1 : -1) : 0;
+    animateSpeaker(refA, dir);
+    if (refB && infoB) {
+      if (refB.type === 'staff') refB.obj.facing = -dir;
+      else if (refB.isKid) refB.obj.kidFacing = -dir;
+      else refB.obj.facing = -dir;
+    }
+
+    if (refB && textB) {
+      sim.pendingReplies.push({
+        refA,
+        refB,
+        text: textB,
+        delay: o.delay || 52,
+        spark: o.spark || (infoB && infoB.kind === 'kid' ? '✨' : '♥')
+      });
+    }
+    return true;
+  }
 
   function addSimPopup(x, y, text, color) {
     if (sim.popups.length > 16) sim.popups.shift();
@@ -2512,6 +2728,77 @@
     }
   }
 
+  function triggerCharacterChatAt(x, y, evt) {
+    // 1. Check clickable non-chef staff first
+    for (let i = 0; i < sim.staff.length; i++) {
+      const s = sim.staff[i];
+      if (s.id === 'chef') continue;
+      if (Math.hypot(x - s.x, y - (s.y - 6)) <= 24) {
+        playSFX('pop');
+        const staffRef = { type: 'staff', obj: s };
+        const nearGuest = sim.agents.find(a => !a.dead && Math.hypot(a.x - s.x, a.y - s.y) < 120);
+        if (s.id === 'barista') {
+          const line = nearGuest && nearGuest.team === 'moo' ? pickRand(SIM_DIALOGUES.baristaMoo) : pickRand(SIM_DIALOGUES.baristaOink);
+          queueDialogue(staffRef, line[0], nearGuest ? { type: 'agent', obj: nearGuest } : null, nearGuest ? line[1] : null, { force: true, spark: '☕' });
+        } else if (s.id === 'host') {
+          const playFam = sim.agents.find(a => !a.dead && a.state === 'playing' && a.hasKid);
+          const line = pickRand(SIM_DIALOGUES.hostKid);
+          queueDialogue(staffRef, line[0], playFam ? { type: 'agent', obj: playFam, isKid: true } : null, playFam ? line[1] : null, { force: true, spark: '🎉' });
+        } else if (s.id === 'server') {
+          const diner = sim.agents.find(a => !a.dead && a.state === 'dining' && a.intent === 'cafe');
+          const line = pickRand(SIM_DIALOGUES.serverCafe);
+          queueDialogue(staffRef, line[0], diner ? { type: 'agent', obj: diner } : null, diner ? line[1] : null, { force: true, spark: '🥞' });
+        } else if (s.id === 'shopper') {
+          const line = pickRand(SIM_DIALOGUES.shopperParent);
+          queueDialogue(staffRef, line[0], nearGuest ? { type: 'agent', obj: nearGuest } : null, nearGuest ? line[1] : null, { force: true, spark: '💖' });
+        }
+        addSimSpark(s.x, s.y - 26, '💬');
+        return true;
+      }
+    }
+
+    // 2. Check clickable kids and guests
+    for (let i = sim.agents.length - 1; i >= 0; i--) {
+      const a = sim.agents[i];
+      if (a.dead) continue;
+      if (a.hasKid) {
+        const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
+        const ky = a.state === 'playing' ? a.kidPlayY : a.y + a.kidOffsetY;
+        if (Math.hypot(x - kx, y - (ky - 5)) <= 20) {
+          playSFX('pop');
+          const kidRef = { type: 'agent', obj: a, isKid: true };
+          const otherKid = sim.agents.find(b => b !== a && !b.dead && b.hasKid && b.state === 'playing' && a.state === 'playing');
+          if (otherKid) {
+            const line = pickRand(SIM_DIALOGUES.kidToKid);
+            queueDialogue(kidRef, line[0], { type: 'agent', obj: otherKid, isKid: true }, line[1], { force: true, spark: '😆' });
+          } else {
+            const line = pickRand(SIM_DIALOGUES.cinemaFamily);
+            queueDialogue(kidRef, line[0], { type: 'agent', obj: a }, line[1], { force: true, spark: '✨' });
+          }
+          return true;
+        }
+      }
+      if (Math.hypot(x - a.x, y - (a.y - 6)) <= 22) {
+        playSFX('pop');
+        const guestRef = { type: 'agent', obj: a };
+        if (a.hasKid) {
+          const line = pickRand(SIM_DIALOGUES.cinemaFamily);
+          queueDialogue({ type: 'agent', obj: a, isKid: true }, line[0], guestRef, line[1], { force: true, spark: '♥' });
+        } else if (a.carried) {
+          const near = sim.agents.find(b => b !== a && !b.dead && Math.hypot(b.x - a.x, b.y - a.y) < 120);
+          const line = pickRand(SIM_DIALOGUES.viralCup);
+          queueDialogue(near ? { type: 'agent', obj: near } : guestRef, near ? line[0] : line[1], near ? guestRef : null, near ? line[1] : null, { force: true, spark: '🎈' });
+        } else {
+          const line = pickRand(SIM_DIALOGUES.parentLounge);
+          const near = sim.agents.find(b => b !== a && !b.dead && Math.hypot(b.x - a.x, b.y - a.y) < 120);
+          queueDialogue(guestRef, line[0], near ? { type: 'agent', obj: near } : null, near ? line[1] : null, { force: true, spark: '✨' });
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   function handleCanvasClick(evt) {
     const canvas = document.getElementById('floorplan-canvas');
     const rect = canvas.getBoundingClientRect();
@@ -2524,16 +2811,72 @@
       addSimPopup(392, 132, 'PANCAKE FLIP! ✨', '#DE4D33');
       recordLiveTeamOrder(pickLiveOrderTeam(), 1, true);
       burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
+      const chef = getStaffById('chef');
+      const frontQ = sim.agents.find(a => !a.dead && (a.state === 'queued' || (a.intent === 'brunch' && a.y < 305)));
+      if (chef) {
+        const line = pickRand(SIM_DIALOGUES.chefKid);
+        const replyRef = frontQ ? { type: 'agent', obj: frontQ, isKid: !!frontQ.hasKid } : null;
+        queueDialogue({ type: 'staff', obj: chef }, line[0], replyRef, replyRef ? line[1] : null, { force: true, delay: 44, spark: '🥞' });
+      }
     } else if (y >= 365 && x >= 240 && x <= 680) {
       triggerCinemaWave();
+    } else {
+      triggerCharacterChatAt(x, y, evt);
+    }
+  }
+
+  function seedOpeningScene() {
+    initSimStaff();
+    sim.bubbles = [];
+    sim.pendingReplies = [];
+    sim.sparks = [];
+    for (let i = 0; i < 14; i++) spawnAgent(true);
+
+    // Pre-populate key store zones on frame 1 so investors immediately see live staff-guest-kid interactions
+    const preSlots = [
+      { intent: 'brunch', state: 'queued', x: 394, y: 212, hasKid: true, role: 'family' },
+      { intent: 'brunch', state: 'queued', x: 374, y: 218, hasKid: true, role: 'cinema' },
+      { intent: 'playtown', state: 'playing', x: 612, y: 270, hasKid: true, role: 'family', kidPlayX: 718, kidPlayY: 162, kidHat: 'oink' },
+      { intent: 'playtown', state: 'playing', x: 706, y: 272, hasKid: true, role: 'family', kidPlayX: 752, kidPlayY: 168, kidHat: 'moo' },
+      { intent: 'cafe', state: 'dining', x: 96, y: 132, hasKid: false, role: 'family', carried: 'cup' },
+      { intent: 'cafe', state: 'dining', x: 168, y: 208, hasKid: false, role: 'nurse', carried: 'cup' },
+      { intent: 'sip', state: 'walking', x: 274, y: 298, hasKid: false, role: 'student' }
+    ];
+    preSlots.forEach((slot, idx) => {
+      const a = sim.agents[idx];
+      if (!a) return;
+      a.intent = slot.intent;
+      a.state = slot.state;
+      a.x = slot.x;
+      a.y = slot.y;
+      a.hasKid = slot.hasKid;
+      a.role = slot.role;
+      if (slot.carried) a.carried = slot.carried;
+      if (slot.kidPlayX) { a.kidPlayX = slot.kidPlayX; a.kidPlayY = slot.kidPlayY; }
+      if (slot.kidHat) a.kidHat = slot.kidHat;
+      if (slot.state === 'playing') a.timer = 210 + idx * 18;
+      if (slot.state === 'dining') a.timer = 170 + idx * 20;
+    });
+
+    // Kick off two immediate two-way interactions (Chef <-> Kid & Kid <-> Kid in Playtown)
+    const chef = getStaffById('chef');
+    const queuedFam = sim.agents[0];
+    if (chef && queuedFam) {
+      const l1 = SIM_DIALOGUES.chefKid[0];
+      queueDialogue({ type: 'staff', obj: chef }, l1[0], { type: 'agent', obj: queuedFam, isKid: true }, l1[1], { force: true, delay: 48, spark: '🥞' });
+    }
+    const playA = sim.agents[2], playB = sim.agents[3];
+    if (playA && playB) {
+      const l2 = SIM_DIALOGUES.kidToKid[1];
+      queueDialogue({ type: 'agent', obj: playA, isKid: true }, l2[0], { type: 'agent', obj: playB, isKid: true }, l2[1], { force: true, delay: 56, spark: '✨' });
     }
   }
 
   function changeSimMode(mode) {
     state.simMode = mode;
-    sim.agents = []; sim.popups = [];
+    sim.agents = []; sim.popups = []; sim.bubbles = []; sim.pendingReplies = []; sim.sparks = [];
     sim.brunchServed = 0; sim.sipServed = 0; sim.cash = 0;
-    for (let i = 0; i < 14; i++) spawnAgent(true);
+    seedOpeningScene();
   }
 
   function toggleSimPause() {
@@ -2544,8 +2887,16 @@
   function triggerCinemaWave() {
     playSFX('pop');
     sim.chefFlipTimer = 44;
-    for (let i = 0; i < 18; i++) spawnAgent(false, 'cinema');
+    let firstFam = null;
+    for (let i = 0; i < 18; i++) {
+      const created = spawnAgent(false, 'cinema');
+      if (!firstFam && created && created.hasKid) firstFam = created;
+    }
     addSimPopup(470, 384, 'CINEMA 6 & 7 EXIT CROWD!', '#DE4D33');
+    if (firstFam) {
+      const line = pickRand(SIM_DIALOGUES.cinemaFamily);
+      queueDialogue({ type: 'agent', obj: firstFam, isKid: true }, line[0], { type: 'agent', obj: firstFam }, line[1], { force: true, delay: 46, spark: '🎬' });
+    }
   }
 
   function spawnAgent(randomX, forcedRole) {
@@ -2575,7 +2926,8 @@
     else if (roll < 0.66) intent = 'cafe';
     else if (roll < 0.80) intent = 'playtown';
 
-    sim.agents.push({
+    const agent = {
+      id: sim.nextAgentId++,
       x: startX, y: startY,
       vx: (Math.random() < 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.45),
       role,
@@ -2594,8 +2946,16 @@
       timer: 0,
       kidOffsetX: 16, kidOffsetY: 5,
       kidPlayX: 600 + Math.random() * 265, kidPlayY: 112 + Math.random() * 112,
-      tx: 0, ty: 0
-    });
+      tx: 0, ty: 0,
+      talkTimer: 0, waveTimer: 0, hopTimer: 0,
+      kidTalkTimer: 0, kidHopTimer: 0,
+      facing: 0, kidFacing: 0,
+      chatCooldown: 25 + Math.floor(Math.random() * 55),
+      socialPause: 0,
+      playBuddyId: null
+    };
+    sim.agents.push(agent);
+    return agent;
   }
 
   function moveToward(a, tx, ty, speed, onArrive) {
@@ -2603,6 +2963,145 @@
     const d = Math.hypot(dx, dy);
     if (d <= speed + 2) { a.x = tx; a.y = ty; if (onArrive) onArrive(); }
     else { a.x += (dx / d) * speed; a.y += (dy / d) * speed; a.walkPhase += 0.24; }
+  }
+
+  function stepSocialInteractions() {
+    // 1. Update staff gesture timers and roaming Café Server
+    sim.staff.forEach(s => {
+      if (s.talkTimer > 0) s.talkTimer--;
+      if (s.waveTimer > 0) s.waveTimer--;
+      if (s.chatCooldown > 0) s.chatCooldown--;
+    });
+
+    const server = getStaffById('server');
+    if (server) {
+      if (server.serveWait > 0) {
+        server.serveWait--;
+      } else {
+        const diners = sim.agents.filter(a => !a.dead && a.state === 'dining' && a.intent === 'cafe');
+        let targetDiner = diners.find(d => d.id === server.targetGuestId);
+        if (!targetDiner && diners.length > 0) {
+          targetDiner = diners[Math.floor(Math.random() * diners.length)];
+          server.targetGuestId = targetDiner.id;
+        }
+        const gx = targetDiner ? Math.min(194, Math.max(52, targetDiner.x + (targetDiner.x > 120 ? -18 : 18))) : server.homeX;
+        const gy = targetDiner ? Math.min(266, Math.max(104, targetDiner.y + 4)) : server.homeY;
+        const dist = Math.hypot(gx - server.x, gy - server.y);
+        if (dist > 3) {
+          server.x += ((gx - server.x) / dist) * 0.95;
+          server.y += ((gy - server.y) / dist) * 0.95;
+          server.walkPhase += 0.2;
+        } else if (targetDiner) {
+          server.serveWait = 125;
+          server.targetGuestId = null;
+          if (server.chatCooldown <= 0 && targetDiner.chatCooldown <= 0) {
+            const line = pickRand(SIM_DIALOGUES.serverCafe);
+            queueDialogue({ type: 'staff', obj: server }, line[0], { type: 'agent', obj: targetDiner }, line[1], { delay: 50, spark: '☕' });
+          }
+        }
+      }
+    }
+
+    // 2. Deliver scheduled replies for back-and-forth conversations
+    for (let i = sim.pendingReplies.length - 1; i >= 0; i--) {
+      const r = sim.pendingReplies[i];
+      r.delay--;
+      if (r.delay <= 0) {
+        sim.pendingReplies.splice(i, 1);
+        const infoB = getSpeakerInfo(r.refB);
+        if (!infoB) continue;
+        const infoA = getSpeakerInfo(r.refA);
+        const dir = infoA ? (infoA.x >= infoB.x ? 1 : -1) : 0;
+        if (addSpeechBubble(r.refB, r.text, { isReply: true, life: 112 })) {
+          animateSpeaker(r.refB, dir);
+          if (infoA) {
+            addSimSpark((infoA.x + infoB.x) / 2, Math.min(infoA.y, infoB.y) - 24, r.spark || '✨');
+          }
+        }
+      }
+    }
+
+    // 3. Tick active speech bubbles & sparks
+    sim.bubbles.forEach(b => { b.age++; b.life--; });
+    sim.bubbles = sim.bubbles.filter(b => b.life > 0 && !!getSpeakerInfo(b.ref));
+    sim.sparks.forEach(sp => { sp.y -= 0.42; sp.life--; });
+    sim.sparks = sim.sparks.filter(sp => sp.life > 0);
+
+    // 4. Periodically spark natural social interactions across zones
+    if (sim.frame - sim.lastSocialTick < 42 || sim.bubbles.length >= 4) return;
+    sim.lastSocialTick = sim.frame;
+
+    const candidates = [];
+
+    // A) Two kids playing in Playtown interact & run near each other
+    const playingKids = sim.agents.filter(a => !a.dead && a.state === 'playing' && a.hasKid && a.chatCooldown <= 0);
+    if (playingKids.length >= 2) {
+      candidates.push(() => {
+        const kA = playingKids[0];
+        const kB = playingKids.find(b => b !== kA && Math.hypot(b.kidPlayX - kA.kidPlayX, b.kidPlayY - kA.kidPlayY) < 170) || playingKids[1];
+        // Pull kB gently closer to kA so they visually play together
+        kB.kidPlayX += (kA.kidPlayX + 20 - kB.kidPlayX) * 0.35;
+        kB.kidPlayY += (kA.kidPlayY + 4 - kB.kidPlayY) * 0.35;
+        const line = pickRand(SIM_DIALOGUES.kidToKid);
+        return queueDialogue({ type: 'agent', obj: kA, isKid: true }, line[0], { type: 'agent', obj: kB, isKid: true }, line[1], { delay: 50, spark: '😆' });
+      });
+    }
+
+    // B) Two parents chatting in Parents' Lounge
+    const loungeParents = sim.agents.filter(a => !a.dead && a.state === 'playing' && a.chatCooldown <= 0);
+    if (loungeParents.length >= 2) {
+      candidates.push(() => {
+        const pA = loungeParents[0], pB = loungeParents[1];
+        if (Math.hypot(pA.x - pB.x, pA.y - pB.y) > 160) return false;
+        const line = pickRand(SIM_DIALOGUES.parentLounge);
+        return queueDialogue({ type: 'agent', obj: pA }, line[0], { type: 'agent', obj: pB }, line[1], { delay: 54, spark: '☕' });
+      });
+    }
+
+    // C) Squishy Shop Helper <-> Browsing Guest/Kid
+    const shopper = getStaffById('shopper');
+    const browser = sim.agents.find(a => !a.dead && a.state === 'browsing' && a.chatCooldown <= 0);
+    if (shopper && shopper.chatCooldown <= 0 && browser) {
+      candidates.push(() => {
+        const useKid = browser.hasKid;
+        const line = pickRand(useKid ? SIM_DIALOGUES.shopperKid : SIM_DIALOGUES.shopperParent);
+        return queueDialogue({ type: 'staff', obj: shopper }, line[0], { type: 'agent', obj: browser, isKid: useKid }, line[1], { delay: 50, spark: '💖' });
+      });
+    }
+
+    // D) Viral Walking Billboard: Passerby admires leaving guest's Balloon Cup / Pink Box!
+    const carriers = sim.agents.filter(a => !a.dead && a.carried && a.y > 304 && a.chatCooldown <= 0);
+    if (carriers.length > 0) {
+      const carrier = carriers[0];
+      const passer = sim.agents.find(b => b !== carrier && !b.dead && !b.carried && b.y > 304 && b.chatCooldown <= 0 && Math.hypot(b.x - carrier.x, b.y - carrier.y) < 110);
+      if (passer) {
+        candidates.push(() => {
+          passer.socialPause = 36;
+          carrier.socialPause = 36;
+          const line = carrier.carried === 'box' ? SIM_DIALOGUES.viralCup[2] : pickRand(SIM_DIALOGUES.viralCup.slice(0, 2));
+          return queueDialogue({ type: 'agent', obj: passer }, line[0], { type: 'agent', obj: carrier }, line[1], { delay: 48, spark: '🎈' });
+        });
+      }
+    }
+
+    // E) Parent & Kid chatting excitedly on mall walkway / entering store
+    const walkingFams = sim.agents.filter(a => !a.dead && a.hasKid && a.state === 'walking' && a.chatCooldown <= 0 && a.x > 100 && a.x < 860);
+    if (walkingFams.length > 0) {
+      candidates.push(() => {
+        const f = pickRand(walkingFams);
+        const line = pickRand(SIM_DIALOGUES.cinemaFamily);
+        return queueDialogue({ type: 'agent', obj: f, isKid: true }, line[0], { type: 'agent', obj: f }, line[1], { delay: 48, spark: '✨' });
+      });
+    }
+
+    // Shuffle and trigger one clean interaction
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    for (let i = 0; i < candidates.length; i++) {
+      if (candidates[i]()) break;
+    }
   }
 
   function stepFloorplan() {
@@ -2629,39 +3128,67 @@
         sim.lastServeTick = sim.frame;
         recordLiveTeamOrder(front.team, 1, true);
         addSimPopup(392, 148, '+₱750 🥞', '#15803D');
+        const chef = getStaffById('chef');
+        if (chef && chef.chatCooldown <= 0) {
+          const useKid = !!front.hasKid && Math.random() < 0.65;
+          const line = pickRand(useKid ? SIM_DIALOGUES.chefKid : SIM_DIALOGUES.chefParent);
+          queueDialogue({ type: 'staff', obj: chef }, line[0], { type: 'agent', obj: front, isKid: useKid }, line[1], { delay: 46, spark: '🥞' });
+        }
       }
 
       sim.agents.forEach(a => {
+        if (a.talkTimer > 0) a.talkTimer--;
+        if (a.waveTimer > 0) a.waveTimer--;
+        if (a.hopTimer > 0) a.hopTimer--;
+        if (a.kidTalkTimer > 0) a.kidTalkTimer--;
+        if (a.kidHopTimer > 0) a.kidHopTimer--;
+        if (a.chatCooldown > 0) a.chatCooldown--;
+        if (a.socialPause > 0) { a.socialPause--; return; }
+
         if (a.state === 'walking') {
           if (a.intent === 'pass') {
             a.x += a.vx; a.walkPhase += 0.2;
             if (a.x < -30 || a.x > VW + 30) a.dead = true;
           } else if (a.intent === 'sip') {
             moveToward(a, 270 + (Math.random() - 0.5) * 18, 286, 1.5, () => {
-              a.state = 'dining'; a.timer = 55; a.carried = 'cup'; a.mood = 'love';
+              a.state = 'dining'; a.timer = 72; a.carried = 'cup'; a.mood = 'love';
               sim.sipServed++; sim.cash += 185;
               recordLiveTeamOrder(a.team, 1, true);
               addSimPopup(270, 245, a.team === 'oink' ? '+₱185 🐷' : '+₱185 🐮', a.team === 'oink' ? '#DE4D33' : '#567CA2');
+              const barista = getStaffById('barista');
+              if (barista && barista.chatCooldown <= 0) {
+                const pool = a.role === 'nurse' ? SIM_DIALOGUES.baristaNurse
+                  : (a.role === 'student' ? SIM_DIALOGUES.baristaStudent
+                  : (a.team === 'moo' ? SIM_DIALOGUES.baristaMoo : SIM_DIALOGUES.baristaOink));
+                const line = pickRand(pool);
+                queueDialogue({ type: 'staff', obj: barista }, line[0], { type: 'agent', obj: a }, line[1], { delay: 44, spark: a.team === 'oink' ? '🐷' : '🐮' });
+              }
             });
           } else if (a.intent === 'cafe') {
             if (!a.tx) { a.tx = 66 + Math.random() * 118; a.ty = 116 + Math.random() * 125; }
             moveToward(a, a.tx, a.ty, 1.35, () => {
-              a.state = 'dining'; a.timer = 165; a.carried = 'cup';
+              a.state = 'dining'; a.timer = 175; a.carried = 'cup';
               sim.cash += 260;
               recordLiveTeamOrder(a.team, 1, true);
             });
           } else if (a.intent === 'playtown') {
             if (!a.tx) { a.tx = 575 + Math.random() * 195; a.ty = 266 + Math.random() * 18; }
             moveToward(a, a.tx, a.ty, 1.4, () => {
-              a.state = 'playing'; a.timer = 230; a.mood = 'happy';
+              a.state = 'playing'; a.timer = 240; a.mood = 'happy';
               sim.cash += 450;
+              const host = getStaffById('host');
+              if (host && host.chatCooldown <= 0) {
+                const useKid = !!a.hasKid && Math.random() < 0.65;
+                const line = pickRand(useKid ? SIM_DIALOGUES.hostKid : SIM_DIALOGUES.hostParent);
+                queueDialogue({ type: 'staff', obj: host }, line[0], { type: 'agent', obj: a, isKid: useKid }, line[1], { delay: 48, spark: '🎉' });
+              }
             });
           } else if (a.intent === 'brunch') {
             moveToward(a, 392, 284, 1.45, () => {
               if (brunchQ.length >= 6) {
                 a.state = 'browsing';
                 a.tx = 478 + Math.random() * 44; a.ty = 148 + Math.random() * 88;
-                a.timer = 95;
+                a.timer = 105;
               } else {
                 a.state = 'queued';
               }
@@ -2679,8 +3206,8 @@
         } else if (a.state === 'playing' || a.state === 'dining') {
           a.timer--;
           if (a.state === 'playing') {
-            a.kidPlayX += Math.sin(sim.frame * 0.05 + a.walkPhase) * 0.7;
-            a.kidPlayY += Math.cos(sim.frame * 0.06 + a.walkPhase) * 0.5;
+            a.kidPlayX = Math.max(564, Math.min(882, a.kidPlayX + Math.sin(sim.frame * 0.05 + a.walkPhase) * 0.7));
+            a.kidPlayY = Math.max(96, Math.min(228, a.kidPlayY + Math.cos(sim.frame * 0.06 + a.walkPhase) * 0.5));
           }
           if (a.timer <= 0) {
             a.state = 'leaving'; a.tx = a.x > 480 ? 945 : 15; a.ty = 368;
@@ -2693,6 +3220,7 @@
       sim.agents = sim.agents.filter(a => !a.dead);
       sim.popups.forEach(p => { p.y -= 0.55; p.life--; });
       sim.popups = sim.popups.filter(p => p.life > 0);
+      stepSocialInteractions();
 
       if (sim.frame % 6 === 0) {
         const playCnt = sim.agents.filter(a => a.state === 'playing').length;
@@ -2710,23 +3238,34 @@
   function drawChibi(ctx, x, y, opts) {
     const sc = opts.scale || 1;
     const bob = opts.walking ? Math.abs(Math.sin(opts.phase || 0)) * 2.5 : 0;
+    const hop = opts.hopping ? Math.abs(Math.sin(sim.frame * 0.34)) * 5.2 : 0;
     const footSwing = opts.walking ? Math.sin(opts.phase || 0) * 3 : 0;
+    const eyeShift = (opts.facing || 0) * 1.15;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(sc, sc);
 
-    ctx.beginPath(); ctx.ellipse(0, 8, 8.5, 4, 0, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.ellipse(0, 8, Math.max(5.5, 8.5 - hop * 0.35), 4, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(31,36,45,0.22)'; ctx.fill();
 
     ctx.fillStyle = '#1F242D';
-    ctx.beginPath(); ctx.arc(-3.5, 7 + footSwing * 0.4, 2.3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(3.5, 7 - footSwing * 0.4, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-3.5, 7 + footSwing * 0.4 - hop * 0.35, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.5, 7 - footSwing * 0.4 - hop * 0.35, 2.3, 0, Math.PI * 2); ctx.fill();
 
-    ctx.translate(0, -bob);
+    ctx.translate(0, -(bob + hop));
     if (opts.backpack) {
       ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect(-8.5, -4, 4, 9, 2); ctx.fill(); ctx.stroke();
+    }
+    if (opts.waving) {
+      const waveSide = opts.facing < 0 ? -1 : 1;
+      const waveY = -7.5 + Math.sin(sim.frame * 0.42) * 2.4;
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
+      ctx.fillStyle = opts.skin || '#FAD4B8';
+      ctx.beginPath();
+      ctx.arc(waveSide * 8.4, waveY, 2.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
     }
     ctx.fillStyle = opts.shirt || '#567CA2';
     ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
@@ -2762,11 +3301,20 @@
     }
 
     ctx.fillStyle = '#1F242D';
-    ctx.beginPath(); ctx.arc(-2.5, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(2.5, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-2.5 + eyeShift, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5 + eyeShift, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(244,165,186,0.75)';
-    ctx.beginPath(); ctx.arc(-4.6, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(4.6, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-4.6 + eyeShift * 0.5, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4.6 + eyeShift * 0.5, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
+
+    if (opts.talking) {
+      const openAmt = 1.2 + Math.abs(Math.sin(sim.frame * 0.36)) * 1.1;
+      ctx.fillStyle = '#DE4D33';
+      ctx.beginPath();
+      ctx.ellipse(eyeShift * 0.5, -7.8, 1.8, openAmt, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.8; ctx.stroke();
+    }
 
     if (opts.carried === 'box') {
       ctx.fillStyle = '#F4A5BA'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
@@ -2780,10 +3328,113 @@
       ctx.fillRect(7.5, -4, 5, 7); ctx.strokeRect(7.5, -4, 5, 7);
     }
 
-    if (opts.mood === 'love') {
+    if (opts.mood === 'love' && !opts.talking) {
       ctx.fillStyle = '#DE4D33'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('♥', 0, -23);
     }
+    ctx.restore();
+  }
+
+  function drawSpeechBubbles(ctx) {
+    if (!sim.bubbles.length) return;
+    ctx.save();
+    ctx.font = '700 11.5px Fredoka, "Plus Jakarta Sans", sans-serif';
+    ctx.textBaseline = 'middle';
+
+    const placed = [];
+    const bh = 24;
+    const padX = 9;
+
+    sim.bubbles.forEach(b => {
+      const info = getSpeakerInfo(b.ref);
+      if (!info) return;
+
+      const textW = ctx.measureText(b.text).width;
+      const bw = Math.min(220, Math.ceil(textW) + padX * 2);
+      const anchorX = info.x;
+      const anchorY = info.y - info.headH;
+
+      let bx = Math.max(6, Math.min(VW - bw - 6, anchorX - bw / 2));
+      let by = Math.max(6, Math.min(VH - bh - 14, anchorY - bh - 8));
+
+      // Prevent overlapping speech bubbles via clean vertical comic stacking
+      for (let tries = 0; tries < 4; tries++) {
+        const clash = placed.find(p =>
+          bx < p.x + p.w + 5 && bx + bw + 5 > p.x &&
+          by < p.y + p.h + 5 && by + bh + 5 > p.y
+        );
+        if (!clash) break;
+        if (clash.y - bh - 6 >= 6) {
+          by = clash.y - bh - 6;
+        } else {
+          by = Math.min(VH - bh - 14, clash.y + clash.h + 6);
+        }
+      }
+      placed.push({ x: bx, y: by, w: bw, h: bh });
+
+      // Smooth spring pop-in & gentle fade-out
+      let popScale = 1;
+      if (b.age < 10) {
+        const t = b.age / 10;
+        popScale = 0.65 + (1 - Math.pow(1 - t, 3)) * 0.41;
+        if (b.age >= 7) popScale = 1.06 - ((b.age - 7) / 3) * 0.06;
+      }
+      const alpha = b.life < 18 ? Math.max(0, b.life / 18) : 1;
+
+      const isStaff = b.kind === 'staff';
+      const isKid = b.kind === 'kid';
+      const bgFill = isStaff ? '#FFF4C2' : (isKid ? (b.team === 'moo' ? '#EBF5FF' : '#FFEBF2') : '#FFFFFF');
+      const borderCol = isStaff ? '#C26D0A' : (isKid ? (b.team === 'moo' ? '#3B6EA5' : '#D9467A') : '#1F242D');
+
+      const tailX = Math.max(bx + 10, Math.min(bx + bw - 10, anchorX));
+      const tailBelow = anchorY >= by + bh - 2;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(bx + bw / 2, by + bh / 2);
+      ctx.scale(popScale, popScale);
+      ctx.translate(-(bx + bw / 2), -(by + bh / 2));
+
+      // Subtle comic drop shadow
+      ctx.fillStyle = 'rgba(31,36,45,0.2)';
+      ctx.beginPath();
+      ctx.roundRect(bx + 1.5, by + 2.5, bw, bh, 11);
+      ctx.fill();
+
+      // Bubble body
+      ctx.fillStyle = bgFill;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 11);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crisp pointed speech tail aimed toward the speaking character
+      if (tailBelow && anchorY - (by + bh) < 42) {
+        ctx.fillStyle = bgFill;
+        ctx.beginPath();
+        ctx.moveTo(tailX - 4.5, by + bh - 1);
+        ctx.lineTo(tailX + 4.5, by + bh - 1);
+        ctx.lineTo(tailX, by + bh + 6.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(tailX - 4.5, by + bh - 0.5);
+        ctx.lineTo(tailX, by + bh + 6.5);
+        ctx.lineTo(tailX + 4.5, by + bh - 0.5);
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // Speech text
+      ctx.fillStyle = '#1F242D';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5, bw - padX * 1.4);
+      ctx.restore();
+    });
+
     ctx.restore();
   }
 
@@ -2945,10 +3596,23 @@
     ctx.fillText('🎬 CINEMA 6 EXIT ▲', 582, 417);
     ctx.textAlign = 'left';
 
-    // Staff NPCs
-    drawChibi(ctx, 268, 144, { scale: 0.96, shirt: '#FFFDF7', apron: '#567CA2', hair: '#27201C', skin: '#FAD4B8' });
-    drawChibi(ctx, 392, 158, { scale: 1.0, shirt: '#FFFDF7', apron: '#C89B6E', hair: '#1F242D', skin: '#F2C19E', chefHat: true });
-    drawChibi(ctx, 540, 212, { scale: 0.92, shirt: '#F4A5BA', apron: '#FFFDF7', hair: '#6B4226', skin: '#FAD4B8' });
+    // Interactive Store Staff NPCs
+    sim.staff.forEach(s => {
+      const moving = s.id === 'server' && s.serveWait <= 0;
+      drawChibi(ctx, s.x, s.y, {
+        scale: s.scale,
+        walking: moving,
+        phase: s.walkPhase,
+        shirt: s.shirt,
+        apron: s.apron,
+        hair: s.hair,
+        skin: s.skin,
+        chefHat: !!s.chefHat,
+        talking: s.talkTimer > 0,
+        waving: s.waveTimer > 0,
+        facing: s.facing
+      });
+    });
 
     if (sim.chefFlipTimer > 0) {
       const p = 1 - sim.chefFlipTimer / 36;
@@ -2959,15 +3623,17 @@
       ctx.restore();
     }
 
-    // Depth-Sorted Chibi Guests
+    // Depth-Sorted Chibi Guests & Kids
     const sorted = [...sim.agents].sort((a, b) => a.y - b.y);
     sorted.forEach(a => {
-      const isMoving = a.state === 'walking' || a.state === 'leaving' || a.state === 'browsing';
+      const isMoving = a.socialPause <= 0 && (a.state === 'walking' || a.state === 'leaving' || a.state === 'browsing');
       drawChibi(ctx, a.x, a.y, {
         scale: 0.96, walking: isMoving, phase: a.walkPhase,
         skin: a.skin, hair: a.hair, shirt: a.shirt,
         nurse: a.role === 'nurse', backpack: a.role === 'student',
-        carried: a.carried, team: a.team, mood: a.mood
+        carried: a.carried, team: a.team, mood: a.mood,
+        talking: a.talkTimer > 0, waving: a.waveTimer > 0,
+        hopping: a.hopTimer > 0, facing: a.facing
       });
       if (a.hasKid) {
         const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
@@ -2975,9 +3641,21 @@
         drawChibi(ctx, kx, ky, {
           scale: 0.72, walking: isMoving || a.state === 'playing', phase: a.walkPhase * 1.35 + 1,
           skin: a.skin, hair: a.hair, shirt: a.kidShirt, hat: a.kidHat,
-          carried: a.carried === 'box' ? 'box' : null
+          carried: a.carried === 'box' ? 'box' : null,
+          talking: a.kidTalkTimer > 0, hopping: a.kidHopTimer > 0,
+          waving: a.kidTalkTimer > 12, facing: a.kidFacing
         });
       }
+    });
+
+    // Social Reaction Sparks between interacting characters
+    sim.sparks.forEach(sp => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+      ctx.font = '700 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sp.emoji, sp.x, sp.y);
+      ctx.restore();
     });
 
     // Floating Sales Popups
@@ -2989,6 +3667,9 @@
       ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
       ctx.restore();
     });
+
+    // Crisp Anti-Overlap Comic Speech Bubbles
+    drawSpeechBubbles(ctx);
   }
 
   // ============================================================================
@@ -5299,7 +5980,7 @@
     const canvas = document.getElementById('floorplan-canvas');
     canvas.addEventListener('click', handleCanvasClick);
     resizeFloorplanCanvas();
-    for (let i = 0; i < 14; i++) spawnAgent(true);
+    seedOpeningScene();
     (function loop() { stepFloorplan(); requestAnimationFrame(loop); })();
 
     // Keep the top Oink vs Moo live battle moving gently across all tabs too
