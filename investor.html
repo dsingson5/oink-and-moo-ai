@@ -1589,7 +1589,7 @@
   <div id="logo-fullscreen" onclick="closeLogoFullscreen()"
        role="dialog" aria-modal="true" aria-label="Oink & Moo Full-Screen Logo"
        class="fixed inset-0 hidden flex-col select-none overflow-hidden"
-       style="display:none;z-index:95;height:100vh;height:100dvh;width:100vw;background:radial-gradient(circle at 50% 44%, #6F95BC 0%, #567CA2 52%, #2B425B 100%);">
+       style="display:none;z-index:95;height:100vh;height:100dvh;background:radial-gradient(circle at 50% 44%, #6F95BC 0%, #567CA2 52%, #2B425B 100%);">
     <div class="diner-stripe shrink-0"></div>
     <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
       <span class="game-pill px-3 py-1 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Robinsons Manila • Flagship Concept</span>
@@ -1619,7 +1619,7 @@
   <div id="kitchen-fullscreen"
        role="dialog" aria-modal="true" aria-label="Full-Screen Sunny Side Brunch Toy Kitchen"
        class="fixed inset-0 hidden flex-col bg-[#0B101A] text-[#FAF5E4] select-none overflow-hidden"
-       style="display:none;z-index:92;height:100vh;height:100dvh;width:100vw;">
+       style="display:none;z-index:92;height:100vh;height:100dvh;">
     <!-- Top Bar: Quarter Switcher + Fit Tall + Close -->
     <div class="px-3 sm:px-5 py-2.5 border-b border-white/15 bg-[#0B101A]/95 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -1646,7 +1646,7 @@
 
     <!-- Center Stage: 100% Unobstructed Scene Image + Live Action Video (Zero Overlays on Faces!) -->
     <div id="kfs-stage" class="flex-1 relative flex items-center justify-center overflow-hidden bg-[#0B101A]">
-      <div id="kfs-media-wrap" class="relative flex items-center justify-center overflow-hidden bg-[#0B101A]">
+      <div id="kfs-media-wrap" class="relative shrink-0 flex items-center justify-center overflow-hidden bg-[#0B101A]">
         <img id="kfs-img" src="assets/mod-pancake.jpg" alt="Sunny Side Brunch Full-Screen Scene"
              draggable="false"
              class="w-full h-full object-contain block pointer-events-none select-none" />
@@ -1658,12 +1658,12 @@
 
     <!-- Bottom Bar: Unobstructed Progress Meter + Interactive Action Buttons -->
     <div class="px-3 sm:px-5 pt-2.5 pb-3 border-t border-white/15 bg-[#0B101A]/95 space-y-2.5 shrink-0">
-      <div class="max-w-3xl mx-auto flex items-center gap-2.5">
+      <div class="max-w-3xl mx-auto flex items-center gap-2 min-w-0">
         <span class="text-[11px] font-bold text-[#F7CA44] shrink-0">SHOW</span>
-        <div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden border border-white/35">
+        <div class="flex-1 min-w-[48px] h-2.5 rounded-full bg-white/20 overflow-hidden border border-white/35">
           <div id="kfs-meter-bar" class="h-full transition-all duration-300" style="width:0%;background:#F7CA44;"></div>
         </div>
-        <span id="kfs-status" class="text-[11px] sm:text-xs font-bold text-[#F4A5BA] truncate max-w-[180px] sm:max-w-none">Press button to watch live!</span>
+        <span id="kfs-status" class="text-[11px] sm:text-xs font-bold text-[#F4A5BA] truncate max-w-[140px] sm:max-w-none min-w-0">Press button to watch live!</span>
         <span id="kfs-stars" class="text-xs font-bold text-[#F7CA44] shrink-0">☆☆☆</span>
       </div>
       <div class="max-w-xl mx-auto grid grid-cols-2 gap-2">
