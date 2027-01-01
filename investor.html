@@ -243,13 +243,19 @@
     .tts-eq span:nth-child(3) { animation-delay: 0.36s; }
 
     /* 3D Swinging Takeaway Cubby Doors */
-    .cubby-scene { perspective: 560px; }
+    .cubby-scene { perspective: 560px; position: relative; }
+    .cubby-open { z-index: 20; }
     .cubby-door {
       transform-origin: left center;
       transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
       backface-visibility: hidden;
     }
     .cubby-open .cubby-door { transform: rotateY(-112deg); }
+    .cubby-drink {
+      transform: translateY(8px) scale(0.92);
+      transition: opacity 0.42s ease, transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cubby-open .cubby-drink { transform: translateY(0) scale(1); }
     .cubby-ready { animation: cubbyGlow 1.5s ease-in-out infinite; }
 
     .confetti-bit {
@@ -1151,35 +1157,44 @@
                 <span id="cubby-status-txt" class="font-mono text-[var(--muted-foreground)]">Tap Test Cubby Pickup</span>
               </div>
               <div class="p-3 rounded-2xl border-2 border-[#1F242D]" style="background:#567CA2;">
-                <div class="grid grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
                   <div id="cubby-01" class="cubby-scene">
-                    <div class="text-center text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">01 COFFEE</div>
-                    <div class="relative h-24 rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-2" style="background:#1F242D;">
-                      <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
-                        <div class="w-7 h-10 mx-auto rounded-b-md border-2 border-[#F6EBC6]" style="background:#C68B59;"></div>
-                        <div class="text-xs font-mono font-bold mt-0.5" style="color:#F7CA44;">#C104</div>
+                    <div class="text-center text-[11px] sm:text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">01 COFFEE</div>
+                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;">
+                      <div class="cubby-drink text-center opacity-0" data-handle-team="oink">
+                        <div class="cubby-cup-art flex items-center justify-center"></div>
+                        <div class="cubby-order-row flex items-center justify-center gap-1 mt-0.5 leading-none">
+                          <span class="cubby-handle-dot inline-block w-2 h-2 rounded-full border border-[#FFFDF7]" style="background:#F4A5BA;"></span>
+                          <span class="text-[11px] font-mono font-bold" style="color:#F7CA44;">#C104</span>
+                        </div>
                       </div>
-                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-6 rounded-full bg-[#E2E8F0]"></div></div>
+                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-7 rounded-full bg-[#E2E8F0]"></div></div>
                     </div>
                   </div>
                   <div id="cubby-02" class="cubby-scene">
-                    <div class="text-center text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">02 MATCHA</div>
-                    <div class="relative h-24 rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-2" style="background:#1F242D;">
-                      <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
-                        <div class="w-7 h-10 mx-auto rounded-b-md border-2 border-[#F6EBC6]" style="background:#84CC16;"></div>
-                        <div class="text-xs font-mono font-bold mt-0.5" style="color:#F7CA44;">#M208</div>
+                    <div class="text-center text-[11px] sm:text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">02 MATCHA</div>
+                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;">
+                      <div class="cubby-drink text-center opacity-0" data-handle-team="oink">
+                        <div class="cubby-cup-art flex items-center justify-center"></div>
+                        <div class="cubby-order-row flex items-center justify-center gap-1 mt-0.5 leading-none">
+                          <span class="cubby-handle-dot inline-block w-2 h-2 rounded-full border border-[#FFFDF7]" style="background:#F4A5BA;"></span>
+                          <span class="text-[11px] font-mono font-bold" style="color:#F7CA44;">#M208</span>
+                        </div>
                       </div>
-                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-6 rounded-full bg-[#E2E8F0]"></div></div>
+                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-7 rounded-full bg-[#E2E8F0]"></div></div>
                     </div>
                   </div>
                   <div id="cubby-03" class="cubby-scene">
-                    <div class="text-center text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">03 SWEET SIPS</div>
-                    <div class="relative h-24 rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-2" style="background:#1F242D;">
-                      <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
-                        <div class="w-7 h-10 mx-auto rounded-b-md border-2 border-[#F6EBC6]" style="background:#F4A5BA;"></div>
-                        <div class="text-xs font-mono font-bold mt-0.5" style="color:#F7CA44;">#S312</div>
+                    <div class="text-center text-[11px] sm:text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">03 SWEET SIPS</div>
+                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;">
+                      <div class="cubby-drink text-center opacity-0" data-handle-team="oink">
+                        <div class="cubby-cup-art flex items-center justify-center"></div>
+                        <div class="cubby-order-row flex items-center justify-center gap-1 mt-0.5 leading-none">
+                          <span class="cubby-handle-dot inline-block w-2 h-2 rounded-full border border-[#FFFDF7]" style="background:#F4A5BA;"></span>
+                          <span class="text-[11px] font-mono font-bold" style="color:#F7CA44;">#S312</span>
+                        </div>
                       </div>
-                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-6 rounded-full bg-[#E2E8F0]"></div></div>
+                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-7 rounded-full bg-[#E2E8F0]"></div></div>
                     </div>
                   </div>
                 </div>
@@ -2485,6 +2500,161 @@
   // ============================================================================
   // TAB 4: PLAYABLE PICK YOUR SIP & SUNNY SIDE BRUNCH DEMO
   // ============================================================================
+  let cubbyPickupTimer = null;
+
+  function buildCubbyDrinkSVG(cubbyId, team) {
+    const isOink = team !== 'moo';
+    const pal = isOink
+      ? {
+          archTop: '#FFD6E4',
+          archMid: '#F495B1',
+          archBot: '#D15F82',
+          earHi: '#FFE3EC',
+          earMid: '#F495B1',
+          earDeep: '#C65377',
+          collar: '#F495B1',
+          collarShade: '#B94B6D',
+          halo: 'rgba(255,220,232,0.42)',
+          aria: 'Team Oink Pink Balloon Handle'
+        }
+      : {
+          archTop: '#C8E1FA',
+          archMid: '#6C98C6',
+          archBot: '#436991',
+          earHi: '#D9EBFC',
+          earMid: '#6C98C6',
+          earDeep: '#3A5E84',
+          collar: '#6C98C6',
+          collarShade: '#2F5072',
+          halo: 'rgba(195,224,252,0.44)',
+          aria: 'Team Moo Blue Balloon Handle'
+        };
+
+    const drinkLayers = {
+      '01': `
+        <rect x="27" y="48" width="38" height="49" fill="#C68B59"/>
+        <path d="M27 50 H65 V62 Q54 66 46 61 Q36 57 27 63 Z" fill="#8B5024"/>
+        <path d="M27 77 Q37 72 46 78 Q55 83 65 76 V97 H27 Z" fill="#F6EBC6" opacity="0.88"/>
+        <rect x="33" y="54" width="6" height="5" rx="1.2" fill="#FFFDF7" opacity="0.34" transform="rotate(-10 36 56.5)"/>
+        <rect x="51" y="55" width="6" height="5" rx="1.2" fill="#FFFDF7" opacity="0.32" transform="rotate(12 54 57.5)"/>
+      `,
+      '02': `
+        <rect x="27" y="48" width="38" height="49" fill="#7AC42B"/>
+        <path d="M27 75 Q37 80 46 75 Q56 71 65 77 V97 H27 Z" fill="#558E1B" opacity="0.88"/>
+        <path d="M27 48 H65 V60 Q57 65 49 60 Q42 65 34 60 Q30 63 27 60 Z" fill="#F8FBE8"/>
+        <circle cx="36" cy="55" r="2.2" fill="#FFFFFF" opacity="0.7"/>
+        <circle cx="53" cy="54" r="2" fill="#FFFFFF" opacity="0.65"/>
+      `,
+      '03': `
+        <rect x="27" y="48" width="38" height="49" fill="#F7B4C7"/>
+        <path d="M27 50 H65 V61 Q54 65 45 60 Q35 65 27 59 Z" fill="#E3688E" opacity="0.85"/>
+        <path d="M27 78 Q38 73 48 80 Q56 84 65 78 V97 H27 Z" fill="#FFE6EE" opacity="0.82"/>
+        <circle cx="36" cy="66" r="2.1" fill="#D94B75" opacity="0.7"/>
+        <circle cx="55" cy="68" r="1.8" fill="#D94B75" opacity="0.7"/>
+      `
+    }[cubbyId] || `<rect x="27" y="48" width="38" height="49" fill="#C68B59"/>`;
+
+    const badgeArt = isOink
+      ? `
+        <circle cx="46" cy="75" r="8.8" fill="#DE4D33" stroke="#1F242D" stroke-width="1.4"/>
+        <polygon points="40.5,71.5 42.3,68.2 44.3,70.8" fill="#F6EBC6" stroke="#1F242D" stroke-width="0.7"/>
+        <polygon points="51.5,71.5 49.7,68.2 47.7,70.8" fill="#F6EBC6" stroke="#1F242D" stroke-width="0.7"/>
+        <circle cx="46" cy="75.2" r="5.1" fill="#F6EBC6" stroke="#1F242D" stroke-width="0.8"/>
+        <circle cx="44" cy="73.9" r="0.85" fill="#1F242D"/>
+        <circle cx="48" cy="73.9" r="0.85" fill="#1F242D"/>
+        <ellipse cx="46" cy="76.6" rx="2.6" ry="1.8" fill="#F4A5BA" stroke="#1F242D" stroke-width="0.7"/>
+        <circle cx="45.1" cy="76.6" r="0.55" fill="#1F242D"/>
+        <circle cx="46.9" cy="76.6" r="0.55" fill="#1F242D"/>
+      `
+      : `
+        <circle cx="46" cy="75" r="8.8" fill="#567CA2" stroke="#1F242D" stroke-width="1.4"/>
+        <path d="M41.5 70.5 Q40.8 68.4 42.4 68.6" fill="none" stroke="#F7CA44" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M50.5 70.5 Q51.2 68.4 49.6 68.6" fill="none" stroke="#F7CA44" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="40.3" cy="72.6" rx="1.7" ry="1.1" fill="#FFFDF7" stroke="#1F242D" stroke-width="0.7"/>
+        <ellipse cx="51.7" cy="72.6" rx="1.7" ry="1.1" fill="#FFFDF7" stroke="#1F242D" stroke-width="0.7"/>
+        <circle cx="46" cy="75.2" r="5.1" fill="#FFFDF7" stroke="#1F242D" stroke-width="0.8"/>
+        <path d="M46.5 70.3 A5.1 5.1 0 0 1 50.8 74.2 Q48.2 75 46.8 73.2 Z" fill="#1F242D"/>
+        <circle cx="44" cy="73.9" r="0.85" fill="#1F242D"/>
+        <circle cx="48" cy="73.9" r="0.85" fill="#FFFDF7"/>
+        <ellipse cx="46" cy="77.2" rx="3.1" ry="1.9" fill="#F6EBC6" stroke="#1F242D" stroke-width="0.7"/>
+        <circle cx="44.9" cy="77.1" r="0.55" fill="#1F242D"/>
+        <circle cx="47.1" cy="77.1" r="0.55" fill="#1F242D"/>
+      `;
+
+    return `
+      <svg viewBox="0 0 92 98" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${pal.aria}" class="w-[74px] sm:w-[82px] h-auto mx-auto block select-none">
+        <defs>
+          <linearGradient id="carch-${cubbyId}" x1="18%" y1="6%" x2="84%" y2="88%">
+            <stop offset="0%" stop-color="${pal.archTop}"/>
+            <stop offset="46%" stop-color="${pal.archMid}"/>
+            <stop offset="100%" stop-color="${pal.archBot}"/>
+          </linearGradient>
+          <radialGradient id="cear-${cubbyId}" cx="34%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="${pal.earHi}"/>
+            <stop offset="52%" stop-color="${pal.earMid}"/>
+            <stop offset="100%" stop-color="${pal.earDeep}"/>
+          </radialGradient>
+          <clipPath id="cclip-${cubbyId}">
+            <path d="M 29 50 L 63 50 L 58 92 Q 57.5 95 54 95 L 38 95 Q 34.5 95 34 92 Z"/>
+          </clipPath>
+        </defs>
+
+        <!-- Glossy Inflatable Balloon Arch Handle -->
+        <path d="M 24 51 C 17 24, 26 9, 46 9 C 66 9, 75 24, 68 51" fill="none" stroke="${pal.halo}" stroke-width="13.2" stroke-linecap="round"/>
+        <path d="M 24 51 C 17 24, 26 9, 46 9 C 66 9, 75 24, 68 51" fill="none" stroke="url(#carch-${cubbyId})" stroke-width="10.8" stroke-linecap="round"/>
+        <path d="M 22.8 41 C 19.6 22.5, 29 11.2, 44.5 11.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round"/>
+
+        <!-- Clear Domed Lid -->
+        <path d="M 30 48 C 30 40, 35 37.5, 46 37.5 C 57 37.5, 62 40, 62 48 Z" fill="rgba(255,253,247,0.34)" stroke="#F6EBC6" stroke-width="1.2"/>
+        <path d="M 35 44 C 36 40.5, 40 39.2, 45 39.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.3" stroke-linecap="round"/>
+        <rect x="27.5" y="46.5" width="37" height="3.2" rx="1.6" fill="rgba(255,253,247,0.78)" stroke="#1F242D" stroke-width="0.9"/>
+
+        <!-- Tapered Clear Iced Drink Cup -->
+        <g clip-path="url(#cclip-${cubbyId})">
+          ${drinkLayers}
+          <path d="M 32 52 L 36 93" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <path d="M 29 50 L 63 50 L 58 92 Q 57.5 95 54 95 L 38 95 Q 34.5 95 34 92 Z" fill="none" stroke="#F6EBC6" stroke-width="1.4"/>
+
+        <!-- Front Mascot Medallion -->
+        ${badgeArt}
+
+        <!-- Balloon Rim Collar Band -->
+        <path d="M 25 51.5 Q 46 56.5 67 51.5" fill="none" stroke="${pal.collarShade}" stroke-width="5.6" stroke-linecap="round"/>
+        <path d="M 25 51.2 Q 46 56.1 67 51.2" fill="none" stroke="${pal.collar}" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M 31 51.9 Q 46 54.9 61 51.9" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.1" stroke-linecap="round"/>
+
+        <!-- Twin Plump Inflatable Balloon Ears / Side Bulbs -->
+        <g transform="rotate(24 16.5 62.5)">
+          <ellipse cx="16.5" cy="62.5" rx="8.5" ry="12" fill="url(#cear-${cubbyId})" stroke="${pal.halo}" stroke-width="1.2"/>
+          <ellipse cx="13.5" cy="57.8" rx="2.1" ry="4.4" fill="#FFFFFF" opacity="0.62" transform="rotate(-8 13.5 57.8)"/>
+        </g>
+        <g transform="rotate(-24 75.5 62.5)">
+          <ellipse cx="75.5" cy="62.5" rx="8.5" ry="12" fill="url(#cear-${cubbyId})" stroke="${pal.halo}" stroke-width="1.2"/>
+          <ellipse cx="72.5" cy="57.8" rx="2.1" ry="4.4" fill="#FFFFFF" opacity="0.62" transform="rotate(-8 72.5 57.8)"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  function renderCubbyDrink(cubbyId, team) {
+    const cubbyEl = document.getElementById('cubby-' + cubbyId);
+    if (!cubbyEl) return;
+    const isOink = team !== 'moo';
+    const drinkWrap = cubbyEl.querySelector('.cubby-drink');
+    const artMount = cubbyEl.querySelector('.cubby-cup-art');
+    const dot = cubbyEl.querySelector('.cubby-handle-dot');
+    const interior = cubbyEl.querySelector('.cubby-interior');
+    if (drinkWrap) drinkWrap.dataset.handleTeam = isOink ? 'oink' : 'moo';
+    if (artMount) artMount.innerHTML = buildCubbyDrinkSVG(cubbyId, isOink ? 'oink' : 'moo');
+    if (dot) dot.style.background = isOink ? '#F4A5BA' : '#6C98C6';
+    if (interior) {
+      interior.style.background = isOink
+        ? 'radial-gradient(circle at 50% 44%, rgba(244,165,186,0.28) 0%, #1F242D 76%)'
+        : 'radial-gradient(circle at 50% 44%, rgba(108,152,198,0.34) 0%, #1F242D 76%)';
+    }
+  }
+
   function selectDrink(cubby, name, price) {
     state.selectedDrink = { cubby, name, price };
     document.querySelectorAll('.drink-card').forEach(el => {
@@ -2514,10 +2684,18 @@
       document.getElementById('btn-team-oink').style.background = '#FFFDF7';
       document.getElementById('btn-team-oink').style.color = '#1F242D';
     }
+    ['01', '02', '03'].forEach(id => {
+      const el = document.getElementById('cubby-' + id);
+      if (el && !el.classList.contains('cubby-open')) renderCubbyDrink(id, team);
+    });
   }
 
   function orderDrinkToCubby() {
+    if (cubbyPickupTimer) clearTimeout(cubbyPickupTimer);
     const cubbyId = state.selectedDrink.cubby;
+    const drinkName = state.selectedDrink.name;
+    const orderedTeam = state.selectedCupTeam;
+    const isOink = orderedTeam !== 'moo';
     const status = document.getElementById('cubby-status-txt');
     playSFX('pop');
     ['01', '02', '03'].forEach(id => {
@@ -2525,16 +2703,22 @@
       el.classList.remove('cubby-open', 'cubby-ready');
       el.querySelector('.cubby-drink').style.opacity = '0';
     });
-    status.textContent = `Prepping ${state.selectedDrink.name}...`;
-    setTimeout(() => {
+    renderCubbyDrink(cubbyId, orderedTeam);
+    status.textContent = `Prepping ${drinkName} (${isOink ? 'Pink' : 'Blue'} Handle)...`;
+    cubbyPickupTimer = setTimeout(() => {
+      cubbyPickupTimer = null;
       const target = document.getElementById('cubby-' + cubbyId);
+      renderCubbyDrink(cubbyId, orderedTeam);
       target.classList.add('cubby-open', 'cubby-ready');
       target.querySelector('.cubby-drink').style.opacity = '1';
-      status.textContent = `Ready in Cubby ${cubbyId}! (Team ${state.selectedCupTeam === 'oink' ? 'Oink' : 'Moo'} +1)`;
-      recordLiveTeamOrder(state.selectedCupTeam, 2, true);
+      status.textContent = `Ready in Cubby ${cubbyId}! ${isOink ? 'Pink Oink' : 'Blue Moo'} Handle`;
+      recordLiveTeamOrder(orderedTeam, 2, true);
       playSFX('cubby');
       const rect = target.getBoundingClientRect();
-      burstConfetti(rect.left + rect.width / 2, rect.top + 30);
+      const teamPalette = isOink
+        ? ['#F4A5BA', '#DE4D33', '#F7CA44', '#FFE3EC']
+        : ['#6C98C6', '#567CA2', '#F7CA44', '#C8E1FA'];
+      burstConfetti(rect.left + rect.width / 2, rect.top + 36, teamPalette);
     }, 500);
   }
 
