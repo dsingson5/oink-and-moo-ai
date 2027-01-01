@@ -277,19 +277,96 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Full-Screen Portrait Swipeable Comic Reader */
+    /* Full-Screen Portrait Physical Page-Curl Comic Reader */
     #comic-fullscreen {
       height: 100vh;
       height: 100dvh;
-      width: 100vw;
       overscroll-behavior: none;
     }
     #cfs-stage {
       touch-action: none;
     }
-    #cfs-track {
-      will-change: transform, opacity;
+    #cfs-book {
+      position: relative;
+      overflow: hidden;
+      background: #141923;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 253, 247, 0.14);
+      will-change: transform;
     }
+    .cfs-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #cfs-front {
+      will-change: clip-path;
+      z-index: 2;
+    }
+    #cfs-under {
+      z-index: 1;
+    }
+    #cfs-under-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      will-change: opacity, background;
+    }
+    #cfs-front-crease {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      will-change: opacity, background;
+    }
+    #cfs-curl-flap {
+      position: absolute;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+      background: #F6EBC6;
+      will-change: top, left, width, height, box-shadow;
+    }
+    #cfs-curl-back-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #cfs-curl-back-tint {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 239, 214, 0.80);
+      pointer-events: none;
+      z-index: 2;
+    }
+    #cfs-curl-lighting {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    @keyframes inlineCurlNext {
+      0% { opacity: 0.72; transform: perspective(1400px) rotateY(14deg) scale(0.985); }
+      100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) scale(1); }
+    }
+    @keyframes inlineCurlPrev {
+      0% { opacity: 0.72; transform: perspective(1400px) rotateY(-14deg) scale(0.985); }
+      100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) scale(1); }
+    }
+    .anim-inline-curl-next { transform-origin: left center; animation: inlineCurlNext 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-inline-curl-prev { transform-origin: right center; animation: inlineCurlPrev 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
     input[type="range"] { height: 8px; border-radius: 999px; cursor: pointer; }
   </style>
@@ -1542,19 +1619,42 @@
       </div>
     </div>
 
-    <!-- Center Swipeable Comic Stage (100% Unstretched 16:9, Live Finger-Follow Swipe!) -->
+    <!-- Center Swipeable Comic Stage (100% Unstretched 16:9, Live Physical Paper-Curl Page Turn!) -->
     <div id="cfs-stage" class="flex-1 relative flex items-center justify-center overflow-hidden bg-[#0B101A] cursor-grab active:cursor-grabbing">
-      <div id="cfs-track" class="w-full h-full flex items-center justify-center">
-        <img id="cfs-img" src="assets/comic/comic-01.jpg"
-             alt="Full-Screen Story Comic Page"
-             draggable="false"
-             class="max-w-full max-h-full w-auto h-auto object-contain pointer-events-none select-none" />
+      <div id="cfs-book" class="shrink-0">
+        <!-- Layer 1: Next / Under Page Revealed Beneath the Turning Sheet -->
+        <div id="cfs-under" class="cfs-layer">
+          <img id="cfs-under-img" src="assets/comic/comic-02.jpg"
+               alt="" aria-hidden="true" draggable="false"
+               class="shrink-0 pointer-events-none select-none" />
+          <div id="cfs-under-shadow"></div>
+        </div>
+
+        <!-- Layer 2: Active Top Sheet Peeling Away Along the Moving Crease -->
+        <div id="cfs-front" class="cfs-layer">
+          <img id="cfs-img" src="assets/comic/comic-01.jpg"
+               alt="Full-Screen Story Comic Page"
+               draggable="false"
+               class="shrink-0 pointer-events-none select-none" />
+          <div id="cfs-front-crease"></div>
+        </div>
+
+        <!-- Layer 3: Physical Curled Paper Backside Leaf Tracking the Finger -->
+        <div id="cfs-curl-flap">
+          <div id="cfs-curl-back-inner">
+            <img id="cfs-back-img" src="assets/comic/comic-01.jpg"
+                 alt="" aria-hidden="true" draggable="false"
+                 class="shrink-0 pointer-events-none select-none" />
+          </div>
+          <div id="cfs-curl-back-tint"></div>
+          <div id="cfs-curl-lighting"></div>
+        </div>
       </div>
 
       <!-- Subtle First-Open Swipe Hint Pill -->
       <div id="cfs-swipe-hint"
-           class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border border-white/25 bg-black/75 text-[#F7CA44] transition-opacity duration-500">
-        ↑ Swipe bottom-to-top for Next • top-to-bottom for Back ↓
+           class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border border-white/25 bg-black/75 text-[#F7CA44] transition-opacity duration-500 z-20">
+        ↑ Drag bottom-to-top to turn page • top-to-bottom for Back ↓
       </div>
 
       <!-- Desktop Side Edge Arrows -->
@@ -1878,6 +1978,32 @@
           o.connect(g); g.connect(audioCtx.destination);
           o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.24);
         });
+      } else if (kind === 'page') {
+        const dur = 0.24;
+        const bufLen = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let prev = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const white = Math.random() * 2 - 1;
+          prev = (prev + 0.08 * white) / 1.08;
+          data[i] = prev * 3.2;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1600, now);
+        bp.frequency.exponentialRampToValueAtTime(750, now + 0.14);
+        bp.frequency.exponentialRampToValueAtTime(1150, now + dur);
+        bp.Q.value = 1.1;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.04, now + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+        src.start(now); src.stop(now + dur + 0.02);
       } else {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = 'sine';
@@ -3246,10 +3372,11 @@
   }
 
   function setComicPage(pageNum, playSound = true) {
+    const prevPage = state.comicPage;
     const clamped = Math.max(1, Math.min(COMIC_PAGES.length, pageNum));
     state.comicPage = clamped;
     const item = COMIC_PAGES[clamped - 1];
-    if (playSound) playSFX('pop');
+    if (playSound) playSFX('page');
 
     const img = document.getElementById('comic-stage-img');
     const frame = document.getElementById('comic-stage-frame');
@@ -3258,9 +3385,10 @@
       img.alt = `Comic Page ${item.page} — ${item.title}`;
     }
     if (frame && playSound) {
-      frame.classList.remove('anim-pop');
+      const cls = clamped >= prevPage ? 'anim-inline-curl-next' : 'anim-inline-curl-prev';
+      frame.classList.remove('anim-pop', 'anim-inline-curl-next', 'anim-inline-curl-prev');
       void frame.offsetWidth;
-      frame.classList.add('anim-pop');
+      frame.classList.add(cls);
     }
 
     const pill = document.getElementById('comic-page-pill');
@@ -3293,9 +3421,13 @@
       }
     });
 
-    // Preload neighbors for instant swipe turns
-    if (clamped < COMIC_PAGES.length) { const n = new Image(); n.src = COMIC_PAGES[clamped].src; }
-    if (clamped > 1) { const p = new Image(); p.src = COMIC_PAGES[clamped - 2].src; }
+    // Preload neighbors for zero-flash physical page turns
+    [clamped, clamped + 1, clamped - 2].forEach(idx => {
+      if (idx >= 0 && idx < COMIC_PAGES.length) {
+        const pre = new Image();
+        pre.src = COMIC_PAGES[idx].src;
+      }
+    });
   }
 
   function stepComicPage(delta) {
@@ -3359,15 +3491,19 @@
   }
 
   // ============================================================================
-  // FULL-SCREEN PORTRAIT SWIPEABLE COMIC READER
+  // FULL-SCREEN PHYSICAL PAPER-CURL COMIC READER
   // ============================================================================
   const comicFS = {
     open: false,
-    rotated: false,
+    rotated: true,
     usedNativeFS: false,
     hintHidden: false,
     inlineLastSwipe: 0,
-    animTimer: null
+    bookW: 375,
+    bookH: 667,
+    curlP: 0,
+    rafId: null,
+    pendingDone: null
   };
 
   function handleComicStageTap() {
@@ -3379,43 +3515,210 @@
     openComicFullscreen(state.comicPage);
   }
 
-  function applyComicFullscreenLayout() {
-    const stage = document.getElementById('cfs-stage');
-    const img = document.getElementById('cfs-img');
-    if (!stage || !img || !comicFS.open) return;
-    const sw = Math.max(200, stage.clientWidth);
-    const sh = Math.max(160, stage.clientHeight);
-    const ratio = 1600 / 900; // Strict 16:9 native aspect ratio (zero stretching!)
-    if (!comicFS.rotated) {
-      let w = sw;
-      let h = w / ratio;
-      if (h > sh) { h = sh; w = h * ratio; }
-      img.style.maxWidth = '100%';
-      img.style.maxHeight = '100%';
-      img.style.flexShrink = '0';
-      img.style.width = Math.round(w) + 'px';
-      img.style.height = Math.round(h) + 'px';
-      img.style.transform = '';
-    } else {
-      // Optional 90° portrait Fit-Tall mode: clear max-w/max-h clamp so exact 16:9 ratio is preserved
-      let w = sh;
-      let h = w / ratio;
-      if (h > sw) { h = sw; w = h * ratio; }
-      img.style.maxWidth = 'none';
-      img.style.maxHeight = 'none';
-      img.style.flexShrink = '0';
-      img.style.width = Math.round(w) + 'px';
-      img.style.height = Math.round(h) + 'px';
-      img.style.transform = 'rotate(90deg)';
+  function cancelComicCurlAnim(runPending = false) {
+    if (comicFS.rafId) {
+      cancelAnimationFrame(comicFS.rafId);
+      comicFS.rafId = null;
+    }
+    const cb = comicFS.pendingDone;
+    comicFS.pendingDone = null;
+    if (runPending && typeof cb === 'function') cb();
+  }
+
+  function stageComicCurlPair(frontPageNum, underPageNum) {
+    const fItem = COMIC_PAGES[Math.max(1, Math.min(COMIC_PAGES.length, frontPageNum)) - 1];
+    const uItem = COMIC_PAGES[Math.max(1, Math.min(COMIC_PAGES.length, underPageNum)) - 1];
+    const frontImg = document.getElementById('cfs-img');
+    const backImg = document.getElementById('cfs-back-img');
+    const underImg = document.getElementById('cfs-under-img');
+    if (frontImg && fItem) {
+      if (frontImg.getAttribute('src') !== fItem.src) frontImg.src = fItem.src;
+      frontImg.alt = `Page ${fItem.page} of ${COMIC_PAGES.length} — ${fItem.title}`;
+    }
+    if (backImg && fItem && backImg.getAttribute('src') !== fItem.src) {
+      backImg.src = fItem.src;
+    }
+    if (underImg && uItem && underImg.getAttribute('src') !== uItem.src) {
+      underImg.src = uItem.src;
     }
   }
 
-  function renderComicFullscreen(slideDir = 0) {
+  function applyComicCurl(p) {
+    const clamped = Math.max(0, Math.min(1, p));
+    comicFS.curlP = clamped;
+
+    const front = document.getElementById('cfs-front');
+    const flap = document.getElementById('cfs-curl-flap');
+    const lighting = document.getElementById('cfs-curl-lighting');
+    const underShadow = document.getElementById('cfs-under-shadow');
+    const frontCrease = document.getElementById('cfs-front-crease');
+    if (!front || !flap || !lighting || !underShadow || !frontCrease) return;
+
+    const w = comicFS.bookW || 375;
+    const h = comicFS.bookH || 667;
+
+    if (clamped <= 0.001) {
+      front.style.clipPath = 'inset(0 0 0 0)';
+      flap.style.display = 'none';
+      flap.style.boxShadow = 'none';
+      underShadow.style.opacity = '0';
+      frontCrease.style.opacity = '0';
+      return;
+    }
+    if (clamped >= 0.999) {
+      front.style.clipPath = comicFS.rotated ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)';
+      flap.style.display = 'none';
+      flap.style.boxShadow = 'none';
+      underShadow.style.opacity = '0';
+      frontCrease.style.opacity = '0';
+      return;
+    }
+
+    const curve = Math.sin(clamped * Math.PI);
+    const foldPct = (1 - clamped) * 100;
+    const shSpan = Math.min(26, 10 + 15 * curve);
+    const shadowAlpha = (0.76 * Math.pow(curve, 0.55)).toFixed(3);
+
+    if (comicFS.rotated) {
+      // Fit Tall vertical physical page peel: bottom-to-top = Forward (0 -> 1), top-to-bottom = Back (1 -> 0)
+      front.style.clipPath = `inset(0 0 ${(clamped * 100).toFixed(3)}% 0)`;
+
+      const flapH = clamped * h;
+      const creaseY = (1 - clamped) * h;
+      const flapTop = creaseY - flapH;
+      flap.style.display = 'block';
+      flap.style.left = '0px';
+      flap.style.width = w + 'px';
+      flap.style.top = flapTop.toFixed(2) + 'px';
+      flap.style.height = Math.max(1, flapH).toFixed(2) + 'px';
+      flap.style.boxShadow = `0 ${Math.round(8 + 18 * curve)}px ${Math.round(16 + 26 * curve)}px rgba(0,0,0,${(0.45 * curve).toFixed(2)}), 0 -${Math.round(4 + 10 * curve)}px ${Math.round(10 + 18 * curve)}px rgba(0,0,0,${(0.28 * curve).toFixed(2)})`;
+
+      lighting.style.background = 'linear-gradient(to bottom, rgba(255,255,255,0.75) 0%, rgba(20,25,35,0.14) 4%, rgba(180,145,95,0.06) 44%, rgba(255,255,255,0.76) 76%, rgba(255,255,255,0.26) 89%, rgba(12,18,28,0.48) 100%)';
+
+      const midPct = Math.min(100, foldPct + shSpan * 0.42).toFixed(2);
+      const endPct = Math.min(100, foldPct + shSpan).toFixed(2);
+      underShadow.style.opacity = shadowAlpha;
+      underShadow.style.background = `linear-gradient(to bottom, transparent ${foldPct.toFixed(2)}%, rgba(8,12,22,0.62) ${foldPct.toFixed(2)}%, rgba(8,12,22,0.22) ${midPct}%, transparent ${endPct}%)`;
+
+      const prePct = Math.max(0, foldPct - 7.5).toFixed(2);
+      frontCrease.style.opacity = (0.55 * curve).toFixed(3);
+      frontCrease.style.background = `linear-gradient(to bottom, transparent ${prePct}%, rgba(12,18,28,0.34) ${foldPct.toFixed(2)}%, transparent ${foldPct.toFixed(2)}%)`;
+    } else {
+      // Upright horizontal physical page peel: right-to-left = Forward (0 -> 1), left-to-right = Back (1 -> 0)
+      front.style.clipPath = `inset(0 ${(clamped * 100).toFixed(3)}% 0 0)`;
+
+      const flapW = clamped * w;
+      const creaseX = (1 - clamped) * w;
+      const flapLeft = creaseX - flapW;
+      flap.style.display = 'block';
+      flap.style.top = '0px';
+      flap.style.height = h + 'px';
+      flap.style.left = flapLeft.toFixed(2) + 'px';
+      flap.style.width = Math.max(1, flapW).toFixed(2) + 'px';
+      flap.style.boxShadow = `${Math.round(8 + 18 * curve)}px 0 ${Math.round(16 + 26 * curve)}px rgba(0,0,0,${(0.45 * curve).toFixed(2)}), -${Math.round(4 + 10 * curve)}px 0 ${Math.round(10 + 18 * curve)}px rgba(0,0,0,${(0.28 * curve).toFixed(2)})`;
+
+      lighting.style.background = 'linear-gradient(to right, rgba(255,255,255,0.75) 0%, rgba(20,25,35,0.14) 4%, rgba(180,145,95,0.06) 44%, rgba(255,255,255,0.76) 76%, rgba(255,255,255,0.26) 89%, rgba(12,18,28,0.48) 100%)';
+
+      const midPct = Math.min(100, foldPct + shSpan * 0.42).toFixed(2);
+      const endPct = Math.min(100, foldPct + shSpan).toFixed(2);
+      underShadow.style.opacity = shadowAlpha;
+      underShadow.style.background = `linear-gradient(to right, transparent ${foldPct.toFixed(2)}%, rgba(8,12,22,0.62) ${foldPct.toFixed(2)}%, rgba(8,12,22,0.22) ${midPct}%, transparent ${endPct}%)`;
+
+      const prePct = Math.max(0, foldPct - 7.5).toFixed(2);
+      frontCrease.style.opacity = (0.55 * curve).toFixed(3);
+      frontCrease.style.background = `linear-gradient(to right, transparent ${prePct}%, rgba(12,18,28,0.34) ${foldPct.toFixed(2)}%, transparent ${foldPct.toFixed(2)}%)`;
+    }
+  }
+
+  function animateComicCurl(fromP, toP, durationMs, onDone) {
+    cancelComicCurlAnim(false);
+    comicFS.pendingDone = onDone || null;
+    const dist = Math.abs(toP - fromP);
+    if (dist < 0.002) {
+      applyComicCurl(toP);
+      const cb = comicFS.pendingDone;
+      comicFS.pendingDone = null;
+      if (cb) cb();
+      return;
+    }
+    const startTs = performance.now();
+    const dur = Math.max(120, Math.round(durationMs));
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTs) / dur);
+      // Cubic ease-out feels like real paper gliding and settling flat onto the book
+      const eased = 1 - Math.pow(1 - t, 3);
+      applyComicCurl(fromP + (toP - fromP) * eased);
+      if (t < 1) {
+        comicFS.rafId = requestAnimationFrame(tick);
+      } else {
+        comicFS.rafId = null;
+        const cb = comicFS.pendingDone;
+        comicFS.pendingDone = null;
+        if (cb) cb();
+      }
+    };
+    comicFS.rafId = requestAnimationFrame(tick);
+  }
+
+  function applyComicFullscreenLayout() {
+    const stage = document.getElementById('cfs-stage');
+    const book = document.getElementById('cfs-book');
+    const backInner = document.getElementById('cfs-curl-back-inner');
+    if (!stage || !book || !comicFS.open) return;
+
+    const sw = Math.max(200, stage.clientWidth);
+    const sh = Math.max(160, stage.clientHeight);
+    const ratio = 1600 / 900; // Strict 16:9 native aspect ratio (zero stretching!)
+    let visW, visH;
+
+    if (!comicFS.rotated) {
+      visW = sw;
+      visH = visW / ratio;
+      if (visH > sh) { visH = sh; visW = visH * ratio; }
+    } else {
+      visH = sh;
+      visW = visH / ratio;
+      if (visW > sw) { visW = sw; visH = visW * ratio; }
+    }
+
+    visW = Math.round(visW);
+    visH = Math.round(visH);
+    comicFS.bookW = visW;
+    comicFS.bookH = visH;
+
+    book.style.width = visW + 'px';
+    book.style.height = visH + 'px';
+
+    ['cfs-img', 'cfs-under-img', 'cfs-back-img'].forEach(id => {
+      const im = document.getElementById(id);
+      if (!im) return;
+      im.style.maxWidth = 'none';
+      im.style.maxHeight = 'none';
+      if (comicFS.rotated) {
+        im.style.width = visH + 'px';
+        im.style.height = visW + 'px';
+        im.style.transform = 'rotate(90deg)';
+      } else {
+        im.style.width = visW + 'px';
+        im.style.height = visH + 'px';
+        im.style.transform = '';
+      }
+    });
+
+    if (backInner) {
+      backInner.style.width = visW + 'px';
+      backInner.style.height = visH + 'px';
+      // Mirror strictly along the page-turn axis so artwork aligns pixel-for-pixel along the crease!
+      backInner.style.transform = comicFS.rotated ? 'scaleY(-1)' : 'scaleX(-1)';
+    }
+
+    applyComicCurl(comicFS.curlP || 0);
+  }
+
+  function updateComicFullscreenMetadata() {
     const item = COMIC_PAGES[state.comicPage - 1];
     if (!item) return;
 
-    const img = document.getElementById('cfs-img');
-    const track = document.getElementById('cfs-track');
     const pill = document.getElementById('cfs-pill');
     const title = document.getElementById('cfs-title');
     const cap = document.getElementById('cfs-caption');
@@ -3447,42 +3750,42 @@
           style="width:${act ? '22px' : '10px'};background:${act ? '#F7CA44' : 'rgba(255,255,255,0.32)'};"></button>`;
       }).join('');
     }
+  }
 
-    const swapImageAndSettle = () => {
-      if (img) {
-        img.src = item.src;
-        img.alt = `Page ${item.page} of ${COMIC_PAGES.length} — ${item.title}`;
-      }
+  function settleComicFullscreenRest() {
+    const nextPreview = state.comicPage < COMIC_PAGES.length ? state.comicPage + 1 : 1;
+    stageComicCurlPair(state.comicPage, nextPreview);
+    updateComicFullscreenMetadata();
+    applyComicCurl(0);
+    applyComicFullscreenLayout();
+  }
+
+  function turnComicFullscreenTo(targetPage, dirHint = 0) {
+    cancelComicCurlAnim(true);
+    const clamped = Math.max(1, Math.min(COMIC_PAGES.length, targetPage));
+    const current = state.comicPage;
+    if (clamped === current) {
+      settleComicFullscreenRest();
+      return;
+    }
+
+    const goingForward = dirHint !== 0 ? dirHint > 0 : clamped > current;
+    playSFX('page');
+
+    if (goingForward) {
+      stageComicCurlPair(current, clamped);
       applyComicFullscreenLayout();
-      if (track && slideDir !== 0) {
-        track.style.transition = 'none';
-        const enterTransform = comicFS.rotated
-          ? `translate3d(0, ${slideDir > 0 ? '28%' : '-28%'}, 0)`
-          : `translate3d(${slideDir > 0 ? '28%' : '-28%'}, 0, 0)`;
-        track.style.transform = enterTransform;
-        track.style.opacity = '0.25';
-        void track.offsetWidth;
-        track.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
-        track.style.transform = 'translate3d(0, 0, 0)';
-        track.style.opacity = '1';
-      } else if (track) {
-        track.style.transition = 'none';
-        track.style.transform = 'translate3d(0, 0, 0)';
-        track.style.opacity = '1';
-      }
-    };
-
-    if (comicFS.animTimer) { clearTimeout(comicFS.animTimer); comicFS.animTimer = null; }
-    if (track && slideDir !== 0) {
-      track.style.transition = 'transform 0.14s ease-in, opacity 0.14s ease-in';
-      const exitTransform = comicFS.rotated
-        ? `translate3d(0, ${slideDir > 0 ? '-42%' : '42%'}, 0)`
-        : `translate3d(${slideDir > 0 ? '-42%' : '42%'}, 0, 0)`;
-      track.style.transform = exitTransform;
-      track.style.opacity = '0';
-      comicFS.animTimer = setTimeout(swapImageAndSettle, 130);
+      animateComicCurl(0.02, 1.0, 360, () => {
+        setComicPage(clamped, false);
+        settleComicFullscreenRest();
+      });
     } else {
-      swapImageAndSettle();
+      stageComicCurlPair(clamped, current);
+      applyComicFullscreenLayout();
+      animateComicCurl(0.98, 0.0, 360, () => {
+        setComicPage(clamped, false);
+        settleComicFullscreenRest();
+      });
     }
   }
 
@@ -3499,8 +3802,8 @@
     const hint = document.getElementById('cfs-swipe-hint');
     if (hint) {
       hint.textContent = comicFS.rotated
-        ? '↑ Swipe bottom-to-top for Next • top-to-bottom for Back ↓'
-        : '← Swipe right-to-left for Next • left-to-right for Back →';
+        ? '↑ Drag bottom-to-top to turn page • top-to-bottom for Back ↓'
+        : '← Drag right-to-left to turn page • left-to-right for Back →';
     }
   }
 
@@ -3511,9 +3814,11 @@
 
     const fs = document.getElementById('comic-fullscreen');
     if (!fs) return;
+    cancelComicCurlAnim(false);
     comicFS.open = true;
     comicFS.rotated = true; // Default to Fit Tall portrait view
     comicFS.usedNativeFS = false;
+    comicFS.curlP = 0;
 
     updateComicFullscreenChrome();
 
@@ -3523,7 +3828,7 @@
     fs.classList.remove('hidden');
     fs.style.display = 'flex';
     document.body.style.overflow = 'hidden';
-    renderComicFullscreen(0);
+    settleComicFullscreenRest();
 
     // On mobile touch browsers that support OS fullscreen, hide the browser bar cleanly in portrait mode
     try {
@@ -3544,14 +3849,16 @@
 
   function closeComicFullscreen() {
     if (!comicFS.open) return;
+    cancelComicCurlAnim(false);
     comicFS.open = false;
-    if (comicFS.animTimer) { clearTimeout(comicFS.animTimer); comicFS.animTimer = null; }
     const fs = document.getElementById('comic-fullscreen');
     if (fs) {
       fs.classList.add('hidden');
       fs.style.display = 'none';
     }
-    document.body.style.overflow = '';
+    const logoFs = document.getElementById('logo-fullscreen');
+    const logoOpen = logoFs && logoFs.style.display !== 'none';
+    if (!kitchenFS.open && !logoOpen) document.body.style.overflow = '';
     try {
       if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
     } catch (_) {}
@@ -3564,10 +3871,11 @@
   }
 
   function toggleComicFullscreenRotate() {
+    cancelComicCurlAnim(true);
     playSFX('pop');
     comicFS.rotated = !comicFS.rotated;
     updateComicFullscreenChrome();
-    applyComicFullscreenLayout();
+    settleComicFullscreenRest();
   }
 
   function hideComicSwipeHint() {
@@ -3581,21 +3889,15 @@
     if (delta > 0) {
       if (state.comicPage >= COMIC_PAGES.length) {
         if (!allowWrap) return false;
-        setComicPage(1, false);
-        playSFX('pop');
-        renderComicFullscreen(1);
+        turnComicFullscreenTo(1, 1);
         return true;
       }
-      setComicPage(state.comicPage + 1, false);
-      playSFX('pop');
-      renderComicFullscreen(1);
+      turnComicFullscreenTo(state.comicPage + 1, 1);
       return true;
     }
     if (delta < 0) {
       if (state.comicPage <= 1) return false;
-      setComicPage(state.comicPage - 1, false);
-      playSFX('pop');
-      renderComicFullscreen(-1);
+      turnComicFullscreenTo(state.comicPage - 1, -1);
       return true;
     }
     return false;
@@ -3604,9 +3906,7 @@
   function jumpComicFullscreen(pageNum) {
     const dir = pageNum > state.comicPage ? 1 : (pageNum < state.comicPage ? -1 : 0);
     hideComicSwipeHint();
-    setComicPage(pageNum, false);
-    playSFX('pop');
-    renderComicFullscreen(dir);
+    turnComicFullscreenTo(pageNum, dir);
   }
 
   function initComicInteractions() {
@@ -3665,71 +3965,118 @@
       }, { passive: true });
     }
 
-    // Full-Screen Portrait Stage: Real-time finger-following touch + mouse swipe!
-    // In Fit Tall (default): bottom-to-top = Next (+1), top-to-bottom = Back (-1).
-    // In Upright: right-to-left = Next (+1), left-to-right = Back (-1).
+    // Full-Screen Physical Paper-Curl Drag Engine (Touch + Mouse!)
+    // Fit Tall (default): bottom-to-top peels Next (+1), top-to-bottom unrolls Back (-1).
+    // Upright: right-to-left peels Next (+1), left-to-right unrolls Back (-1).
     const fsStage = document.getElementById('cfs-stage');
-    const fsTrack = document.getElementById('cfs-track');
-    if (fsStage && fsTrack) {
+    if (fsStage) {
       let active = false;
       let startX = 0;
       let startY = 0;
-      let curX = 0;
-      let curY = 0;
-      let startTime = 0;
+      let lastPos = 0;
+      let lastTs = 0;
+      let vel = 0;
+      let dragMode = null; // 'forward' | 'backward' | 'edge'
+      let dragP = 0;
 
       const onStart = (clientX, clientY) => {
+        cancelComicCurlAnim(true);
         active = true;
         startX = clientX;
         startY = clientY;
-        curX = clientX;
-        curY = clientY;
-        startTime = Date.now();
-        fsTrack.style.transition = 'none';
+        lastPos = comicFS.rotated ? clientY : clientX;
+        lastTs = performance.now();
+        vel = 0;
+        dragMode = null;
+        dragP = 0;
       };
 
       const onMove = (clientX, clientY) => {
         if (!active) return;
-        curX = clientX;
-        curY = clientY;
-        if (comicFS.rotated) {
-          let dy = curY - startY;
-          if ((state.comicPage === 1 && dy > 0) || (state.comicPage === COMIC_PAGES.length && dy < 0)) {
-            dy = dy * 0.25;
+        const curPos = comicFS.rotated ? clientY : clientX;
+        const startPos = comicFS.rotated ? startY : startX;
+        const now = performance.now();
+        const dt = Math.max(1, now - lastTs);
+        vel = (curPos - lastPos) / dt;
+        lastPos = curPos;
+        lastTs = now;
+
+        const delta = curPos - startPos;
+        const span = Math.max(180, (comicFS.rotated ? comicFS.bookH : comicFS.bookW) * 0.72);
+
+        if (delta < -3) {
+          if (state.comicPage < COMIC_PAGES.length) {
+            if (dragMode !== 'forward') {
+              dragMode = 'forward';
+              stageComicCurlPair(state.comicPage, state.comicPage + 1);
+            }
+            dragP = Math.max(0, Math.min(1, -delta / span));
+            applyComicCurl(dragP);
+          } else {
+            if (dragMode !== 'edge') {
+              dragMode = 'edge';
+              stageComicCurlPair(state.comicPage, state.comicPage);
+            }
+            dragP = Math.min(0.08, (-delta / span) * 0.14);
+            applyComicCurl(dragP);
           }
-          fsTrack.style.transform = `translate3d(0, ${dy}px, 0)`;
-        } else {
-          let dx = curX - startX;
-          if ((state.comicPage === 1 && dx > 0) || (state.comicPage === COMIC_PAGES.length && dx < 0)) {
-            dx = dx * 0.25;
+        } else if (delta > 3) {
+          if (state.comicPage > 1) {
+            if (dragMode !== 'backward') {
+              dragMode = 'backward';
+              stageComicCurlPair(state.comicPage - 1, state.comicPage);
+            }
+            dragP = Math.max(0, Math.min(1, 1 - (delta / span)));
+            applyComicCurl(dragP);
+          } else {
+            dragMode = 'edge';
+            dragP = 0;
+            applyComicCurl(0);
           }
-          fsTrack.style.transform = `translate3d(${dx}px, 0, 0)`;
         }
       };
 
       const onEnd = () => {
         if (!active) return;
         active = false;
-        const delta = comicFS.rotated ? (curY - startY) : (curX - startX);
-        const dt = Math.max(1, Date.now() - startTime);
-        const vel = Math.abs(delta) / dt;
-        const turnedNext = delta < -42 || (delta < -20 && vel > 0.35);
-        const turnedPrev = delta > 42 || (delta > 20 && vel > 0.35);
 
-        if (turnedNext && state.comicPage < COMIC_PAGES.length) {
-          hideComicSwipeHint();
-          stepComicFullscreen(1, false);
-        } else if (turnedPrev && state.comicPage > 1) {
-          hideComicSwipeHint();
-          stepComicFullscreen(-1, false);
-        } else {
-          // Elastic spring back to center
-          fsTrack.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
-          fsTrack.style.transform = 'translate3d(0, 0, 0)';
+        if (dragMode === 'forward') {
+          const shouldTurn = dragP > 0.22 || (dragP > 0.06 && vel < -0.35);
+          if (shouldTurn) {
+            hideComicSwipeHint();
+            playSFX('page');
+            const target = state.comicPage + 1;
+            const remMs = Math.max(150, Math.round((1 - dragP) * 340));
+            animateComicCurl(dragP, 1.0, remMs, () => {
+              setComicPage(target, false);
+              settleComicFullscreenRest();
+            });
+          } else {
+            const backMs = Math.max(140, Math.round(dragP * 280));
+            animateComicCurl(dragP, 0.0, backMs, () => settleComicFullscreenRest());
+          }
+        } else if (dragMode === 'backward') {
+          const shouldTurn = dragP < 0.78 || (dragP < 0.94 && vel > 0.35);
+          if (shouldTurn) {
+            hideComicSwipeHint();
+            playSFX('page');
+            const target = state.comicPage - 1;
+            const remMs = Math.max(150, Math.round(dragP * 340));
+            animateComicCurl(dragP, 0.0, remMs, () => {
+              setComicPage(target, false);
+              settleComicFullscreenRest();
+            });
+          } else {
+            const backMs = Math.max(140, Math.round((1 - dragP) * 280));
+            animateComicCurl(dragP, 1.0, backMs, () => settleComicFullscreenRest());
+          }
+        } else if (dragP > 0.001) {
+          animateComicCurl(dragP, 0.0, 180, () => settleComicFullscreenRest());
         }
+        dragMode = null;
       };
 
-      // Mobile touch events (prevents browser scroll / pull-to-refresh while swiping!)
+      // Mobile touch events (prevents browser scroll / pull-to-refresh while turning pages!)
       fsStage.addEventListener('touchstart', (e) => {
         if (e.target.closest('button')) return;
         if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
