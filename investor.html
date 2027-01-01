@@ -1476,7 +1476,8 @@
   <!-- FULL-SCREEN PORTRAIT SWIPEABLE COMIC READER (EDGE-TO-EDGE, ZERO STRETCH!) -->
   <div id="comic-fullscreen"
        role="dialog" aria-modal="true" aria-label="Full-Screen Story Comic Reader"
-       class="fixed inset-0 z-50 hidden flex flex-col bg-[#0B101A] text-[#FAF5E4] select-none overflow-hidden">
+       class="fixed inset-0 hidden flex-col bg-[#0B101A] text-[#FAF5E4] select-none overflow-hidden"
+       style="display:none;z-index:90;">
 
     <!-- Top Full-Screen Bar -->
     <div class="px-3 sm:px-5 py-2.5 border-b border-white/15 bg-[#0B101A]/95 flex items-center justify-between gap-2 shrink-0">
@@ -2914,12 +2915,14 @@
     if (hint) hint.style.opacity = comicFS.hintHidden ? '0' : '1';
 
     fs.classList.remove('hidden');
+    fs.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     renderComicFullscreen(0);
 
-    // Request browser full screen + portrait lock (gracefully skipped where unsupported)
+    // On mobile touch browsers that support OS fullscreen, hide the browser bar cleanly in portrait mode
     try {
-      if (fs.requestFullscreen) {
+      const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (isTouch && document.fullscreenEnabled && fs.requestFullscreen) {
         fs.requestFullscreen().then(() => {
           comicFS.usedNativeFS = true;
           if (screen.orientation && screen.orientation.lock) {
@@ -2938,7 +2941,10 @@
     comicFS.open = false;
     if (comicFS.animTimer) { clearTimeout(comicFS.animTimer); comicFS.animTimer = null; }
     const fs = document.getElementById('comic-fullscreen');
-    if (fs) fs.classList.add('hidden');
+    if (fs) {
+      fs.classList.add('hidden');
+      fs.style.display = 'none';
+    }
     document.body.style.overflow = '';
     try {
       if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
@@ -3018,10 +3024,7 @@
     });
 
     document.addEventListener('fullscreenchange', () => {
-      const fs = document.getElementById('comic-fullscreen');
-      if (comicFS.open && comicFS.usedNativeFS && document.fullscreenElement !== fs) {
-        closeComicFullscreen();
-      } else if (comicFS.open) {
+      if (comicFS.open) {
         setTimeout(applyComicFullscreenLayout, 80);
       }
     });
