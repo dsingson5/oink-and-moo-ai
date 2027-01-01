@@ -340,6 +340,34 @@
       text-shadow: 0 1px 0 rgba(255,253,247,0.85);
     }
 
+    @keyframes oinkMooPop {
+      0%   { opacity: 0; transform: translate(-50%, -22%) scale(0.42) rotate(var(--om-rot-start, -8deg)); }
+      18%  { opacity: 1; transform: translate(-50%, -92%) scale(1.15) rotate(var(--om-rot-peak, 4deg)); }
+      34%  { opacity: 1; transform: translate(-50%, -106%) scale(1) rotate(var(--om-rot-end, -4deg)); }
+      74%  { opacity: 1; transform: translate(-50%, -124%) scale(1.02) rotate(var(--om-rot-end, -4deg)); }
+      100% { opacity: 0; transform: translate(-50%, -164%) scale(0.88) rotate(var(--om-rot-end, -4deg)); }
+    }
+    .oink-moo-pop {
+      position: fixed;
+      z-index: 99999;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: oinkMooPop 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .oink-moo-pop img {
+      display: block;
+      width: auto;
+      max-width: none;
+      filter: drop-shadow(0 3px 8px rgba(31,36,45,0.28));
+    }
+    .oink-moo-pop[data-animal="oink"] img { height: 42px; }
+    .oink-moo-pop[data-animal="moo"] img  { height: 34px; }
+    @media (min-width: 640px) {
+      .oink-moo-pop[data-animal="oink"] img { height: 48px; }
+      .oink-moo-pop[data-animal="moo"] img  { height: 39px; }
+    }
+
     .confetti-bit {
       position: fixed; pointer-events: none; z-index: 9999;
       width: 9px; height: 9px; border-radius: 3px;
@@ -2025,6 +2053,10 @@
   }
 
   let audioCtx = null;
+  let activeAnimalGain = null;
+  let lastAnimalSfxAt = 0;
+  let nextButtonAnimal = 'oink';
+
   function toggleSfx() {
     state.sfxEnabled = !state.sfxEnabled;
     const btn = document.getElementById('sfx-toggle-btn');
@@ -2036,15 +2068,186 @@
     if (state.sfxEnabled) playSFX('pop');
   }
 
-  function playSFX(kind) {
-    if (!state.sfxEnabled) return;
+  function playSFX(kind, forceSound) {
+    if (!state.sfxEnabled && !forceSound) return;
+    if (kind === 'pop' && (performance.now() - lastAnimalSfxAt) < 48) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      if (kind === 'bell') {
+      if (kind === 'oink' || kind === 'moo') {
+        lastAnimalSfxAt = performance.now();
+        // Smoothly duck any overlapping previous animal voice on rapid clicks
+        if (activeAnimalGain) {
+          try {
+            activeAnimalGain.gain.cancelScheduledValues(now);
+            activeAnimalGain.gain.setValueAtTime(Math.max(0.0008, activeAnimalGain.gain.value || 0.2), now);
+            activeAnimalGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.025);
+          } catch (_) {}
+        }
+        const voiceMaster = audioCtx.createGain();
+        voiceMaster.gain.setValueAtTime(1.0, now);
+        voiceMaster.connect(audioCtx.destination);
+        activeAnimalGain = voiceMaster;
+
+        if (kind === 'oink') {
+          // Cute piggy "OINK!" — fluttered nasal glottal swoop + resonant snout snort
+          const dur = 0.25;
+          const saw = audioCtx.createOscillator();
+          saw.type = 'sawtooth';
+          saw.frequency.setValueAtTime(132, now);
+          saw.frequency.exponentialRampToValueAtTime(262, now + 0.115);
+          saw.frequency.exponentialRampToValueAtTime(162, now + 0.215);
+
+          // Soft-palate snout rattle LFO (~36Hz flutter)
+          const lfo = audioCtx.createOscillator();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(36, now);
+          const lfoDepth = audioCtx.createGain();
+          lfoDepth.gain.setValueAtTime(0.26, now);
+
+          const flutterGain = audioCtx.createGain();
+          flutterGain.gain.setValueAtTime(0.74, now);
+          lfo.connect(lfoDepth);
+          lfoDepth.connect(flutterGain.gain);
+          saw.connect(flutterGain);
+
+          // Parallel piggy nasal formants (F1 snout cavity + F2 nasal twang + warm body)
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.001, now);
+          env.gain.linearRampToValueAtTime(0.30, now + 0.028);
+          env.gain.setValueAtTime(0.28, now + 0.135);
+          env.gain.exponentialRampToValueAtTime(0.0008, now + 0.235);
+          env.connect(voiceMaster);
+
+          const f1 = audioCtx.createBiquadFilter();
+          f1.type = 'bandpass'; f1.Q.value = 4.2;
+          f1.frequency.setValueAtTime(480, now);
+          f1.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+          f1.frequency.exponentialRampToValueAtTime(510, now + 0.22);
+          const f1g = audioCtx.createGain(); f1g.gain.setValueAtTime(0.85, now);
+          flutterGain.connect(f1); f1.connect(f1g); f1g.connect(env);
+
+          const f2 = audioCtx.createBiquadFilter();
+          f2.type = 'bandpass'; f2.Q.value = 5.4;
+          f2.frequency.setValueAtTime(1160, now);
+          f2.frequency.exponentialRampToValueAtTime(1680, now + 0.12);
+          f2.frequency.exponentialRampToValueAtTime(1240, now + 0.22);
+          const f2g = audioCtx.createGain(); f2g.gain.setValueAtTime(0.65, now);
+          flutterGain.connect(f2); f2.connect(f2g); f2g.connect(env);
+
+          const bodyLP = audioCtx.createBiquadFilter();
+          bodyLP.type = 'lowpass'; bodyLP.frequency.setValueAtTime(360, now);
+          const bodyG = audioCtx.createGain(); bodyG.gain.setValueAtTime(0.22, now);
+          flutterGain.connect(bodyLP); bodyLP.connect(bodyG); bodyG.connect(env);
+
+          // Breathy snout snort noise burst on attack + crisp "-k" finish
+          const nLen = Math.floor(audioCtx.sampleRate * 0.11);
+          const nBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+          const nd = nBuf.getChannelData(0);
+          for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nLen, 1.4);
+          const nSrc = audioCtx.createBufferSource();
+          nSrc.buffer = nBuf;
+          const nBP = audioCtx.createBiquadFilter();
+          nBP.type = 'bandpass'; nBP.Q.value = 2.4;
+          nBP.frequency.setValueAtTime(1150, now);
+          nBP.frequency.exponentialRampToValueAtTime(1750, now + 0.085);
+          const nG = audioCtx.createGain();
+          nG.gain.setValueAtTime(0.11, now);
+          nG.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          nSrc.connect(nBP); nBP.connect(nG); nG.connect(voiceMaster);
+
+          saw.start(now); saw.stop(now + dur);
+          lfo.start(now); lfo.stop(now + dur);
+          nSrc.start(now); nSrc.stop(now + 0.11);
+        } else {
+          // Warm friendly cow "MOOO!" — closed-lip /m/ hum opening into rich /uː/ vowel formants
+          const dur = 0.47;
+          const saw = audioCtx.createOscillator();
+          saw.type = 'sawtooth';
+          saw.frequency.setValueAtTime(134, now);
+          saw.frequency.exponentialRampToValueAtTime(150, now + 0.07);
+          saw.frequency.exponentialRampToValueAtTime(162, now + 0.17);
+          saw.frequency.exponentialRampToValueAtTime(142, now + 0.30);
+          saw.frequency.exponentialRampToValueAtTime(112, now + 0.45);
+
+          // Cozy chest sub-harmonic
+          const sub = audioCtx.createOscillator();
+          sub.type = 'triangle';
+          sub.frequency.setValueAtTime(67, now);
+          sub.frequency.exponentialRampToValueAtTime(81, now + 0.17);
+          sub.frequency.exponentialRampToValueAtTime(56, now + 0.45);
+          const subG = audioCtx.createGain();
+          subG.gain.setValueAtTime(0.24, now);
+
+          // Natural gentle vocal vibrato
+          const vib = audioCtx.createOscillator();
+          vib.type = 'sine';
+          vib.frequency.setValueAtTime(5.4, now);
+          const vibG = audioCtx.createGain();
+          vibG.gain.setValueAtTime(0.2, now);
+          vibG.gain.linearRampToValueAtTime(3.2, now + 0.14);
+          vib.connect(vibG);
+          vibG.connect(saw.frequency);
+
+          // Master warm low-pass tone shaper (eliminates harsh synth buzz)
+          const toneLP = audioCtx.createBiquadFilter();
+          toneLP.type = 'lowpass';
+          toneLP.frequency.setValueAtTime(310, now);
+          toneLP.frequency.exponentialRampToValueAtTime(1280, now + 0.11);
+          toneLP.frequency.exponentialRampToValueAtTime(860, now + 0.44);
+
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.001, now);
+          env.gain.linearRampToValueAtTime(0.14, now + 0.045);
+          env.gain.linearRampToValueAtTime(0.29, now + 0.115);
+          env.gain.setValueAtTime(0.24, now + 0.29);
+          env.gain.exponentialRampToValueAtTime(0.0008, now + 0.455);
+          toneLP.connect(env);
+          env.connect(voiceMaster);
+
+          // Closed-lip /m/ nasal murmur
+          const mLP = audioCtx.createBiquadFilter();
+          mLP.type = 'lowpass'; mLP.frequency.setValueAtTime(280, now);
+          const mG = audioCtx.createGain();
+          mG.gain.setValueAtTime(0.65, now);
+          mG.gain.linearRampToValueAtTime(0.22, now + 0.14);
+          saw.connect(mLP); mLP.connect(mG); mG.connect(toneLP);
+
+          // Vowel /uː/ -> /oʊ/ Formant 1 & Formant 2 & gentle Formant 3
+          const f1 = audioCtx.createBiquadFilter();
+          f1.type = 'bandpass'; f1.Q.value = 4.5;
+          f1.frequency.setValueAtTime(270, now);
+          f1.frequency.exponentialRampToValueAtTime(405, now + 0.13);
+          f1.frequency.exponentialRampToValueAtTime(325, now + 0.44);
+          const f1g = audioCtx.createGain(); f1g.gain.setValueAtTime(0.95, now);
+          saw.connect(f1); f1.connect(f1g); f1g.connect(toneLP);
+
+          const f2 = audioCtx.createBiquadFilter();
+          f2.type = 'bandpass'; f2.Q.value = 5.2;
+          f2.frequency.setValueAtTime(640, now);
+          f2.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+          f2.frequency.exponentialRampToValueAtTime(710, now + 0.44);
+          const f2g = audioCtx.createGain(); f2g.gain.setValueAtTime(0.68, now);
+          saw.connect(f2); f2.connect(f2g); f2g.connect(toneLP);
+
+          const f3 = audioCtx.createBiquadFilter();
+          f3.type = 'bandpass'; f3.Q.value = 6.0;
+          f3.frequency.setValueAtTime(2050, now);
+          f3.frequency.exponentialRampToValueAtTime(2280, now + 0.15);
+          f3.frequency.exponentialRampToValueAtTime(1880, now + 0.44);
+          const f3g = audioCtx.createGain(); f3g.gain.setValueAtTime(0.22, now);
+          saw.connect(f3); f3.connect(f3g); f3g.connect(toneLP);
+
+          sub.connect(subG); subG.connect(toneLP);
+
+          saw.start(now); saw.stop(now + dur);
+          sub.start(now); sub.stop(now + dur);
+          vib.start(now); vib.stop(now + dur);
+        }
+      } else if (kind === 'bell') {
         [1318.5, 2637, 3951].forEach((freq, idx) => {
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
@@ -2163,6 +2366,62 @@
         o.start(now); o.stop(now + 0.14);
       }
     } catch (_) {}
+  }
+
+  function spawnButtonOinkMoo(animal, x, y) {
+    const vw = window.innerWidth || 390;
+    const vh = window.innerHeight || 844;
+    const cx = Math.max(58, Math.min(vw - 58, x));
+    const cy = Math.max(56, Math.min(vh - 34, y));
+
+    const pop = document.createElement('div');
+    pop.className = 'oink-moo-pop tts-skip';
+    pop.dataset.animal = animal;
+    pop.setAttribute('aria-hidden', 'true');
+    pop.style.left = cx + 'px';
+    pop.style.top = cy + 'px';
+    if (animal === 'oink') {
+      pop.style.setProperty('--om-rot-start', '-11deg');
+      pop.style.setProperty('--om-rot-peak', '4deg');
+      pop.style.setProperty('--om-rot-end', '-5deg');
+    } else {
+      pop.style.setProperty('--om-rot-start', '11deg');
+      pop.style.setProperty('--om-rot-peak', '-4deg');
+      pop.style.setProperty('--om-rot-end', '5deg');
+    }
+
+    const img = document.createElement('img');
+    img.src = animal === 'oink' ? 'assets/word-oink.png' : 'assets/word-moo.png';
+    img.alt = animal;
+    img.decoding = 'async';
+    pop.appendChild(img);
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 900);
+  }
+
+  function handleGlobalButtonAnimal(evt) {
+    const target = evt && evt.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const btn = target.closest('button');
+    if (!btn || btn.disabled) return;
+
+    const animal = nextButtonAnimal;
+    nextButtonAnimal = animal === 'oink' ? 'moo' : 'oink';
+
+    let x = evt.clientX || 0;
+    let y = evt.clientY || 0;
+    if (!x && !y) {
+      const rect = btn.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+
+    spawnButtonOinkMoo(animal, x, y);
+
+    const willSfxBeOn = btn.id === 'sfx-toggle-btn' ? !state.sfxEnabled : state.sfxEnabled;
+    if (willSfxBeOn) {
+      playSFX(animal, true);
+    }
   }
 
   function burstConfetti(x, y, colors) {
@@ -5980,6 +6239,13 @@
         recordLiveTeamOrder(null, 1, true);
       }
     }, 2400);
+
+    // Preload PDF-styled oink & moo wordmarks and attach global button pop-up + animal sound
+    ['assets/word-oink.png', 'assets/word-moo.png'].forEach(src => {
+      const preload = new Image();
+      preload.src = src;
+    });
+    document.addEventListener('click', handleGlobalButtonAnimal, true);
 
     window.addEventListener('beforeunload', () => {
       stopTTSAudioElement(false);
