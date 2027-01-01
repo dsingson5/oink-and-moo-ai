@@ -294,10 +294,10 @@
 
         <!-- Mobile-First Investor HUD Controls -->
         <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
-          <!-- Live Moving Oink vs Moo Battle Pill (Always Visible & Animated!) -->
-          <div class="game-pill flex items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — moves automatically as guests order!">
+          <!-- Live Moving Oink vs Moo Battle Pill (Always Visible — Tap to Jump to Live Game!) -->
+          <div id="hdr-battle-pill" onclick="jumpToLiveGame()" class="game-pill flex items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs shrink-0 cursor-pointer" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — tap to jump down to the live game!">
             <span class="hidden sm:inline-block w-2 h-2 rounded-full live-dot shrink-0" style="background:#16A34A;" aria-hidden="true"></span>
-            <button id="hdr-oink-btn" type="button" onclick="voteTeam('oink', event)" title="Tap to cheer Team Oink!"
+            <button id="hdr-oink-btn" type="button" onclick="event.stopPropagation(); voteTeam('oink', event, true)" title="Tap to cheer Team Oink & jump to game!"
               class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
               <img src="assets/oink-badge.png" alt="Team Oink" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
               <span class="font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
@@ -306,7 +306,7 @@
               <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
               <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
             </div>
-            <button id="hdr-moo-btn" type="button" onclick="voteTeam('moo', event)" title="Tap to cheer Team Moo!"
+            <button id="hdr-moo-btn" type="button" onclick="event.stopPropagation(); voteTeam('moo', event, true)" title="Tap to cheer Team Moo & jump to game!"
               class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
               <span class="font-bold font-display tabular-nums" style="color:#567CA2;"><span id="hdr-moo-pct">48%</span></span>
               <img src="assets/moo-badge.png" alt="Team Moo" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
@@ -524,13 +524,13 @@
       </div>
 
       <!-- LIVE ANIMATED STOREFRONT & GUEST FLOW VISUALIZER (1:1 UNSTRETCHED!) -->
-      <div class="game-card overflow-hidden">
+      <div id="live-game-card" class="game-card overflow-hidden transition-shadow duration-300" style="scroll-margin-top:112px;">
         <div class="tile-yellow-bar px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5" style="color:#1F242D;">
           <div class="flex items-center gap-2.5">
             <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
             <div>
               <h2 class="text-sm sm:text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
-              <p class="text-xs font-medium opacity-85">Watch cinema crowds, condo families, UPM students &amp; PGH staff order live — and watch the Oink &amp; Moo % meter at the top swing in real time!</p>
+              <p class="text-xs font-medium opacity-85">Watch cinema crowds, condo families, UPM students &amp; PGH staff order live — and watch the Oink &amp; Moo % battle swing in real time!</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 tts-skip">
@@ -557,6 +557,38 @@
         </div>
 
         <div class="p-2.5 sm:p-4 space-y-3">
+          <!-- IN-GAME LIVE TEAM OINK VS TEAM MOO PERCENTAGE BATTLE BAR -->
+          <div class="game-subcard px-3 py-2 flex items-center justify-between gap-2 sm:gap-3 tts-skip">
+            <button id="game-oink-btn" type="button" onclick="voteTeam('oink', event, false)" title="Tap to cheer Team Oink!"
+              class="badge-wiggle flex items-center gap-1.5 cursor-pointer shrink-0 focus:outline-none">
+              <img src="assets/oink-badge.png" alt="Team Oink" class="w-6 h-6 sm:w-7 sm:h-7 aspect-square object-contain" />
+              <div class="text-left leading-tight">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] hidden sm:block">Team Oink</div>
+                <div class="text-sm sm:text-base font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="game-oink-pct">52%</span></div>
+              </div>
+            </button>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-bold">
+                <span class="inline-block w-2 h-2 rounded-full live-dot" style="background:#16A34A;"></span>
+                <span class="uppercase tracking-wider">Live Oink vs. Moo Cup Battle</span>
+              </div>
+              <div class="w-full h-3.5 sm:h-4 rounded-full overflow-hidden flex border-2 border-[#1F242D] bg-[var(--card)]">
+                <div id="game-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
+                <div id="game-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
+              </div>
+            </div>
+
+            <button id="game-moo-btn" type="button" onclick="voteTeam('moo', event, false)" title="Tap to cheer Team Moo!"
+              class="badge-wiggle flex items-center gap-1.5 cursor-pointer shrink-0 focus:outline-none">
+              <div class="text-right leading-tight">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] hidden sm:block">Team Moo</div>
+                <div class="text-sm sm:text-base font-bold font-display tabular-nums" style="color:#567CA2;"><span id="game-moo-pct">48%</span></div>
+              </div>
+              <img src="assets/moo-badge.png" alt="Team Moo" class="w-6 h-6 sm:w-7 sm:h-7 aspect-square object-contain" />
+            </button>
+          </div>
+
           <div class="sm:hidden flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--content)] text-[var(--foreground)] tts-skip">
             <span>👆 Swipe floorplan left/right</span>
             <span style="color:#DE4D33;">Tap Yellow Counter!</span>
@@ -1377,34 +1409,36 @@
 
   <!-- FLOATING SMOOTH VOICE NARRATOR DOCK (MOBILE-FIRST!) -->
   <div id="tts-dock"
-       class="fixed bottom-2.5 left-2.5 right-2.5 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-[600px] sm:max-w-[94vw] z-40 hidden">
+       class="fixed bottom-2.5 left-2.5 right-2.5 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-[640px] sm:max-w-[95vw] z-40 hidden">
     <div class="game-card overflow-hidden" style="box-shadow:0 6px 0 #1F242D;">
       <div class="w-full h-1.5 bg-[var(--content)] overflow-hidden">
         <div id="tts-progress-bar" class="h-full transition-all duration-300" style="width:0%;background:#DE4D33;"></div>
       </div>
-      <div class="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="px-2.5 sm:px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <div id="tts-dock-eq" class="w-7 h-7 rounded-xl border-2 border-[#1F242D] flex items-center justify-center shrink-0 text-white" style="background:#DE4D33;">
             <span class="tts-eq"><span></span><span></span><span></span></span>
           </div>
           <div class="min-w-0">
             <div id="tts-dock-status" class="text-xs font-bold font-display truncate">Reading Pitch Aloud…</div>
-            <div id="tts-dock-voice" class="text-[11px] text-[var(--muted-foreground)] truncate">Smooth natural voice • Word-by-word highlight</div>
+            <div id="tts-dock-voice" class="text-[11px] text-[var(--muted-foreground)] truncate">Commanding Male Voice • Word-by-word highlight</div>
           </div>
         </div>
-        <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+        <div class="flex items-center justify-between sm:justify-end gap-1 sm:gap-1.5 shrink-0">
           <button type="button" onclick="stepTTSBlock(-1)" aria-label="Previous section"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">⏮</button>
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">⏮</button>
           <button id="tts-play-btn" type="button" onclick="toggleTTS()"
-            class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">⏸ Pause</button>
+            class="game-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold text-white" style="background:#DE4D33;">⏸ Pause</button>
           <button type="button" onclick="stepTTSBlock(1)" aria-label="Next section"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">⏭</button>
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">⏭</button>
+          <button id="tts-lang-btn" type="button" onclick="toggleTTSLang()"
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] font-bold" style="background:#F4A5BA;color:#1F242D;" title="Switch between English and Taglish">EN</button>
           <button id="tts-speed-btn" type="button" onclick="cycleTTSSpeed()"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold font-mono bg-[#F7CA44]" style="color:#1F242D;" title="Change voice speed">1.0x</button>
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold font-mono bg-[#F7CA44]" style="color:#1F242D;" title="Change voice speed">1.0x</button>
           <button id="tts-alltabs-btn" type="button" onclick="toggleTTSAllTabs()"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold" style="background:#567CA2;color:#FFFDF7;" title="Automatically continue reading through all 5 tabs">All Tabs</button>
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] font-bold" style="background:#567CA2;color:#FFFDF7;" title="Automatically continue reading through all 5 tabs">All</button>
           <button type="button" onclick="stopTTS(true)" aria-label="Stop and close voice reader"
-            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">✕</button>
+            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">✕</button>
         </div>
       </div>
     </div>
@@ -1584,12 +1618,25 @@
     updateTeamScoreboard(pulse ? chosen : null);
   }
 
-  function voteTeam(team, evt) {
+  function jumpToLiveGame() {
+    if (state.activeTab !== 'mod1') {
+      switchTab('mod1');
+    }
+    const card = document.getElementById('live-game-card');
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.style.boxShadow = '0 0 0 4px #F7CA44, 0 6px 0 #1F242D';
+      setTimeout(() => { card.style.boxShadow = ''; }, 1100);
+    }
+  }
+
+  function voteTeam(team, evt, scrollToGame = false) {
     recordLiveTeamOrder(team, 2, true);
     playSFX('pop');
     if (evt && evt.clientX) {
       burstConfetti(evt.clientX, evt.clientY, team === 'oink' ? ['#F4A5BA', '#DE4D33', '#F7CA44'] : ['#567CA2', '#93C5FD', '#F6EBC6']);
     }
+    if (scrollToGame) jumpToLiveGame();
   }
 
   function updateTeamScoreboard(pulseTeam) {
@@ -1597,22 +1644,23 @@
     const oCount = w.reduce((acc, t) => acc + (t === 'oink' ? 1 : 0), 0);
     const oPct = Math.round((oCount / Math.max(1, w.length)) * 100);
     const mPct = 100 - oPct;
-    const oEl = document.getElementById('hdr-oink-pct');
-    const mEl = document.getElementById('hdr-moo-pct');
-    if (oEl) oEl.textContent = oPct + '%';
-    if (mEl) mEl.textContent = mPct + '%';
-    ['hdr-oink-bar', 'sb-oink-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = oPct + '%'; });
-    ['hdr-moo-bar', 'sb-moo-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = mPct + '%'; });
+    ['hdr-oink-pct', 'game-oink-pct'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = oPct + '%'; });
+    ['hdr-moo-pct', 'game-moo-pct'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = mPct + '%'; });
+    ['hdr-oink-bar', 'game-oink-bar', 'sb-oink-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = oPct + '%'; });
+    ['hdr-moo-bar', 'game-moo-bar', 'sb-moo-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = mPct + '%'; });
     const ov = document.getElementById('sb-oink-votes'); if (ov) ov.textContent = state.teamVotes.oink;
     const mv = document.getElementById('sb-moo-votes'); if (mv) mv.textContent = state.teamVotes.moo;
 
     if (pulseTeam === 'oink' || pulseTeam === 'moo') {
-      const btn = document.getElementById(pulseTeam === 'oink' ? 'hdr-oink-btn' : 'hdr-moo-btn');
-      if (btn) {
-        btn.classList.remove('team-score-pop');
-        void btn.offsetWidth;
-        btn.classList.add('team-score-pop');
-      }
+      const ids = pulseTeam === 'oink' ? ['hdr-oink-btn', 'game-oink-btn'] : ['hdr-moo-btn', 'game-moo-btn'];
+      ids.forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.classList.remove('team-score-pop');
+          void btn.offsetWidth;
+          btn.classList.add('team-score-pop');
+        }
+      });
     }
   }
 
@@ -2679,7 +2727,7 @@
   }
 
   // ============================================================================
-  // SMOOTH AUDIO VOICE NARRATOR + WORD-BY-WORD HIGHLIGHTING ENGINE
+  // COMMANDING MALE VOICE NARRATOR (EN / TAGLISH ONLY) + WORD-BY-WORD HIGHLIGHT
   // ============================================================================
   const TAB_ORDER = ['mod1', 'mod2', 'mod3', 'mod4', 'mod5'];
   const TAB_NAMES = {
@@ -2696,6 +2744,7 @@
     paused: false,
     dockVisible: false,
     allTabs: true,
+    langMode: 'en',        // 'en' (English) or 'taglish' (Tagalog-English mix) ONLY
     rate: 1.0,
     runId: 0,
     blocks: [],
@@ -2707,36 +2756,104 @@
     fallbackTimer: null,
     watchdogTimer: null,
     nextTimer: null,
-    voiceName: 'Smooth Natural Voice'
+    cachedVoice: null,
+    voiceName: 'Commanding Male (EN)'
   };
 
-  function pickSmoothVoice() {
-    if (!('speechSynthesis' in window)) return null;
+  function isAllowedVoiceLang(rawLang, mode) {
+    const l = (rawLang || '').replace(/_/g, '-').toLowerCase().trim();
+    if (!l) return false;
+    if (l === 'en' || l.startsWith('en-')) return true;
+    if (mode === 'taglish' && (l === 'fil' || l.startsWith('fil-') || l === 'tl' || l.startsWith('tl-'))) return true;
+    return false;
+  }
+
+  function pickCommandingMaleVoice() {
+    if (!('speechSynthesis' in window)) {
+      ttsState.cachedVoice = null;
+      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Commanding Male (Taglish)' : 'Commanding Male (EN)';
+      return null;
+    }
     const voices = window.speechSynthesis.getVoices() || [];
-    if (!voices.length) return null;
-    const eng = voices.filter(v => /^en\b/i.test(v.lang || ''));
-    const pool = eng.length ? eng : voices;
+    // STRICT filter: English or Taglish (en / fil / tl) ONLY — NEVER Bulgarian or any other language!
+    const pool = voices.filter(v => isAllowedVoiceLang(v.lang, ttsState.langMode));
+    if (!pool.length) {
+      ttsState.cachedVoice = null;
+      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Commanding Male (Taglish)' : 'Commanding Male (EN)';
+      return null;
+    }
+
+    const MALE_RE = /\b(male|man|daniel|alex|aaron|arthur|oliver|gordon|lee|tom|evan|nathan|malcolm|rishi|david|mark|george|guy|andrew|brian|christopher|davis|eric|ryan|steffan|angelo|james|richard|sean|peter|michael|thomas|john|william|edward|martin|frederick|jamie|liam|connor|mitchell)\b|en-us-x-(iol|iom|tpd)|en-gb-x-(gbb|gbd|rjs)|en-au-x-(aub|aud)|fil-ph-x-fid/i;
+    const FEMALE_RE = /\b(female|woman|samantha|ava|zoe|aria|jenny|allison|serena|karen|moira|tessa|victoria|kate|fiona|susan|zira|hazel|sara|michelle|emma|sonia|libby|natasha|clara|blessica|nicky|veena|sangeeta|heera|catherine|martha|kathy|vicki|princess|amelie|cora|shelley|sandy|flo|grandma)\b|en-us-x-(sfg|iob|iog|tpc|tpf)|en-gb-x-(gba|gbc|gbg|fis)|en-au-x-(aua|auc)|fil-ph-x-(fic|fie|cfc)/i;
+    const NOVELTY_RE = /\b(espeak|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|fred|ralph|junior|rocko|eddy|grandpa|reed)\b/i;
 
     const scoreVoice = (v) => {
-      const n = (v.name || '').toLowerCase();
-      const l = (v.lang || '').toLowerCase();
+      const n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+      const l = (v.lang || '').replace(/_/g, '-').toLowerCase();
       let s = 0;
-      if (/natural|neural|premium|enhanced|siri/.test(n)) s += 110;
-      if (/google us english|google uk english female|samantha|ava|zoe|aria|jenny|allison|serena|karen|moira|daniel|guy/.test(n)) s += 85;
-      if (l.startsWith('en-us') || l.startsWith('en-ph')) s += 35;
-      else if (l.startsWith('en-gb') || l.startsWith('en-au')) s += 25;
-      if (!v.localService && /google|microsoft/.test(n)) s += 20;
-      if (/espeak|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|fred|ralph|junior/.test(n)) s -= 120;
+      // 1. Prioritize commanding male voices heavily
+      if (MALE_RE.test(n)) s += 160;
+      if (FEMALE_RE.test(n)) s -= 200;
+      if (NOVELTY_RE.test(n)) s -= 260;
+
+      // 2. Strongly prefer on-device local voices so speech plays INSTANTLY (<80ms, zero cloud lag!)
+      if (v.localService) s += 110;
+
+      // 3. Quality & accent preference strictly inside EN / PH pool
+      if (/natural|neural|premium|enhanced/.test(n)) s += 45;
+      if (ttsState.langMode === 'taglish') {
+        if (l.startsWith('en-ph') || l.startsWith('fil-ph') || l.startsWith('tl-ph')) s += 65;
+        else if (l.startsWith('en-us') || l.startsWith('en-gb')) s += 30;
+      } else {
+        if (l.startsWith('en-us') || l.startsWith('en-gb') || l.startsWith('en-ph')) s += 35;
+        else if (l.startsWith('en-au') || l.startsWith('en-ca')) s += 20;
+      }
       return s;
     };
 
     const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
     const best = sorted[0] || null;
+    ttsState.cachedVoice = best;
     if (best && best.name) {
-      ttsState.voiceName = best.name.replace(/Microsoft |Google |Apple /g, '').split('(')[0].trim() || best.name;
+      const cleanName = best.name.replace(/Microsoft |Google |Apple /g, '').split('(')[0].trim() || 'Male';
+      const tag = ttsState.langMode === 'taglish' ? 'Taglish' : 'EN';
+      ttsState.voiceName = `${cleanName} (${tag})`;
+    } else {
+      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Commanding Male (Taglish)' : 'Commanding Male (EN)';
     }
     return best;
   }
+
+  const TAGLISH_MAP = {
+    'new': 'bagong',
+    'for': 'para sa',
+    'with': 'kasama ang',
+    'without': 'kahit walang',
+    'and': 'at',
+    'every': 'bawat',
+    'kids': 'mga bata',
+    'families': 'mga pamilya',
+    'parents': 'mga magulang',
+    'walk-ins': 'mga walk-in',
+    'investors': 'mga investors',
+    'our': 'ating',
+    'this': 'itong',
+    'four': 'apat na',
+    'from': 'mula sa',
+    'into': 'papuntang',
+    'only': 'lang',
+    'plus': 'at may',
+    'zero': 'walang',
+    'no': 'walang',
+    'why': 'bakit',
+    'how': 'paano',
+    'all': 'lahat ng',
+    'open': 'bukas',
+    'live': 'live na',
+    'fresh': 'bagong',
+    'smart': 'matalinong',
+    'fast': 'mabilis na'
+  };
 
   function normalizeTokenForSpeech(raw) {
     let t = raw.trim();
@@ -2766,9 +2883,17 @@
     t = t.replace(/\bJan[–-]Feb\b/g, 'January to February');
     t = t.replace(/\bDec\b/g, 'December');
     t = t.replace(/\b081[–-]087\b/g, '081 to 087');
-    t = t.replace(/^&$/, 'and');
+    t = t.replace(/^&$/, ttsState.langMode === 'taglish' ? 'at' : 'and');
     t = t.replace(/(\d)[–-](\d)/g, '$1 to $2');
     t = t.replace(/\s+/g, ' ').trim();
+
+    if (ttsState.langMode === 'taglish') {
+      const m = t.match(/^([A-Za-z-]+)([.,!?:;]*)$/);
+      if (m) {
+        const mapped = TAGLISH_MAP[m[1].toLowerCase()];
+        if (mapped) t = mapped + m[2];
+      }
+    }
     return t;
   }
 
@@ -2804,11 +2929,9 @@
     candidates.forEach(el => {
       if (!isElementVisible(el)) return;
       if (el.classList.contains('game-subcard')) {
-        // Only treat compact KPI/metric subcards as single spoken blocks; skip wrapper cards or live simulation counters
         if (el.querySelector('h1, h2, h3, p, input, select, button, table, [id^="sim-"]')) return;
       }
       if (el.querySelector('[id^="sim-"]')) return;
-      // Avoid duplicate nested blocks
       if (raw.some(prev => prev.contains(el) || el.contains(prev))) return;
 
       const txt = (el.textContent || '').trim();
@@ -2907,14 +3030,13 @@
     const progEl = document.getElementById('tts-progress-bar');
     const speedBtn = document.getElementById('tts-speed-btn');
     const allBtn = document.getElementById('tts-alltabs-btn');
+    const langBtn = document.getElementById('tts-lang-btn');
 
     if (dock) dock.classList.toggle('hidden', !ttsState.dockVisible);
     document.body.classList.toggle('tts-dock-open', ttsState.dockVisible);
 
     const playing = ttsState.active && !ttsState.paused;
-    if (hdrBtn) {
-      hdrBtn.style.background = playing ? '#15803D' : '#DE4D33';
-    }
+    if (hdrBtn) hdrBtn.style.background = playing ? '#15803D' : '#DE4D33';
     if (hdrIcon) {
       hdrIcon.innerHTML = playing ? '<span class="tts-eq"><span></span><span></span><span></span></span>' : '🔊';
     }
@@ -2928,11 +3050,17 @@
       eqBox.style.background = playing ? '#DE4D33' : '#567CA2';
       eqBox.innerHTML = playing ? '<span class="tts-eq"><span></span><span></span><span></span></span>' : '🔊';
     }
+    if (langBtn) {
+      const isTag = ttsState.langMode === 'taglish';
+      langBtn.textContent = isTag ? 'Taglish' : 'EN';
+      langBtn.style.background = isTag ? '#DE4D33' : '#F4A5BA';
+      langBtn.style.color = isTag ? '#FFFFFF' : '#1F242D';
+    }
     if (speedBtn) speedBtn.textContent = ttsState.rate.toFixed(ttsState.rate % 1 === 0 ? 1 : 2) + 'x';
     if (allBtn) {
       allBtn.style.background = ttsState.allTabs ? '#567CA2' : '#FFFDF7';
       allBtn.style.color = ttsState.allTabs ? '#FFFDF7' : '#1F242D';
-      allBtn.textContent = ttsState.allTabs ? 'All Tabs' : '1 Tab';
+      allBtn.textContent = ttsState.allTabs ? 'All' : '1 Tab';
     }
 
     const total = Math.max(1, ttsState.blocks.length);
@@ -2957,21 +3085,18 @@
     ttsState.blockIdx++;
 
     if (ttsState.blockIdx < ttsState.blocks.length) {
-      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 200);
+      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 60);
       return;
     }
 
-    // On Tab 5 Single Page Comic mode, smoothly turn to next comic page up to Page 12!
     if (state.activeTab === 'mod5' && state.comicView === 'single' && state.comicPage < COMIC_PAGES.length) {
       setComicPage(state.comicPage + 1, false);
       ttsState.blocks = collectReadableBlocks(document.getElementById('panel-mod5'));
-      // Skip repeating the comic marquee H2 on pages 2..12 so flow stays crisp
       ttsState.blockIdx = ttsState.blocks.length > 1 ? 1 : 0;
-      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 320);
+      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 180);
       return;
     }
 
-    // Auto-advance to the next tab when All Tabs mode is enabled
     if (ttsState.allTabs) {
       const idx = TAB_ORDER.indexOf(state.activeTab);
       if (idx >= 0 && idx < TAB_ORDER.length - 1) {
@@ -2981,12 +3106,11 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         ttsState.blocks = collectReadableBlocks(document.getElementById('panel-' + nextTab));
         ttsState.blockIdx = 0;
-        ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 420);
+        ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 220);
         return;
       }
     }
 
-    // Reached the very end cleanly!
     stopTTS(false);
     const statusEl = document.getElementById('tts-dock-status');
     if (statusEl) statusEl.textContent = 'Finished Reading Pitch Deck!';
@@ -3021,16 +3145,13 @@
       return;
     }
 
-    updateTTSUI();
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
-    highlightWord(ttsState.wordMap[0].widx);
-
     const map = ttsState.wordMap;
+    highlightWord(map[0].widx);
+
     let usedNativeBoundary = false;
     let speechStarted = false;
     let cadenceIdx = 0;
 
-    // Hybrid precision cadence highlighter (fallback when browser/OS omits onboundary or OS TTS engine)
     const runCadenceStep = (autoAdvanceOnFinish) => {
       if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused || usedNativeBoundary) return;
       if (cadenceIdx >= map.length) {
@@ -3039,8 +3160,8 @@
       }
       const entry = map[cadenceIdx];
       highlightWord(entry.widx);
-      const punctPause = /[.!?]$/.test(entry.text) ? 240 : (/[,;:]$/.test(entry.text) ? 130 : 0);
-      const ms = Math.round(((Math.max(2, entry.text.length) * 44) + 115 + punctPause) / ttsState.rate);
+      const punctPause = /[.!?]$/.test(entry.text) ? 220 : (/[,;:]$/.test(entry.text) ? 120 : 0);
+      const ms = Math.round(((Math.max(2, entry.text.length) * 44) + 110 + punctPause) / ttsState.rate);
       cadenceIdx++;
       ttsState.fallbackTimer = setTimeout(() => runCadenceStep(autoAdvanceOnFinish), ms);
     };
@@ -3049,35 +3170,43 @@
     if (!hasSynth) {
       ttsState.voiceName = 'Guided Read-Along';
       updateTTSUI();
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
       runCadenceStep(true);
       return;
     }
 
-    try { window.speechSynthesis.cancel(); } catch (_) {}
+    // Fire speech SYNCHRONOUSLY FIRST (zero unnecessary cancel when idle!) so audio starts right away
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+      try { synth.cancel(); } catch (_) {}
+    }
+
+    const voice = (ttsState.cachedVoice && isAllowedVoiceLang(ttsState.cachedVoice.lang, ttsState.langMode))
+      ? ttsState.cachedVoice
+      : pickCommandingMaleVoice();
+
     const utter = new SpeechSynthesisUtterance(spokenStr);
-    const voice = pickSmoothVoice();
-    if (voice) {
+    if (voice && isAllowedVoiceLang(voice.lang, ttsState.langMode)) {
       utter.voice = voice;
-      utter.lang = voice.lang || 'en-US';
+      utter.lang = voice.lang.replace(/_/g, '-');
     } else {
-      utter.lang = 'en-US';
+      // Strictly lock to English / PH English if OS voice list is still loading — NEVER foreign language!
+      utter.lang = ttsState.langMode === 'taglish' ? 'en-PH' : 'en-US';
     }
     utter.rate = ttsState.rate;
-    utter.pitch = 1.0;
+    utter.pitch = 0.86;   // Deep, commanding male presence
     utter.volume = 1.0;
-    updateTTSUI();
 
     utter.onstart = () => {
       if (myRunId !== ttsState.runId) return;
       speechStarted = true;
       if (ttsState.watchdogTimer) { clearTimeout(ttsState.watchdogTimer); ttsState.watchdogTimer = null; }
-      // Start gentle fallback cadence only if onboundary doesn't fire within 340ms
       ttsState.fallbackTimer = setTimeout(() => {
         if (!usedNativeBoundary && myRunId === ttsState.runId && ttsState.active && !ttsState.paused) {
           cadenceIdx = 1;
           runCadenceStep(false);
         }
-      }, 340);
+      }, 280);
     };
 
     utter.onboundary = (e) => {
@@ -3111,29 +3240,35 @@
       runCadenceStep(true);
     };
 
-    // Watchdog: if headless/device speech engine never fires onstart within 700ms, smoothly run guided read-along highlight
-    ttsState.watchdogTimer = setTimeout(() => {
-      if (!speechStarted && myRunId === ttsState.runId && ttsState.active && !ttsState.paused) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-        ttsState.voiceName = 'Guided Read-Along';
-        updateTTSUI();
-        cadenceIdx = 0;
-        runCadenceStep(true);
-      }
-    }, 700);
-
+    // Start speaking immediately inside the user click stack, BEFORE layout scroll!
     try {
-      window.speechSynthesis.speak(utter);
+      synth.speak(utter);
+      if (synth.paused) synth.resume();
     } catch (_) {
       clearTTSTimers();
       ttsState.voiceName = 'Guided Read-Along';
       updateTTSUI();
       runCadenceStep(true);
+      return;
     }
+
+    // Update UI & scroll right after speak() is queued so zero latency is added
+    updateTTSUI();
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+
+    // Safe fallback watchdog only if browser genuinely has zero OS speech engine
+    ttsState.watchdogTimer = setTimeout(() => {
+      if (!speechStarted && !synth.speaking && myRunId === ttsState.runId && ttsState.active && !ttsState.paused) {
+        try { synth.cancel(); } catch (_) {}
+        ttsState.voiceName = 'Guided Read-Along';
+        updateTTSUI();
+        cadenceIdx = 0;
+        runCadenceStep(true);
+      }
+    }, 1600);
   }
 
   function startTTS(fromIndex) {
-    // Pause top video so audio tracks never clash
     const vid = document.getElementById('blueprint-video');
     if (vid && !vid.paused) vid.pause();
 
@@ -3152,7 +3287,6 @@
     ttsState.active = true;
     ttsState.paused = false;
     ttsState.dockVisible = true;
-    updateTTSUI();
     speakCurrentBlock(ttsState.runId);
   }
 
@@ -3192,6 +3326,16 @@
       startTTS(ttsState.blockIdx);
     } else {
       startTTS(0);
+    }
+  }
+
+  function toggleTTSLang() {
+    ttsState.langMode = ttsState.langMode === 'en' ? 'taglish' : 'en';
+    ttsState.cachedVoice = null;
+    pickCommandingMaleVoice();
+    updateTTSUI();
+    if (ttsState.active && !ttsState.paused) {
+      startTTS(ttsState.blockIdx);
     }
   }
 
@@ -3235,10 +3379,13 @@
     setComicPage(1, false);
     initComicInteractions();
 
-    // Warm up smooth natural speech voices
+    // Pre-cache commanding male English/Taglish voice immediately for zero-lag playback
     if ('speechSynthesis' in window) {
-      pickSmoothVoice();
-      window.speechSynthesis.onvoiceschanged = () => { pickSmoothVoice(); updateTTSUI(); };
+      pickCommandingMaleVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickCommandingMaleVoice();
+        updateTTSUI();
+      };
     }
 
     // Auto-pause voice narrator if user plays the 5:47 concept film
