@@ -280,61 +280,61 @@
   <!-- MOBILE-FIRST OINK & MOO BARN-BLUE HEADER & INVESTOR NAVIGATION        -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40" style="background-color:#567CA2;">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
-      <div class="flex items-center justify-between gap-1.5 sm:gap-3">
+    <div class="max-w-7xl mx-auto px-2 sm:px-5 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
+      <div class="flex items-center justify-between gap-1 sm:gap-2">
         <!-- Official Cropped Logo -->
-        <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+        <div class="flex items-center gap-2 min-w-0 shrink-0">
           <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
-               class="h-9 sm:h-12 md:h-14 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
+               class="h-7 sm:h-11 md:h-12 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
           <div class="hidden lg:block min-w-0">
-            <div class="text-xs font-bold uppercase tracking-wider" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
-            <div class="text-xs font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • Level 4 Midtown Wing (Unit 081–087, 363.78 m²)</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
+            <div class="text-[11px] font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • L4 Midtown (Unit 081–087, 363.78 m²)</div>
           </div>
         </div>
 
         <!-- Mobile-First Investor HUD Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
           <!-- Live Moving Oink vs Moo Battle Pill (Always Visible & Animated!) -->
-          <div class="game-pill flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] sm:text-xs shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — moves automatically as guests order!">
+          <div class="game-pill flex items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — moves automatically as guests order!">
             <span class="hidden sm:inline-block w-2 h-2 rounded-full live-dot shrink-0" style="background:#16A34A;" aria-hidden="true"></span>
             <button id="hdr-oink-btn" type="button" onclick="voteTeam('oink', event)" title="Tap to cheer Team Oink!"
               class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
-              <img src="assets/oink-badge.png" alt="Team Oink" class="w-5 h-5 sm:w-6 sm:h-6 aspect-square object-contain" />
+              <img src="assets/oink-badge.png" alt="Team Oink" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
               <span class="font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
             </button>
-            <div class="w-9 sm:w-14 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
+            <div class="w-6 sm:w-12 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
               <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
               <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
             </div>
             <button id="hdr-moo-btn" type="button" onclick="voteTeam('moo', event)" title="Tap to cheer Team Moo!"
               class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
               <span class="font-bold font-display tabular-nums" style="color:#567CA2;"><span id="hdr-moo-pct">48%</span></span>
-              <img src="assets/moo-badge.png" alt="Team Moo" class="w-5 h-5 sm:w-6 sm:h-6 aspect-square object-contain" />
+              <img src="assets/moo-badge.png" alt="Team Moo" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
             </button>
           </div>
 
           <!-- Active Scenario Monthly Target Pill (Desktop) -->
-          <button type="button" onclick="switchTab('mod3')" class="game-pill hidden xl:flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Jump to Financial Projections">
-            <span class="font-semibold text-[#546072]">Monthly Target:</span>
+          <button type="button" onclick="switchTab('mod3')" class="game-pill hidden xl:flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Jump to Financial Projections">
+            <span class="font-semibold text-[#546072]">Target:</span>
             <span id="hdr-rev" class="font-bold font-mono tabular-nums">₱3,457,930</span>
-            <span id="hdr-scen-badge" class="px-1.5 py-0.5 rounded-full text-xs font-bold" style="background:#F7CA44;color:#1F242D;">Conservative</span>
+            <span id="hdr-scen-badge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#F7CA44;color:#1F242D;">Conservative</span>
           </button>
 
           <!-- Smooth Voice Read-Aloud Button (Word-by-Word Highlighting) -->
           <button id="tts-hdr-btn" type="button" onclick="toggleTTS()"
-            class="game-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 shrink-0 text-white"
+            class="game-btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 shrink-0 text-white"
             style="background:#DE4D33;" title="Read this pitch aloud with word-by-word highlighting">
             <span id="tts-hdr-icon">🔊</span>
             <span id="tts-hdr-label">Listen</span>
           </button>
 
           <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
-            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
+            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
             <span class="sm:hidden">🔔</span><span class="hidden sm:inline">SFX: ON</span>
           </button>
           <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
-            class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
-            <span class="sm:hidden">🌙</span><span class="hidden sm:inline">Night Mode</span>
+            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
+            <span class="sm:hidden">🌙</span><span class="hidden sm:inline">🌙 Night</span>
           </button>
         </div>
       </div>
@@ -406,7 +406,7 @@
                 Your browser does not support embedded MP4 playback. You can download the video using the button above.
               </video>
             </div>
-            <!-- Compact Speed + Chapter Jump Strip (Touch-Scrollable on Mobile) -->
+            <!-- Compact Speed + Chapter Jump Strip (Touch-Scrollable on Mobile, Wrapped on Desktop) -->
             <div class="p-2.5 sm:p-3 space-y-2 border-t-2 border-[#1F242D] bg-[var(--bg-subtle)] tts-skip">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 text-[11px]">
@@ -418,7 +418,7 @@
                 </div>
                 <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Tap a chapter to jump:</span>
               </div>
-              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px]">
+              <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5 text-[11px]">
                 <button type="button" onclick="seekBlueprintVideo(0)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">0:00</span> Hook</button>
                 <button type="button" onclick="seekBlueprintVideo(45)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">0:45</span> 363 m² Park</button>
                 <button type="button" onclick="seekBlueprintVideo(75)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">1:15</span> Robinsons Site</button>
@@ -1474,8 +1474,8 @@
     const btn = document.getElementById('theme-toggle-btn');
     if (btn) {
       btn.innerHTML = isDark
-        ? '<span class="sm:hidden">☀️</span><span class="hidden sm:inline">Day Mode</span>'
-        : '<span class="sm:hidden">🌙</span><span class="hidden sm:inline">Night Mode</span>';
+        ? '<span class="sm:hidden">☀️</span><span class="hidden sm:inline">☀️ Day</span>'
+        : '<span class="sm:hidden">🌙</span><span class="hidden sm:inline">🌙 Night</span>';
     }
     try { localStorage.setItem('oink_moo_inv_theme', isDark ? 'dark' : 'light'); } catch (_) {}
     window.dispatchEvent(new Event('themechange'));
