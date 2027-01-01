@@ -302,10 +302,14 @@
   <header class="sticky top-0 z-40" style="background-color:#567CA2;">
     <div class="max-w-7xl mx-auto px-2 sm:px-5 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
       <div class="flex items-center justify-between gap-1 sm:gap-2">
-        <!-- Official Cropped Logo -->
+        <!-- Official Cropped Logo (Tap for Full-Screen Logo Showcase) -->
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-          <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
-               class="h-[22px] sm:h-11 md:h-12 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
+          <button id="hdr-logo-btn" type="button" onclick="openLogoFullscreen()"
+                  class="cursor-pointer shrink-0 transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none rounded-lg"
+                  title="Tap to view Oink & Moo logo full screen" aria-label="View Oink & Moo logo full screen">
+            <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
+                 class="h-[22px] sm:h-11 md:h-12 w-auto object-contain block drop-shadow-sm select-none" />
+          </button>
           <div class="hidden lg:block min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
             <div class="text-[11px] font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • L4 Midtown (Unit 081–087, 363.78 m²)</div>
@@ -1224,16 +1228,20 @@
 
         <!-- RIGHT: SUNNY SIDE BRUNCH — QUARTERLY ROTATING TOY MENU (SLIDES 6–8) -->
         <div class="lg:col-span-6 game-card overflow-hidden flex flex-col">
-          <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="color:#1F242D;">
+          <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2" style="color:#1F242D;">
             <div>
               <div class="text-xs font-bold uppercase tracking-wider" style="color:#9A3412;">Slides 6–8 • Built-In Repeat Visits</div>
               <h3 class="text-base font-bold">A New Toy Menu Every Quarter</h3>
             </div>
-            <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Modular Lift-Off Yellow Counter Architecture (Slide 7)')"
-              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Lift-Off Spec ↗</button>
+            <div class="flex items-center gap-1.5 tts-skip">
+              <button type="button" onclick="openKitchenFullscreen()"
+                class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:#DE4D33;">⛶ Full Screen</button>
+              <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Modular Lift-Off Yellow Counter Architecture (Slide 7)')"
+                class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Lift-Off Spec ↗</button>
+            </div>
           </div>
 
-          <div class="p-4 space-y-4 flex-1">
+          <div class="p-4 space-y-3.5 flex-1">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button type="button" onclick="setKitchenModule('pancake')" data-kmod="pancake" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q1 Pancake</button>
               <button type="button" onclick="setKitchenModule('icecream')" data-kmod="icecream" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q2 Ice Cream</button>
@@ -1241,22 +1249,36 @@
               <button type="button" onclick="setKitchenModule('christmas')" data-kmod="christmas" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q4 Cookie</button>
             </div>
 
-            <!-- Unstretched Official Quarterly Scene + Playable Show Demo -->
-            <div id="kitchen-stage-box" onclick="triggerKitchenAction(event)"
-                 class="relative rounded-2xl overflow-hidden border-2 border-[#1F242D] cursor-pointer select-none group"
-                 style="box-shadow:0 4px 0 #1F242D;">
-              <img id="kitchen-scene-img" src="assets/mod-pancake.jpg" alt="Sunny Side Brunch Seasonal Module" class="img-natural transition-transform duration-300 group-hover:scale-[1.015]" />
-              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-                <span id="kitchen-sign" class="game-pill px-3 py-1 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Q1 • Pancake Kitchen</span>
-                <span id="kitchen-status" class="game-pill px-3 py-1 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Tap Scene to Demo!</span>
+            <!-- Unobstructed Top Stage Info Strip (Zero overlays on faces!) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 tts-skip">
+              <span id="kitchen-sign" class="game-pill px-3 py-1 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Q1 • Pancake Kitchen</span>
+              <div class="flex items-center gap-1.5">
+                <span id="kitchen-status" class="game-pill px-2.5 py-1 text-[11px] sm:text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Tap Action Button!</span>
+                <button type="button" onclick="openKitchenFullscreen()" aria-label="Open Slides 6 to 8 in full screen"
+                  class="game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-[#567CA2] text-white" title="Open Full Screen (unobstructed faces)">
+                  ⛶ Full Screen
+                </button>
               </div>
-              <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-[#1F242D]/80 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-3 pointer-events-none">
-                <span class="text-xs font-bold text-[#F7CA44] shrink-0">GUEST SHOW</span>
-                <div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden border border-white/40">
-                  <div id="kitchen-meter-bar" class="h-full transition-all duration-300" style="width:0%;background:#F7CA44;"></div>
-                </div>
-                <span id="kitchen-stars" class="text-xs font-bold text-[#F7CA44] shrink-0">☆☆☆</span>
+            </div>
+
+            <!-- 100% Unobstructed Quarterly Scene Image + Action Video Stage (Zero text over faces!) -->
+            <div id="kitchen-stage-box" onclick="openKitchenFullscreen()"
+                 class="relative rounded-2xl overflow-hidden border-2 border-[#1F242D] cursor-zoom-in select-none bg-[#1F242D]"
+                 style="box-shadow:0 4px 0 #1F242D;" title="Tap to open full-screen interactive Toy Kitchen">
+              <img id="kitchen-scene-img" src="assets/mod-pancake.jpg" alt="Sunny Side Brunch Seasonal Module" class="img-natural block w-full h-auto" />
+              <video id="kitchen-scene-video"
+                     class="hidden absolute inset-0 w-full h-full object-contain bg-[#1F242D] pointer-events-none"
+                     playsinline muted preload="none"></video>
+            </div>
+
+            <!-- Unobstructed Bottom Show Progress Bar (Placed below the image!) -->
+            <div class="bg-[#1F242D] rounded-xl px-3 py-2 flex items-center gap-2.5 border-2 border-[#1F242D] tts-skip">
+              <span class="text-[11px] font-bold text-[#F7CA44] shrink-0">GUEST SHOW</span>
+              <div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden border border-white/40">
+                <div id="kitchen-meter-bar" class="h-full transition-all duration-300" style="width:0%;background:#F7CA44;"></div>
               </div>
+              <span id="kitchen-pop-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F4A5BA] text-[#1F242D] shrink-0"></span>
+              <span id="kitchen-stars" class="text-xs font-bold text-[#F7CA44] shrink-0">☆☆☆</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -1563,6 +1585,100 @@
     </div>
   </div>
 
+  <!-- FULL-SCREEN OINK & MOO LOGO SHOWCASE (TAPPING HEADER LOGO) -->
+  <div id="logo-fullscreen" onclick="closeLogoFullscreen()"
+       role="dialog" aria-modal="true" aria-label="Oink & Moo Full-Screen Logo"
+       class="fixed inset-0 hidden flex-col select-none overflow-hidden"
+       style="display:none;z-index:95;height:100vh;height:100dvh;width:100vw;background:radial-gradient(circle at 50% 44%, #6F95BC 0%, #567CA2 52%, #2B425B 100%);">
+    <div class="diner-stripe shrink-0"></div>
+    <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
+      <span class="game-pill px-3 py-1 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Robinsons Manila • Flagship Concept</span>
+      <button type="button" onclick="event.stopPropagation(); closeLogoFullscreen()" aria-label="Close full-screen logo"
+        class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">
+        ✕ Close
+      </button>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center px-6 py-4 gap-6 text-center">
+      <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
+           onclick="event.stopPropagation()"
+           class="max-w-[90vw] sm:max-w-[720px] max-h-[58vh] w-auto h-auto object-contain anim-pop select-none"
+           style="filter:drop-shadow(0 14px 28px rgba(15,23,42,0.4));" />
+      <div class="flex items-center justify-center gap-3 sm:gap-4" onclick="event.stopPropagation()">
+        <img src="assets/oink-badge.png" alt="Oink" class="w-11 h-11 sm:w-14 sm:h-14 aspect-square object-contain badge-wiggle" />
+        <div class="game-pill px-4 py-1.5 text-xs sm:text-sm font-bold font-display bg-[#FFFDF7]" style="color:#1F242D;">
+          Playtime, Served Sunny Side Up
+        </div>
+        <img src="assets/moo-badge.png" alt="Moo" class="w-11 h-11 sm:w-14 sm:h-14 aspect-square object-contain badge-wiggle" />
+      </div>
+      <div class="text-xs font-medium text-[#E2EEF9]/90">Tap anywhere or press Close to return</div>
+    </div>
+    <div class="diner-stripe shrink-0"></div>
+  </div>
+
+  <!-- FULL-SCREEN UNOBSTRUCTED SLIDES 6–8 TOY KITCHEN THEATER (ZERO OVERLAYS ON FACES!) -->
+  <div id="kitchen-fullscreen"
+       role="dialog" aria-modal="true" aria-label="Full-Screen Sunny Side Brunch Toy Kitchen"
+       class="fixed inset-0 hidden flex-col bg-[#0B101A] text-[#FAF5E4] select-none overflow-hidden"
+       style="display:none;z-index:92;height:100vh;height:100dvh;width:100vw;">
+    <!-- Top Bar: Quarter Switcher + Fit Tall + Close -->
+    <div class="px-3 sm:px-5 py-2.5 border-b border-white/15 bg-[#0B101A]/95 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="kfs-sign" class="game-pill px-2.5 py-0.5 text-[11px] sm:text-xs font-bold bg-[#F7CA44] shrink-0" style="color:#1F242D;">Q1 • Pancake Kitchen</span>
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="setKitchenModule('pancake')" data-kfmod="pancake" class="kfmod-btn game-btn px-2 py-1 rounded-lg text-[11px] font-bold shrink-0">Q1</button>
+          <button type="button" onclick="setKitchenModule('icecream')" data-kfmod="icecream" class="kfmod-btn game-btn px-2 py-1 rounded-lg text-[11px] font-bold shrink-0">Q2</button>
+          <button type="button" onclick="setKitchenModule('pumpkin')" data-kfmod="pumpkin" class="kfmod-btn game-btn px-2 py-1 rounded-lg text-[11px] font-bold shrink-0">Q3</button>
+          <button type="button" onclick="setKitchenModule('christmas')" data-kfmod="christmas" class="kfmod-btn game-btn px-2 py-1 rounded-lg text-[11px] font-bold shrink-0">Q4</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="kfs-rotate-btn" type="button" onclick="toggleKitchenFullscreenRotate()"
+          class="game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold" style="background:#F7CA44;color:#1F242D;"
+          title="Rotate 90° to fill tall portrait screens">
+          ↻ Fit Tall
+        </button>
+        <button type="button" onclick="closeKitchenFullscreen()" aria-label="Close full-screen Toy Kitchen"
+          class="game-btn px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Stage: 100% Unobstructed Scene Image + Live Action Video (Zero Overlays on Faces!) -->
+    <div id="kfs-stage" class="flex-1 relative flex items-center justify-center overflow-hidden bg-[#0B101A]">
+      <div id="kfs-media-wrap" class="relative flex items-center justify-center overflow-hidden bg-[#0B101A]">
+        <img id="kfs-img" src="assets/mod-pancake.jpg" alt="Sunny Side Brunch Full-Screen Scene"
+             draggable="false"
+             class="w-full h-full object-contain block pointer-events-none select-none" />
+        <video id="kfs-video"
+               class="hidden absolute inset-0 w-full h-full object-contain bg-[#0B101A] pointer-events-none"
+               playsinline muted preload="none"></video>
+      </div>
+    </div>
+
+    <!-- Bottom Bar: Unobstructed Progress Meter + Interactive Action Buttons -->
+    <div class="px-3 sm:px-5 pt-2.5 pb-3 border-t border-white/15 bg-[#0B101A]/95 space-y-2.5 shrink-0">
+      <div class="max-w-3xl mx-auto flex items-center gap-2.5">
+        <span class="text-[11px] font-bold text-[#F7CA44] shrink-0">SHOW</span>
+        <div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden border border-white/35">
+          <div id="kfs-meter-bar" class="h-full transition-all duration-300" style="width:0%;background:#F7CA44;"></div>
+        </div>
+        <span id="kfs-status" class="text-[11px] sm:text-xs font-bold text-[#F4A5BA] truncate max-w-[180px] sm:max-w-none">Press button to watch live!</span>
+        <span id="kfs-stars" class="text-xs font-bold text-[#F7CA44] shrink-0">☆☆☆</span>
+      </div>
+      <div class="max-w-xl mx-auto grid grid-cols-2 gap-2">
+        <button id="kfs-action-btn" type="button" onclick="triggerKitchenAction(event)"
+          class="game-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-white" style="background:#DE4D33;">
+          Flip Piggy Pancake! 🥞
+        </button>
+        <button id="kfs-bell-btn" type="button" onclick="ringOrderBell(event)"
+          class="game-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5" style="background:#F7CA44;color:#1F242D;">
+          <span id="kfs-bell-icon" class="inline-block">🔔</span> Ring Bell &amp; Pack!
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Persistent Audio Elements: Funny Pig BGM + Studio Voice Narrator -->
   <audio id="bgm-audio" src="assets/funny-pig.mp3" loop preload="auto" playsinline></audio>
   <audio id="tts-audio" preload="auto" playsinline></audio>
@@ -1609,6 +1725,22 @@
   }
   function closeLightbox() {
     document.getElementById('lightbox-modal').classList.add('hidden');
+  }
+
+  function openLogoFullscreen() {
+    playSFX('pop');
+    const fs = document.getElementById('logo-fullscreen');
+    if (!fs) return;
+    fs.classList.remove('hidden');
+    fs.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLogoFullscreen() {
+    const fs = document.getElementById('logo-fullscreen');
+    if (!fs || fs.style.display === 'none') return;
+    fs.classList.add('hidden');
+    fs.style.display = 'none';
+    if (!comicFS.open && !kitchenFS.open) document.body.style.overflow = '';
   }
 
   function applyTheme(mode) {
@@ -2802,60 +2934,246 @@
   }
 
   const KITCHEN_MODS = {
-    pancake:   { img: 'assets/mod-pancake.jpg',   sign: 'Q1 • Pancake Kitchen',       btn: 'Flip Piggy Pancake! 🥞',     popText: ['FLIP! 🥞', 'SIZZLE! ✨', 'GOLDEN STACK! ★★★'],
+    pancake:   { img: 'assets/mod-pancake.jpg',   video: 'assets/kitchen/pancake.mp4',   videoReady: false, ratio: 1088 / 535,
+                 sign: 'Q1 • Pancake Kitchen',       btn: 'Flip Piggy Pancake! 🥞',     popText: ['FLIP! 🥞', 'SIZZLE! ✨', 'GOLDEN STACK! ★★★'],
                  note: '<strong class="text-[var(--foreground)]">Pancake Kitchen (Q1):</strong> Kids flip a piggy pancake squishy on a toy griddle. Their stack comes with a sealed jar of syrup-inspired play slime in a branded takeout box.' },
-    icecream:  { img: 'assets/mod-icecream.jpg',  sign: 'Q2 • Ice Cream Parlour',     btn: 'Pull Lever & Swirl! 🍦',     popText: ['SWIRL! 🍦', 'DUAL SLIME! 💖', 'CONE READY! ★★★'],
+    icecream:  { img: 'assets/mod-icecream.jpg',  video: 'assets/kitchen/icecream.mp4',  videoReady: false, ratio: 1088 / 535,
+                 sign: 'Q2 • Ice Cream Parlour',     btn: 'Pull Lever & Swirl! 🍦',     popText: ['SWIRL! 🍦', 'DUAL SLIME! 💖', 'CONE READY! ★★★'],
                  note: '<strong class="text-[var(--foreground)]">Ice Cream Parlour (Q2):</strong> Kids pick two colors. The chef swirls the slime into a jar and packs it with a squishy of Moo in a waffle cone.' },
-    pumpkin:   { img: 'assets/mod-pumpkin.jpg',   sign: 'Q3 • Pumpkin Potion Lab',    btn: 'Crank Magic Cauldron! 🎃',   popText: ['BUBBLE! 🫧', 'CRANK! 🌙', 'PUMPKIN OINK! ★★★'],
+    pumpkin:   { img: 'assets/mod-pumpkin.jpg',   video: 'assets/kitchen/pumpkin.mp4',   videoReady: false, ratio: 1088 / 536,
+                 sign: 'Q3 • Pumpkin Potion Lab',    btn: 'Crank Magic Cauldron! 🎃',   popText: ['BUBBLE! 🫧', 'CRANK! 🌙', 'PUMPKIN OINK! ★★★'],
                  note: '<strong class="text-[var(--foreground)]">Pumpkin Potion Lab (Q3):</strong> Kids turn a crank on the cauldron to reveal Pumpkin Oink. The Halloween box pairs the squishy with purple and green slime.' },
-    christmas: { img: 'assets/mod-christmas.jpg', sign: 'Q4 • Christmas Cookie Oven', btn: 'Slide Out Star Cookie! ⭐',  popText: ['WARM GLOW! ✨', 'SLIDE TRAY! 🍪', 'STAR COOKIE! ★★★'],
+    christmas: { img: 'assets/mod-christmas.jpg', video: 'assets/kitchen/christmas.mp4', videoReady: false, ratio: 1088 / 537,
+                 sign: 'Q4 • Christmas Cookie Oven', btn: 'Slide Out Star Cookie! ⭐',  popText: ['WARM GLOW! ✨', 'SLIDE TRAY! 🍪', 'STAR COOKIE! ★★★'],
                  note: '<strong class="text-[var(--foreground)]">Christmas Cookie Factory (Q4):</strong> Kids slide a star squishy out of a light-up gingerbread oven and write a name on the holiday gift tag.' }
   };
+
+  const kitchenFS = { open: false, rotated: false };
+
+  function stopKitchenVideos() {
+    ['kitchen-scene-video', 'kfs-video'].forEach(id => {
+      const v = document.getElementById(id);
+      if (!v) return;
+      try { v.pause(); v.currentTime = 0; } catch (_) {}
+      v.classList.add('hidden');
+    });
+  }
+
+  function playKitchenActionVideo(mod) {
+    const cfg = KITCHEN_MODS[mod];
+    if (!cfg || !cfg.videoReady || !cfg.video) return false;
+    const vidId = kitchenFS.open ? 'kfs-video' : 'kitchen-scene-video';
+    const otherId = kitchenFS.open ? 'kitchen-scene-video' : 'kfs-video';
+    const other = document.getElementById(otherId);
+    if (other) { try { other.pause(); } catch (_) {} other.classList.add('hidden'); }
+
+    const v = document.getElementById(vidId);
+    if (!v) return false;
+    const srcUrl = cfg.video + '?v=1';
+    if (v.dataset.src !== srcUrl) {
+      v.src = srcUrl;
+      v.dataset.src = srcUrl;
+      v.poster = cfg.img;
+    }
+    v.classList.remove('hidden');
+    v.onended = () => {
+      // Hold final celebratory moment briefly, then smoothly reveal poster frame ready for replay
+      setTimeout(() => {
+        if (v.ended) v.classList.add('hidden');
+      }, 900);
+    };
+    v.onerror = () => { v.classList.add('hidden'); };
+    try {
+      v.currentTime = 0;
+      const pr = v.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => v.classList.add('hidden'));
+      return true;
+    } catch (_) {
+      v.classList.add('hidden');
+      return false;
+    }
+  }
+
+  function applyKitchenFullscreenLayout() {
+    const stage = document.getElementById('kfs-stage');
+    const wrap = document.getElementById('kfs-media-wrap');
+    if (!stage || !wrap || !kitchenFS.open) return;
+    const cfg = KITCHEN_MODS[state.kitchenModule] || KITCHEN_MODS.pancake;
+    const ratio = cfg.ratio || (1088 / 535);
+    const sw = Math.max(200, stage.clientWidth - 16);
+    const sh = Math.max(160, stage.clientHeight - 16);
+    if (!kitchenFS.rotated) {
+      let w = sw;
+      let h = w / ratio;
+      if (h > sh) { h = sh; w = h * ratio; }
+      wrap.style.maxWidth = '100%';
+      wrap.style.maxHeight = '100%';
+      wrap.style.width = Math.round(w) + 'px';
+      wrap.style.height = Math.round(h) + 'px';
+      wrap.style.transform = '';
+    } else {
+      let w = sh;
+      let h = w / ratio;
+      if (h > sw) { h = sw; w = h * ratio; }
+      wrap.style.maxWidth = 'none';
+      wrap.style.maxHeight = 'none';
+      wrap.style.width = Math.round(w) + 'px';
+      wrap.style.height = Math.round(h) + 'px';
+      wrap.style.transform = 'rotate(90deg)';
+    }
+  }
+
+  function openKitchenFullscreen() {
+    playSFX('pop');
+    const fs = document.getElementById('kitchen-fullscreen');
+    if (!fs) return;
+    stopKitchenVideos();
+    kitchenFS.open = true;
+    kitchenFS.rotated = false;
+    const rotBtn = document.getElementById('kfs-rotate-btn');
+    if (rotBtn) {
+      rotBtn.textContent = '↻ Fit Tall';
+      rotBtn.style.background = '#F7CA44';
+      rotBtn.style.color = '#1F242D';
+    }
+    fs.classList.remove('hidden');
+    fs.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => applyKitchenFullscreenLayout());
+  }
+
+  function closeKitchenFullscreen() {
+    if (!kitchenFS.open) return;
+    kitchenFS.open = false;
+    stopKitchenVideos();
+    const fs = document.getElementById('kitchen-fullscreen');
+    if (fs) {
+      fs.classList.add('hidden');
+      fs.style.display = 'none';
+    }
+    const logoFs = document.getElementById('logo-fullscreen');
+    const logoOpen = logoFs && logoFs.style.display !== 'none';
+    if (!comicFS.open && !logoOpen) document.body.style.overflow = '';
+  }
+
+  function toggleKitchenFullscreenRotate() {
+    playSFX('pop');
+    kitchenFS.rotated = !kitchenFS.rotated;
+    const btn = document.getElementById('kfs-rotate-btn');
+    if (btn) {
+      btn.textContent = kitchenFS.rotated ? '↺ Upright' : '↻ Fit Tall';
+      btn.style.background = kitchenFS.rotated ? '#DE4D33' : '#F7CA44';
+      btn.style.color = kitchenFS.rotated ? '#FFFFFF' : '#1F242D';
+    }
+    applyKitchenFullscreenLayout();
+  }
 
   function setKitchenModule(mod) {
     state.kitchenModule = mod;
     state.kitchenCount = 0;
+    stopKitchenVideos();
     const cfg = KITCHEN_MODS[mod];
-    document.getElementById('kitchen-scene-img').src = cfg.img;
-    document.getElementById('kitchen-sign').textContent = cfg.sign;
-    document.getElementById('kitchen-action-btn').textContent = cfg.btn;
-    document.getElementById('kitchen-note').innerHTML = cfg.note;
-    document.getElementById('kitchen-status').textContent = 'Tap Scene to Demo!';
-    document.getElementById('kitchen-meter-bar').style.width = '0%';
-    document.getElementById('kitchen-stars').textContent = '☆☆☆';
+    const inlineImg = document.getElementById('kitchen-scene-img');
+    const fsImg = document.getElementById('kfs-img');
+    if (inlineImg) inlineImg.src = cfg.img;
+    if (fsImg) fsImg.src = cfg.img;
+
+    const signEl = document.getElementById('kitchen-sign');
+    const fsSignEl = document.getElementById('kfs-sign');
+    if (signEl) signEl.textContent = cfg.sign;
+    if (fsSignEl) fsSignEl.textContent = cfg.sign;
+
+    const btnEl = document.getElementById('kitchen-action-btn');
+    const fsBtnEl = document.getElementById('kfs-action-btn');
+    if (btnEl) btnEl.textContent = cfg.btn;
+    if (fsBtnEl) fsBtnEl.textContent = cfg.btn;
+
+    const noteEl = document.getElementById('kitchen-note');
+    if (noteEl) noteEl.innerHTML = cfg.note;
+
+    const popBadge = document.getElementById('kitchen-pop-badge');
+    if (popBadge) { popBadge.textContent = ''; popBadge.classList.add('hidden'); }
+
+    ['kitchen-status', 'kfs-status'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = cfg.videoReady ? 'Press button to watch live!' : 'Tap Action Button!';
+    });
+    ['kitchen-meter-bar', 'kfs-meter-bar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.width = '0%';
+    });
+    ['kitchen-stars', 'kfs-stars'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '☆☆☆';
+    });
+
     document.querySelectorAll('.kmod-btn').forEach(b => {
       const act = b.dataset.kmod === mod;
       b.style.background = act ? '#DE4D33' : 'var(--content)';
       b.style.color = act ? '#FFFFFF' : 'var(--foreground)';
     });
+    document.querySelectorAll('.kfmod-btn').forEach(b => {
+      const act = b.dataset.kfmod === mod;
+      b.style.background = act ? '#DE4D33' : '#FFFDF7';
+      b.style.color = act ? '#FFFFFF' : '#1F242D';
+    });
+    if (kitchenFS.open) applyKitchenFullscreenLayout();
   }
 
   function triggerKitchenAction(evt) {
     state.kitchenCount++;
     playSFX('flip');
     const cfg = KITCHEN_MODS[state.kitchenModule];
-    const box = document.getElementById('kitchen-stage-box');
-    box.classList.remove('anim-stage-bounce'); void box.offsetWidth; box.classList.add('anim-stage-bounce');
+    const playedVideo = playKitchenActionVideo(state.kitchenModule);
+
+    if (!playedVideo) {
+      const targetBox = document.getElementById(kitchenFS.open ? 'kfs-media-wrap' : 'kitchen-stage-box');
+      if (targetBox) {
+        targetBox.classList.remove('anim-stage-bounce');
+        void targetBox.offsetWidth;
+        targetBox.classList.add('anim-stage-bounce');
+      }
+    }
 
     const capped = Math.min(3, state.kitchenCount);
-    document.getElementById('kitchen-meter-bar').style.width = Math.round((capped / 3) * 100) + '%';
-    document.getElementById('kitchen-stars').textContent = '★'.repeat(capped) + '☆'.repeat(3 - capped);
-    document.getElementById('kitchen-status').textContent = capped >= 3 ? 'Ready! Ring the Bell! 🔔' : `Step ${capped}/3 — Keep Playing!`;
+    const popLabel = cfg.popText[Math.min(2, state.kitchenCount - 1)];
+    const statusText = capped >= 3 ? `${popLabel} • Ring the Bell! 🔔` : `${popLabel} (${capped}/3)`;
+    ['kitchen-meter-bar', 'kfs-meter-bar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.width = Math.round((capped / 3) * 100) + '%';
+    });
+    ['kitchen-stars', 'kfs-stars'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '★'.repeat(capped) + '☆'.repeat(3 - capped);
+    });
+    ['kitchen-status', 'kfs-status'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = statusText;
+    });
 
-    const floater = document.createElement('div');
-    floater.className = 'kitchen-floater';
-    floater.textContent = cfg.popText[Math.min(2, state.kitchenCount - 1)];
-    box.appendChild(floater);
-    setTimeout(() => floater.remove(), 960);
+    // Show celebratory action pill cleanly in the bar BELOW the scene (never covering faces!)
+    const popBadge = document.getElementById('kitchen-pop-badge');
+    if (popBadge) {
+      popBadge.textContent = popLabel;
+      popBadge.classList.remove('hidden', 'anim-pop');
+      void popBadge.offsetWidth;
+      popBadge.classList.add('anim-pop');
+    }
 
     if (evt && evt.clientX) burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
   }
 
   function ringOrderBell(evt) {
     playSFX('bell');
-    const bell = document.getElementById('bell-icon');
-    bell.classList.remove('anim-bell'); void bell.offsetWidth; bell.classList.add('anim-bell');
-    document.getElementById('kitchen-status').textContent = 'Order Up! Packed in Takeout Box 🎁';
+    ['bell-icon', 'kfs-bell-icon'].forEach(id => {
+      const bell = document.getElementById(id);
+      if (!bell) return;
+      bell.classList.remove('anim-bell'); void bell.offsetWidth; bell.classList.add('anim-bell');
+    });
+    ['kitchen-status', 'kfs-status'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = 'Order Up! Packed in Takeout Box 🎁';
+    });
     if (evt && evt.clientX) burstConfetti(evt.clientX, evt.clientY);
   }
 
@@ -3293,6 +3611,15 @@
 
   function initComicInteractions() {
     document.addEventListener('keydown', (e) => {
+      const logoFs = document.getElementById('logo-fullscreen');
+      if (logoFs && logoFs.style.display !== 'none') {
+        if (e.key === 'Escape') { e.preventDefault(); closeLogoFullscreen(); }
+        return;
+      }
+      if (kitchenFS.open) {
+        if (e.key === 'Escape') { e.preventDefault(); closeKitchenFullscreen(); }
+        return;
+      }
       if (comicFS.open) {
         if (e.key === 'Escape') { e.preventDefault(); closeComicFullscreen(); }
         else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(1); }
@@ -3310,10 +3637,14 @@
       if (comicFS.open) {
         setTimeout(applyComicFullscreenLayout, 80);
       }
+      if (kitchenFS.open) {
+        setTimeout(applyKitchenFullscreenLayout, 80);
+      }
     });
 
     window.addEventListener('resize', () => {
       if (comicFS.open) applyComicFullscreenLayout();
+      if (kitchenFS.open) applyKitchenFullscreenLayout();
     });
 
     // Inline Tab 5 comic card horizontal swipe
@@ -3486,9 +3817,11 @@
     return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
   }
 
+  const NARRATION_VER = '2';
+
   function loadTTSManifest() {
     if (ttsState.manifestPromise) return ttsState.manifestPromise;
-    ttsState.manifestPromise = fetch('assets/narration/manifest.json?v=1', { cache: 'default' })
+    ttsState.manifestPromise = fetch('assets/narration/manifest.json?v=' + NARRATION_VER, { cache: 'default' })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
         if (data && data.clips) {
@@ -3510,7 +3843,7 @@
 
   function prefetchClipEntry(entry) {
     if (!entry || !entry.f) return;
-    const url = 'assets/narration/' + entry.f;
+    const url = 'assets/narration/' + entry.f + '?v=' + NARRATION_VER;
     if (ttsState.prefetched.has(url)) return;
     ttsState.prefetched.add(url);
     try { fetch(url, { cache: 'force-cache' }).catch(() => {}); } catch (_) {}
@@ -4119,11 +4452,11 @@
       }
 
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
-      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Studio Male (Taglish)' : 'Studio Male (EN)';
+      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Lively Male (Taglish)' : 'Lively Male (EN)';
       ttsState.activeTimes = Array.isArray(entry.t) ? entry.t : null;
       ttsState.pausedOnAudio = true;
 
-      audio.src = 'assets/narration/' + entry.f;
+      audio.src = 'assets/narration/' + entry.f + '?v=' + NARRATION_VER;
       audio.playbackRate = ttsState.rate;
       try { audio.preservesPitch = true; audio.webkitPreservesPitch = true; } catch (_) {}
       audio.volume = 1.0;
