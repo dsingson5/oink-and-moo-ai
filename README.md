@@ -18,5 +18,5 @@ Interactive business optimization simulator, chibi crowd floorplan, Day-1 AI tec
    - Interactive **Sunny Side Brunch** modular counter across all 4 official quarterly renders (*Pancake Kitchen*, *Ice Cream Parlour*, *Pumpkin Potion Lab*, *Christmas Cookie Factory*) with a 3-star Show Meter combo game and live thermal-printed Chef Story Slips.
 4. **Taglish AI Event Concierge**
    - Interactive Messenger/Viber simulator handling Taglish birthday quotes, April 2027 space yield protection, GCash deposit confirmation, and automatic kitchen & squishy-favor run sheets.
-5. **Blueprint Video Overview (`assets/blueprint-video.mp4` — 5:50 HD)**
+5. **Blueprint Video Overview (`assets/blueprint-video.mp4` — 5:47 HD)**
    - Embedded **Oink & Moo Mini-Cinema** player featuring *"Oink & Moo: The Blueprint of Experiential Retail"* (exported from NotebookLM and remuxed with `+faststart` for instant streaming), complete with clickable chapter jumps, playback speed controls, Picture-in-Picture mode, and direct link to [NotebookLM](https://notebooklm.link.google/RqsxCevKkb2K).

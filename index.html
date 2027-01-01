@@ -344,7 +344,7 @@
         </button>
         <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4')"
           class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          4. Blueprint Video (5:50)
+          4. Blueprint Video (5:47)
         </button>
       </nav>
     </div>
@@ -620,7 +620,7 @@
             <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
               <div class="game-btn w-14 h-14 rounded-full flex items-center justify-center text-white text-xl pl-1" style="background:#DE4D33;">▶</div>
             </div>
-            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">5:50 HD</span>
+            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">5:47 HD</span>
           </button>
           <div class="md:col-span-7 p-4 sm:p-5 space-y-2.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -1242,12 +1242,12 @@
           </div>
         </div>
 
-        <!-- Strictly Unstretched 16:9 HD Video Stage -->
+        <!-- Strictly Unstretched Native 1080×604 HD Video Stage -->
         <div class="p-4 sm:p-5 space-y-4">
           <div class="max-w-5xl mx-auto rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#1F242D]" style="box-shadow:0 5px 0 #1F242D;">
-            <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg"
-                   class="w-full h-auto block aspect-video">
-              <source src="assets/blueprint-video.mp4" type="video/mp4" />
+            <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg?v=2"
+                   class="w-full h-auto block" style="aspect-ratio:1080/604;">
+              <source src="assets/blueprint-video.mp4?v=2" type="video/mp4" />
               Your browser does not support embedded MP4 playback. You can download the video or view it in NotebookLM.
             </video>
           </div>
@@ -1273,11 +1273,11 @@
             </div>
           </div>
 
-          <!-- Clickable Video Chapters (Verified Timestamps from the 5:50 Video!) -->
+          <!-- Clickable Video Chapters (Verified Timestamps from the 5:47 Video!) -->
           <div class="max-w-5xl mx-auto space-y-2.5 pt-1">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold font-display text-sm">Jump to Chapter</span>
-              <span class="text-[var(--muted-foreground)]">Duration: 5:50 • 1280×720 HD • Fast-Start Stream</span>
+              <span class="text-[var(--muted-foreground)]">Duration: 5:47 • 1080×604 HD • Fast-Start Stream</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
               <button type="button" onclick="seekBlueprintVideo(0)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer transition-transform active:scale-[0.99]">
