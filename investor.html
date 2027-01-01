@@ -245,18 +245,109 @@
     /* 3D Swinging Takeaway Cubby Doors */
     .cubby-scene { perspective: 560px; position: relative; }
     .cubby-open { z-index: 20; }
+    .cubby-popping { z-index: 35; }
     .cubby-door {
       transform-origin: left center;
       transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
       backface-visibility: hidden;
     }
-    .cubby-open .cubby-door { transform: rotateY(-112deg); }
+    .cubby-open .cubby-door { transform: rotateY(-112deg); pointer-events: none; }
     .cubby-drink {
       transform: translateY(8px) scale(0.92);
       transition: opacity 0.42s ease, transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .cubby-open .cubby-drink { transform: translateY(0) scale(1); }
+    .cubby-open.cubby-ready .cubby-interior {
+      cursor: pointer;
+    }
+    .cubby-open.cubby-ready .cubby-drink {
+      cursor: pointer;
+    }
+    .cubby-open.cubby-ready .cubby-interior:hover .cubby-drink,
+    .cubby-open.cubby-ready .cubby-interior:focus-visible .cubby-drink {
+      transform: translateY(-5px) scale(1.06);
+    }
+    .cubby-open.cubby-ready .cubby-interior:active .cubby-drink {
+      transform: translateY(-2px) scale(0.97);
+    }
+    .cubby-grabbed .cubby-drink {
+      opacity: 0 !important;
+      transform: translateY(-34px) scale(1.12) !important;
+      transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
     .cubby-ready { animation: cubbyGlow 1.5s ease-in-out infinite; }
+    .cubby-grab-pill {
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%) scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: #F7CA44;
+      color: #1F242D;
+      border: 1.5px solid #1F242D;
+      box-shadow: 0 2px 0 #1F242D;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      z-index: 25;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cubby-open.cubby-ready .cubby-grab-pill {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      animation: cubbyCueBob 1.3s ease-in-out infinite;
+    }
+    @keyframes cubbyCueBob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-2.5px); }
+    }
+    @keyframes pesoKachingPop {
+      0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.5) rotate(-5deg); }
+      16%  { opacity: 1; transform: translate(-50%, -18px) scale(1.16) rotate(2deg); }
+      30%  { opacity: 1; transform: translate(-50%, -26px) scale(1) rotate(0deg); }
+      74%  { opacity: 1; transform: translate(-50%, -38px) scale(1.02) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.9) rotate(0deg); }
+    }
+    .peso-kaching-pop {
+      position: absolute;
+      left: 50%;
+      top: 30%;
+      z-index: 50;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 11px 3px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #FFE46B 0%, #F7CA44 100%);
+      color: #1F242D;
+      border: 2.5px solid #1F242D;
+      box-shadow: 0 4px 0 #1F242D, 0 10px 20px rgba(31,36,45,0.28);
+      white-space: nowrap;
+      animation: pesoKachingPop 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .peso-kaching-amt {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #15803D;
+      text-shadow: 0 1px 0 rgba(255,253,247,0.85);
+    }
+    .peso-kaching-sub {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      color: #1F242D;
+    }
 
     .confetti-bit {
       position: fixed; pointer-events: none; z-index: 9999;
@@ -1240,15 +1331,18 @@
 
             <!-- 3D Swinging Cubby Pickup Wall -->
             <div class="space-y-1.5">
-              <div class="flex justify-between text-xs">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
                 <span class="font-bold font-display">Storefront Takeaway Pickup Wall</span>
                 <span id="cubby-status-txt" class="font-mono text-[var(--muted-foreground)]">Tap Test Cubby Pickup</span>
               </div>
-              <div class="p-3 rounded-2xl border-2 border-[#1F242D]" style="background:#567CA2;">
+              <div class="pt-3 px-3 pb-4 rounded-2xl border-2 border-[#1F242D]" style="background:#567CA2;">
                 <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
                   <div id="cubby-01" class="cubby-scene">
                     <div class="text-center text-[11px] sm:text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">01 COFFEE</div>
-                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;">
+                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;"
+                      role="button" tabindex="-1" aria-label="Cubby 01 Coffee"
+                      onclick="pickupCubbyDrink('01', event)"
+                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickupCubbyDrink('01', event);}">
                       <div class="cubby-drink text-center opacity-0" data-handle-team="oink">
                         <div class="cubby-cup-art flex items-center justify-center"></div>
                         <div class="cubby-order-row flex items-center justify-center gap-1 mt-0.5 leading-none">
@@ -1256,12 +1350,16 @@
                           <span class="text-[11px] font-mono font-bold" style="color:#F7CA44;">#C104</span>
                         </div>
                       </div>
+                      <span class="cubby-grab-pill tts-skip">Tap to grab</span>
                       <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-7 rounded-full bg-[#E2E8F0]"></div></div>
                     </div>
                   </div>
                   <div id="cubby-02" class="cubby-scene">
                     <div class="text-center text-[11px] sm:text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">02 MATCHA</div>
-                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;">
+                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;"
+                      role="button" tabindex="-1" aria-label="Cubby 02 Matcha"
+                      onclick="pickupCubbyDrink('02', event)"
+                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickupCubbyDrink('02', event);}">
                       <div class="cubby-drink text-center opacity-0" data-handle-team="oink">
                         <div class="cubby-cup-art flex items-center justify-center"></div>
                         <div class="cubby-order-row flex items-center justify-center gap-1 mt-0.5 leading-none">
@@ -1269,12 +1367,16 @@
                           <span class="text-[11px] font-mono font-bold" style="color:#F7CA44;">#M208</span>
                         </div>
                       </div>
+                      <span class="cubby-grab-pill tts-skip">Tap to grab</span>
                       <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-7 rounded-full bg-[#E2E8F0]"></div></div>
                     </div>
                   </div>
                   <div id="cubby-03" class="cubby-scene">
                     <div class="text-center text-[11px] sm:text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">03 SWEET SIPS</div>
-                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;">
+                    <div class="cubby-interior relative h-[118px] sm:h-[126px] rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-1.5" style="background:#1F242D;"
+                      role="button" tabindex="-1" aria-label="Cubby 03 Sweet Sips"
+                      onclick="pickupCubbyDrink('03', event)"
+                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickupCubbyDrink('03', event);}">
                       <div class="cubby-drink text-center opacity-0" data-handle-team="oink">
                         <div class="cubby-cup-art flex items-center justify-center"></div>
                         <div class="cubby-order-row flex items-center justify-center gap-1 mt-0.5 leading-none">
@@ -1282,6 +1384,7 @@
                           <span class="text-[11px] font-mono font-bold" style="color:#F7CA44;">#S312</span>
                         </div>
                       </div>
+                      <span class="cubby-grab-pill tts-skip">Tap to grab</span>
                       <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-7 rounded-full bg-[#E2E8F0]"></div></div>
                     </div>
                   </div>
@@ -2004,6 +2107,60 @@
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
         src.start(now); src.stop(now + dur + 0.02);
+      } else if (kind === 'kaching') {
+        // "KA-" metallic cash-drawer latch & slide burst
+        const clackDur = 0.068;
+        const clackLen = Math.floor(audioCtx.sampleRate * clackDur);
+        const clackBuf = audioCtx.createBuffer(1, clackLen, audioCtx.sampleRate);
+        const cd = clackBuf.getChannelData(0);
+        for (let i = 0; i < clackLen; i++) {
+          const env = Math.pow(1 - i / clackLen, 1.8);
+          cd[i] = (Math.random() * 2 - 1) * env;
+        }
+        const clackSrc = audioCtx.createBufferSource();
+        clackSrc.buffer = clackBuf;
+        const clackFilter = audioCtx.createBiquadFilter();
+        clackFilter.type = 'bandpass';
+        clackFilter.frequency.setValueAtTime(1950, now);
+        clackFilter.Q.value = 1.8;
+        const clackGain = audioCtx.createGain();
+        clackGain.gain.setValueAtTime(0.16, now);
+        clackGain.gain.exponentialRampToValueAtTime(0.001, now + clackDur);
+        clackSrc.connect(clackFilter); clackFilter.connect(clackGain); clackGain.connect(audioCtx.destination);
+        clackSrc.start(now); clackSrc.stop(now + clackDur + 0.01);
+
+        // Quick mechanical register key clicks
+        [[840, 1360, 0.0, 0.032, 0.09], [1160, 720, 0.028, 0.034, 0.07]].forEach(([f0, f1, off, d, amp]) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f0, now + off);
+          o.frequency.exponentialRampToValueAtTime(f1, now + off + d);
+          g.gain.setValueAtTime(amp, now + off);
+          g.gain.exponentialRampToValueAtTime(0.001, now + off + d);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + off); o.stop(now + off + d + 0.01);
+        });
+
+        // "-CHING!" shimmering brass cash-register bell partials
+        const bellStart = now + 0.072;
+        [
+          { freq: 2093.0, amp: 0.14, dec: 0.80, delay: 0.000 },
+          { freq: 2637.0, amp: 0.10, dec: 0.72, delay: 0.004 },
+          { freq: 3135.96, amp: 0.08, dec: 0.62, delay: 0.008 },
+          { freq: 4186.0, amp: 0.06, dec: 0.48, delay: 0.012 },
+          { freq: 5587.65, amp: 0.032, dec: 0.32, delay: 0.014 },
+          { freq: 3520.0, amp: 0.045, dec: 0.36, delay: 0.042 }
+        ].forEach(p => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine';
+          const t0 = bellStart + p.delay;
+          o.frequency.setValueAtTime(p.freq, t0);
+          g.gain.setValueAtTime(0.0008, t0);
+          g.gain.linearRampToValueAtTime(p.amp, t0 + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + p.dec);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t0); o.stop(t0 + p.dec + 0.02);
+        });
       } else {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = 'sine';
@@ -3027,18 +3184,30 @@
     });
   }
 
+  const cubbyOrders = { '01': null, '02': null, '03': null };
+  const cubbyCloseTimers = { '01': null, '02': null, '03': null };
+
   function orderDrinkToCubby() {
     if (cubbyPickupTimer) clearTimeout(cubbyPickupTimer);
     const cubbyId = state.selectedDrink.cubby;
     const drinkName = state.selectedDrink.name;
+    const orderedPrice = state.selectedDrink.price;
     const orderedTeam = state.selectedCupTeam;
     const isOink = orderedTeam !== 'moo';
     const status = document.getElementById('cubby-status-txt');
     playSFX('pop');
     ['01', '02', '03'].forEach(id => {
+      if (cubbyCloseTimers[id]) { clearTimeout(cubbyCloseTimers[id]); cubbyCloseTimers[id] = null; }
+      cubbyOrders[id] = null;
       const el = document.getElementById('cubby-' + id);
-      el.classList.remove('cubby-open', 'cubby-ready');
-      el.querySelector('.cubby-drink').style.opacity = '0';
+      el.classList.remove('cubby-open', 'cubby-ready', 'cubby-grabbed');
+      const drinkEl = el.querySelector('.cubby-drink');
+      if (drinkEl) drinkEl.style.opacity = '0';
+      const interior = el.querySelector('.cubby-interior');
+      if (interior) {
+        interior.setAttribute('tabindex', '-1');
+        interior.setAttribute('aria-label', `Cubby ${id}`);
+      }
     });
     renderCubbyDrink(cubbyId, orderedTeam);
     status.textContent = `Prepping ${drinkName} (${isOink ? 'Pink' : 'Blue'} Handle)...`;
@@ -3046,9 +3215,22 @@
       cubbyPickupTimer = null;
       const target = document.getElementById('cubby-' + cubbyId);
       renderCubbyDrink(cubbyId, orderedTeam);
+      cubbyOrders[cubbyId] = {
+        cubbyId,
+        name: drinkName,
+        price: orderedPrice,
+        team: orderedTeam,
+        ready: true
+      };
+      target.classList.remove('cubby-grabbed');
       target.classList.add('cubby-open', 'cubby-ready');
       target.querySelector('.cubby-drink').style.opacity = '1';
-      status.textContent = `Ready in Cubby ${cubbyId}! ${isOink ? 'Pink Oink' : 'Blue Moo'} Handle`;
+      const interior = target.querySelector('.cubby-interior');
+      if (interior) {
+        interior.setAttribute('tabindex', '0');
+        interior.setAttribute('aria-label', `Tap to grab ${drinkName} (₱${orderedPrice}) from Cubby ${cubbyId}`);
+      }
+      status.textContent = `Ready in Cubby ${cubbyId}! Tap cup to grab`;
       recordLiveTeamOrder(orderedTeam, 2, true);
       playSFX('cubby');
       const rect = target.getBoundingClientRect();
@@ -3057,6 +3239,61 @@
         : ['#6C98C6', '#567CA2', '#F7CA44', '#C8E1FA'];
       burstConfetti(rect.left + rect.width / 2, rect.top + 36, teamPalette);
     }, 500);
+  }
+
+  function pickupCubbyDrink(cubbyId, evt) {
+    if (evt) evt.stopPropagation();
+    const order = cubbyOrders[cubbyId];
+    if (!order || !order.ready) return;
+    order.ready = false;
+
+    const target = document.getElementById('cubby-' + cubbyId);
+    if (!target) return;
+    const interior = target.querySelector('.cubby-interior');
+    const status = document.getElementById('cubby-status-txt');
+    const isOink = order.team !== 'moo';
+
+    playSFX('kaching');
+
+    target.classList.remove('cubby-ready');
+    target.classList.add('cubby-grabbed', 'cubby-popping');
+    if (interior) {
+      interior.setAttribute('tabindex', '-1');
+      interior.setAttribute('aria-label', `Cubby ${cubbyId}`);
+    }
+
+    // Spawn brief floating Peso Ka-Ching badge directly above the cubby
+    target.querySelectorAll('.peso-kaching-pop').forEach(n => n.remove());
+    const pop = document.createElement('div');
+    pop.className = 'peso-kaching-pop tts-skip';
+    pop.setAttribute('role', 'status');
+    pop.setAttribute('aria-live', 'polite');
+    pop.innerHTML = `<span class="peso-kaching-amt">+₱${order.price}</span><span class="peso-kaching-sub">KA-CHING!</span>`;
+    target.appendChild(pop);
+
+    const rect = target.getBoundingClientRect();
+    const goldPalette = ['#F7CA44', '#22C55E', '#FFE46B', isOink ? '#F4A5BA' : '#6C98C6'];
+    burstConfetti(rect.left + rect.width / 2, rect.top + 48, goldPalette);
+
+    if (status) {
+      status.textContent = `Picked up ${order.name}! +₱${order.price} Ka-Ching!`;
+    }
+
+    if (cubbyCloseTimers[cubbyId]) clearTimeout(cubbyCloseTimers[cubbyId]);
+    cubbyCloseTimers[cubbyId] = setTimeout(() => {
+      cubbyCloseTimers[cubbyId] = null;
+      target.classList.remove('cubby-open', 'cubby-grabbed');
+      const drinkEl = target.querySelector('.cubby-drink');
+      if (drinkEl) drinkEl.style.opacity = '0';
+      cubbyOrders[cubbyId] = null;
+    }, 460);
+
+    setTimeout(() => {
+      pop.remove();
+      if (!target.querySelector('.peso-kaching-pop')) {
+        target.classList.remove('cubby-popping');
+      }
+    }, 1280);
   }
 
   const KITCHEN_MODS = {
