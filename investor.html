@@ -303,9 +303,9 @@
     <div class="max-w-7xl mx-auto px-2 sm:px-5 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
       <div class="flex items-center justify-between gap-1 sm:gap-2">
         <!-- Official Cropped Logo -->
-        <div class="flex items-center gap-2 min-w-0 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
-               class="h-7 sm:h-11 md:h-12 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
+               class="h-[22px] sm:h-11 md:h-12 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
           <div class="hidden lg:block min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
             <div class="text-[11px] font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • L4 Midtown (Unit 081–087, 363.78 m²)</div>
@@ -313,16 +313,16 @@
         </div>
 
         <!-- Mobile-First Investor HUD Controls -->
-        <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+        <div class="flex items-center gap-0.5 sm:gap-1.5 min-w-0">
           <!-- Live Moving Oink vs Moo Battle Pill (Always Visible — Tap to Jump to Live Game!) -->
-          <div id="hdr-battle-pill" onclick="jumpToLiveGame()" class="game-pill flex items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs shrink-0 cursor-pointer" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — tap to jump down to the live game!">
+          <div id="hdr-battle-pill" onclick="jumpToLiveGame()" class="game-pill flex items-center gap-0.5 sm:gap-1.5 px-1 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs shrink-0 cursor-pointer" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — tap to jump down to the live game!">
             <span class="hidden sm:inline-block w-2 h-2 rounded-full live-dot shrink-0" style="background:#16A34A;" aria-hidden="true"></span>
             <button id="hdr-oink-btn" type="button" onclick="event.stopPropagation(); voteTeam('oink', event, true)" title="Tap to cheer Team Oink & jump to game!"
               class="badge-wiggle flex items-center gap-0.5 sm:gap-1 cursor-pointer focus:outline-none">
               <img src="assets/oink-badge.png" alt="Team Oink" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
               <span class="font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
             </button>
-            <div class="w-6 sm:w-12 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
+            <div class="w-4 sm:w-12 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
               <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
               <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
             </div>
@@ -342,18 +342,25 @@
 
           <!-- Smooth Voice Read-Aloud Button (Word-by-Word Highlighting) -->
           <button id="tts-hdr-btn" type="button" onclick="toggleTTS()"
-            class="game-btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 shrink-0 text-white"
+            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
             style="background:#DE4D33;" title="Read this pitch aloud with word-by-word highlighting">
             <span id="tts-hdr-icon">🔊</span>
             <span id="tts-hdr-label">Listen</span>
           </button>
 
+          <!-- Background Music Toggle (Funny Pig.mp3) -->
+          <button id="bgm-toggle-btn" type="button" onclick="toggleBgm()" aria-pressed="true"
+            class="game-btn px-1 sm:px-2 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0"
+            style="background:#F4A5BA;color:#1F242D;" title="Turn Funny Pig background music ON or OFF">
+            <span class="sm:hidden">🎵</span><span class="hidden sm:inline">🎵 Music: ON</span>
+          </button>
+
           <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
-            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
+            class="game-btn px-1 sm:px-2 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
             <span class="sm:hidden">🔔</span><span class="hidden sm:inline">SFX: ON</span>
           </button>
           <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
-            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
+            class="game-btn px-1 sm:px-2 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
             <span class="sm:hidden">🌙</span><span class="hidden sm:inline">🌙 Night</span>
           </button>
         </div>
@@ -1334,7 +1341,7 @@
               <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
               <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
             </div>
-            <span class="text-xs text-[var(--muted-foreground)] font-medium">Tap page for Fit-Tall full screen • Swipe up/down to turn pages</span>
+            <span class="tts-skip text-xs text-[var(--muted-foreground)] font-medium">Tap page for Fit-Tall full screen • Swipe up/down to turn pages</span>
           </div>
 
           <!-- Strict 16:9 Unstretched Comic Stage -->
@@ -1556,6 +1563,10 @@
     </div>
   </div>
 
+  <!-- Persistent Audio Elements: Funny Pig BGM + Studio Voice Narrator -->
+  <audio id="bgm-audio" src="assets/funny-pig.mp3" loop preload="auto" playsinline></audio>
+  <audio id="tts-audio" preload="auto" playsinline></audio>
+
   <script>
   // ============================================================================
   // GLOBAL STATE (PURE BUSINESS & INVESTOR MODEL)
@@ -1563,6 +1574,7 @@
   const state = {
     activeTab: 'mod1',
     sfxEnabled: true,
+    bgmEnabled: true,
     teamVotes: { oink: 142, moo: 131 },
     liveCupWindow: Array.from({ length: 40 }, (_, i) => (i % 2 === 0 || i === 39 ? 'oink' : 'moo')),
     scenario: 'conservative',
@@ -1587,7 +1599,7 @@
   function fmtPHP(n) { return '₱' + Math.round(n).toLocaleString('en-US'); }
 
   // ============================================================================
-  // LIGHTBOX, THEME & SYNTHESIZED DINER SFX
+  // LIGHTBOX, THEME, BACKGROUND MUSIC & SYNTHESIZED DINER SFX
   // ============================================================================
   function openLightbox(src, caption) {
     playSFX('pop');
@@ -1617,6 +1629,73 @@
     const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
     playSFX('pop');
+  }
+
+  let bgmAutoArmed = false;
+  function updateBgmUI() {
+    const btn = document.getElementById('bgm-toggle-btn');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', state.bgmEnabled ? 'true' : 'false');
+    btn.style.background = state.bgmEnabled ? '#F4A5BA' : '#FFFDF7';
+    btn.style.color = '#1F242D';
+    btn.innerHTML = state.bgmEnabled
+      ? '<span class="sm:hidden">🎵</span><span class="hidden sm:inline">🎵 Music: ON</span>'
+      : '<span class="sm:hidden">🔇</span><span class="hidden sm:inline">🔇 Music: OFF</span>';
+  }
+
+  function syncBgmAudio() {
+    const bgm = document.getElementById('bgm-audio');
+    if (!bgm) return;
+    const vid = document.getElementById('blueprint-video');
+    const videoPlaying = !!(vid && !vid.paused && !vid.ended);
+    const ttsSpeaking = typeof ttsState !== 'undefined' && ttsState.active && !ttsState.paused;
+
+    if (!state.bgmEnabled || videoPlaying) {
+      try { if (!bgm.paused) bgm.pause(); } catch (_) {}
+      return;
+    }
+
+    // Soft ambient volume normally; automatically ducks gently under the voice narrator
+    bgm.volume = ttsSpeaking ? 0.055 : 0.22;
+    if (bgm.paused) {
+      try {
+        const pr = bgm.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(() => armBgmAutoStart());
+        }
+      } catch (_) {
+        armBgmAutoStart();
+      }
+    }
+  }
+
+  function armBgmAutoStart() {
+    if (bgmAutoArmed || !state.bgmEnabled) return;
+    bgmAutoArmed = true;
+    const unlock = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('#bgm-toggle-btn, #blueprint-video')) return;
+      cleanup();
+      if (state.bgmEnabled) syncBgmAudio();
+    };
+    const cleanup = () => {
+      bgmAutoArmed = false;
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    };
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+  }
+
+  function toggleBgm() {
+    state.bgmEnabled = !state.bgmEnabled;
+    try { localStorage.setItem('oink_moo_inv_bgm', state.bgmEnabled ? 'on' : 'off'); } catch (_) {}
+    updateBgmUI();
+    if (state.bgmEnabled) {
+      syncBgmAudio();
+    } else {
+      const bgm = document.getElementById('bgm-audio');
+      if (bgm) { try { bgm.pause(); } catch (_) {} }
+    }
   }
 
   let audioCtx = null;
@@ -3354,7 +3433,7 @@
   }
 
   // ============================================================================
-  // COMMANDING MALE VOICE NARRATOR (EN / TAGLISH ONLY) + WORD-BY-WORD HIGHLIGHT
+  // STUDIO COMMANDING MALE VOICE NARRATOR (EN / TAGLISH) + WORD-BY-WORD HIGHLIGHT
   // ============================================================================
   const TAB_ORDER = ['mod1', 'mod2', 'mod3', 'mod4', 'mod5'];
   const TAB_NAMES = {
@@ -3369,6 +3448,7 @@
   const ttsState = {
     active: false,
     paused: false,
+    pausedOnAudio: false,
     dockVisible: false,
     allTabs: true,
     langMode: 'en',        // 'en' (English) or 'taglish' (Tagalog-English mix) ONLY
@@ -3380,12 +3460,105 @@
     savedHTML: '',
     wordSpans: [],
     wordMap: [],
+    activeTimes: null,
     fallbackTimer: null,
     watchdogTimer: null,
     nextTimer: null,
+    rafId: null,
+    manifest: null,
+    manifestPromise: null,
+    prefetched: new Set(),
     cachedVoice: null,
-    voiceName: 'Commanding Male (EN)'
+    voiceName: 'Studio Male (EN)'
   };
+
+  function ttsClipKey(str) {
+    let h1 = 0x811c9dc5 >>> 0;
+    let h2 = 0x01000193 >>> 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= (c + i) & 0xffff;
+      h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  function loadTTSManifest() {
+    if (ttsState.manifestPromise) return ttsState.manifestPromise;
+    ttsState.manifestPromise = fetch('assets/narration/manifest.json?v=1', { cache: 'default' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && data.clips) {
+          ttsState.manifest = data;
+          prefetchTabFirstBlocks(state.activeTab);
+        }
+        return ttsState.manifest;
+      })
+      .catch(() => null);
+    return ttsState.manifestPromise;
+  }
+
+  function getStudioClipEntry(spokenStr, langMode) {
+    const m = ttsState.manifest;
+    if (!m || !m.clips || !spokenStr) return null;
+    const mode = langMode || ttsState.langMode;
+    return m.clips[mode + ':' + ttsClipKey(spokenStr)] || null;
+  }
+
+  function prefetchClipEntry(entry) {
+    if (!entry || !entry.f) return;
+    const url = 'assets/narration/' + entry.f;
+    if (ttsState.prefetched.has(url)) return;
+    ttsState.prefetched.add(url);
+    try { fetch(url, { cache: 'force-cache' }).catch(() => {}); } catch (_) {}
+  }
+
+  function computeBlockSpokenPreview(el) {
+    if (!el) return '';
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest('.tts-skip, button, svg, script, style')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const rawTokens = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      n.nodeValue.split(/\s+/).forEach(tok => { if (tok) rawTokens.push(tok); });
+    }
+    const spoken = [];
+    for (let i = 0; i < rawTokens.length; i++) {
+      const s = normalizeTokenForSpeech(rawTokens[i], rawTokens[i - 1] || '', rawTokens[i + 1] || '');
+      if (s) spoken.push(s);
+    }
+    return spoken.join(' ').trim();
+  }
+
+  function prefetchUpcomingBlocks(startIdx) {
+    if (!ttsState.manifest || !ttsState.blocks.length) return;
+    for (let k = startIdx; k < Math.min(ttsState.blocks.length, startIdx + 2); k++) {
+      const s = computeBlockSpokenPreview(ttsState.blocks[k]);
+      const entry = getStudioClipEntry(s);
+      if (entry) prefetchClipEntry(entry);
+    }
+  }
+
+  function prefetchTabFirstBlocks(tabId) {
+    if (!ttsState.manifest) return;
+    const panel = document.getElementById('panel-' + (tabId || state.activeTab));
+    if (!panel) return;
+    const blocks = collectReadableBlocks(panel);
+    for (let k = 0; k < Math.min(blocks.length, 2); k++) {
+      const s = computeBlockSpokenPreview(blocks[k]);
+      const entry = getStudioClipEntry(s);
+      if (entry) prefetchClipEntry(entry);
+    }
+  }
 
   function isAllowedVoiceLang(rawLang, mode) {
     const l = (rawLang || '').replace(/_/g, '-').toLowerCase().trim();
@@ -3396,9 +3569,10 @@
   }
 
   function pickCommandingMaleVoice() {
+    const defaultLabel = ttsState.langMode === 'taglish' ? 'Studio Male (Taglish)' : 'Studio Male (EN)';
     if (!('speechSynthesis' in window)) {
       ttsState.cachedVoice = null;
-      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Commanding Male (Taglish)' : 'Commanding Male (EN)';
+      ttsState.voiceName = defaultLabel;
       return null;
     }
     const voices = window.speechSynthesis.getVoices() || [];
@@ -3406,7 +3580,7 @@
     const pool = voices.filter(v => isAllowedVoiceLang(v.lang, ttsState.langMode));
     if (!pool.length) {
       ttsState.cachedVoice = null;
-      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Commanding Male (Taglish)' : 'Commanding Male (EN)';
+      ttsState.voiceName = defaultLabel;
       return null;
     }
 
@@ -3418,15 +3592,10 @@
       const n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
       const l = (v.lang || '').replace(/_/g, '-').toLowerCase();
       let s = 0;
-      // 1. Prioritize commanding male voices heavily
       if (MALE_RE.test(n)) s += 160;
       if (FEMALE_RE.test(n)) s -= 200;
       if (NOVELTY_RE.test(n)) s -= 260;
-
-      // 2. Strongly prefer on-device local voices so speech plays INSTANTLY (<80ms, zero cloud lag!)
       if (v.localService) s += 110;
-
-      // 3. Quality & accent preference strictly inside EN / PH pool
       if (/natural|neural|premium|enhanced/.test(n)) s += 45;
       if (ttsState.langMode === 'taglish') {
         if (l.startsWith('en-ph') || l.startsWith('fil-ph') || l.startsWith('tl-ph')) s += 65;
@@ -3439,16 +3608,9 @@
     };
 
     const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
-    const best = sorted[0] || null;
-    ttsState.cachedVoice = best;
-    if (best && best.name) {
-      const cleanName = best.name.replace(/Microsoft |Google |Apple /g, '').split('(')[0].trim() || 'Male';
-      const tag = ttsState.langMode === 'taglish' ? 'Taglish' : 'EN';
-      ttsState.voiceName = `${cleanName} (${tag})`;
-    } else {
-      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Commanding Male (Taglish)' : 'Commanding Male (EN)';
-    }
-    return best;
+    ttsState.cachedVoice = sorted[0] || null;
+    ttsState.voiceName = defaultLabel;
+    return ttsState.cachedVoice;
   }
 
   const TAGLISH_MAP = {
@@ -3482,25 +3644,42 @@
     'fast': 'mabilis na'
   };
 
-  function normalizeTokenForSpeech(raw) {
-    let t = raw.trim();
+  function normalizeTokenForSpeech(raw, prevRaw = '', nextRaw = '') {
+    let t = (raw || '').trim();
     if (!t) return '';
     // Strip decorative symbols & icons so the narrator never speaks icon names
-    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}•→←↗✕▶⏸⏮⏭★☆🔔🎙📖🎬]/gu, '').trim();
-    if (!t || /^[-–—|/·]+$/.test(t)) return '';
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}•→←↗✕▶⏸⏮⏭★☆🔔🎙📖🎬🎵🔇]/gu, '').trim();
+    if (!t) return '';
+
+    const prev = (prevRaw || '').trim();
+    const next = (nextRaw || '').trim();
+
+    if (t === '+') return ttsState.langMode === 'taglish' ? 'at' : 'plus';
+    if (t === '&') return ttsState.langMode === 'taglish' ? 'at' : 'and';
+    if (/^[–—-]$/.test(t)) {
+      if (/\d/.test(prev) && /\d/.test(next)) return 'to';
+      return '';
+    }
+    if (t === '/') {
+      if (/^\d+$/.test(prev) && /^\d+$/.test(next)) return 'of';
+      if (/^(day|mo|month|yr|year|hr|hour)/i.test(next)) return 'per';
+      return '';
+    }
+    if (/^[-–—|/·]+$/.test(t)) return '';
+    if (/^m$/i.test(t) && /\d$/.test(prev)) return 'meters';
 
     // Natural spoken pronunciation for Philippine Peso figures, units, and business terms
-    t = t.replace(/₱(\d+(?:\.\d+)?)M[–-]₱(\d+(?:\.\d+)?)M(?:\/mo)?/gi, '$1 million to $2 million pesos');
-    t = t.replace(/₱(\d+(?:\.\d+)?)k[–-]₱(\d+(?:\.\d+)?)M(?:\/mo)?/gi, '$1 thousand to $2 million pesos');
-    t = t.replace(/₱(\d+(?:\.\d+)?)k[–-]₱(\d+(?:\.\d+)?)k(?:\/day|\/mo)?/gi, '$1 thousand to $2 thousand pesos');
+    t = t.replace(/\/mo\b/gi, ' per month');
+    t = t.replace(/\/yr\b/gi, ' per year');
+    t = t.replace(/\/day\b/gi, ' per day');
+    t = t.replace(/₱(\d+(?:\.\d+)?)M[–-]₱(\d+(?:\.\d+)?)M/gi, '$1 million to $2 million pesos');
+    t = t.replace(/₱(\d+(?:\.\d+)?)k[–-]₱(\d+(?:\.\d+)?)M/gi, '$1 thousand to $2 million pesos');
+    t = t.replace(/₱(\d+(?:\.\d+)?)k[–-]₱(\d+(?:\.\d+)?)k/gi, '$1 thousand to $2 thousand pesos');
     t = t.replace(/₱([\d,]+(?:\.\d+)?)M/gi, '$1 million pesos');
     t = t.replace(/₱([\d,]+(?:\.\d+)?)k/gi, '$1 thousand pesos');
     t = t.replace(/₱([\d,]+(?:\.\d+)?)/g, '$1 pesos');
     t = t.replace(/m²/g, 'square meters');
     t = t.replace(/\b(\d+(?:\.\d+)?)m\b/gi, '$1 meters');
-    t = t.replace(/\/mo\b/gi, ' per month');
-    t = t.replace(/\/yr\b/gi, ' per year');
-    t = t.replace(/\/day\b/gi, ' per day');
     t = t.replace(/\bF&B\b/g, 'food and beverage');
     t = t.replace(/\bCapEx\b/g, 'cap-ex');
     t = t.replace(/\bOpEx\b/g, 'op-ex');
@@ -3510,7 +3689,6 @@
     t = t.replace(/\bJan[–-]Feb\b/g, 'January to February');
     t = t.replace(/\bDec\b/g, 'December');
     t = t.replace(/\b081[–-]087\b/g, '081 to 087');
-    t = t.replace(/^&$/, ttsState.langMode === 'taglish' ? 'at' : 'and');
     t = t.replace(/(\d)[–-](\d)/g, '$1 to $2');
     t = t.replace(/\s+/g, ' ').trim();
 
@@ -3528,6 +3706,18 @@
     if (ttsState.fallbackTimer) { clearTimeout(ttsState.fallbackTimer); ttsState.fallbackTimer = null; }
     if (ttsState.watchdogTimer) { clearTimeout(ttsState.watchdogTimer); ttsState.watchdogTimer = null; }
     if (ttsState.nextTimer) { clearTimeout(ttsState.nextTimer); ttsState.nextTimer = null; }
+    if (ttsState.rafId) { cancelAnimationFrame(ttsState.rafId); ttsState.rafId = null; }
+  }
+
+  function stopTTSAudioElement(resetTime = true) {
+    const audio = document.getElementById('tts-audio');
+    if (!audio) return;
+    audio.onended = null;
+    audio.onerror = null;
+    try { audio.pause(); } catch (_) {}
+    if (resetTime) {
+      try { audio.currentTime = 0; } catch (_) {}
+    }
   }
 
   function unwrapActiveBlock() {
@@ -3540,6 +3730,7 @@
       ttsState.savedHTML = '';
       ttsState.wordSpans = [];
       ttsState.wordMap = [];
+      ttsState.activeTimes = null;
     }
   }
 
@@ -3561,9 +3752,7 @@
       if (el.querySelector('[id^="sim-"]')) return;
       if (raw.some(prev => prev.contains(el) || el.contains(prev))) return;
 
-      const txt = (el.textContent || '').trim();
-      if (txt.length < 2) return;
-      const norm = txt.split(/\s+/).map(normalizeTokenForSpeech).filter(Boolean).join(' ');
+      const norm = computeBlockSpokenPreview(el);
       if (norm.length < 2) return;
       raw.push(el);
     });
@@ -3589,14 +3778,21 @@
     let n;
     while ((n = walker.nextNode())) textNodes.push(n);
 
+    // Flatten raw non-whitespace tokens first so context-aware normalization (e.g., "47.05 m", "1 / 12") matches identically
+    const rawSeq = [];
+    const nodeParts = textNodes.map(tNode => {
+      const parts = tNode.nodeValue.split(/(\s+)/);
+      parts.forEach(part => { if (part && !/^\s+$/.test(part)) rawSeq.push(part); });
+      return { tNode, parts };
+    });
+
     const spans = [];
     const wordMap = [];
     let spokenStr = '';
     let widx = 0;
 
-    textNodes.forEach(tNode => {
+    nodeParts.forEach(({ tNode, parts }) => {
       const frag = document.createDocumentFragment();
-      const parts = tNode.nodeValue.split(/(\s+)/);
       parts.forEach(part => {
         if (!part) return;
         if (/^\s+$/.test(part)) {
@@ -3609,7 +3805,7 @@
           frag.appendChild(sp);
           spans.push(sp);
 
-          const spokenTok = normalizeTokenForSpeech(part);
+          const spokenTok = normalizeTokenForSpeech(part, rawSeq[widx - 1] || '', rawSeq[widx + 1] || '');
           if (spokenTok) {
             const start = spokenStr.length;
             const end = start + spokenTok.length;
@@ -3642,6 +3838,28 @@
         sp.classList.remove('tts-word-current', 'tts-word-spoken');
       }
     }
+  }
+
+  function startAudioHighlightLoop(myRunId, audio, map, times) {
+    if (ttsState.rafId) cancelAnimationFrame(ttsState.rafId);
+    const tick = () => {
+      if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
+      const ct = audio.currentTime || 0;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      let idx = 0;
+      if (Array.isArray(times) && times.length) {
+        for (let i = 0; i < times.length; i++) {
+          if (times[i] <= ct + 0.045) idx = i;
+          else break;
+        }
+      } else if (dur > 0) {
+        idx = Math.min(map.length - 1, Math.floor((ct / dur) * map.length));
+      }
+      const w = map[Math.min(idx, map.length - 1)];
+      if (w) highlightWord(w.widx);
+      ttsState.rafId = requestAnimationFrame(tick);
+    };
+    ttsState.rafId = requestAnimationFrame(tick);
   }
 
   function updateTTSUI() {
@@ -3712,7 +3930,7 @@
     ttsState.blockIdx++;
 
     if (ttsState.blockIdx < ttsState.blocks.length) {
-      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 60);
+      ttsState.nextTimer = setTimeout(() => speakCurrentBlock(myRunId), 90);
       return;
     }
 
@@ -3743,38 +3961,7 @@
     if (statusEl) statusEl.textContent = 'Finished Reading Pitch Deck!';
   }
 
-  function speakCurrentBlock(myRunId) {
-    if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
-    clearTTSTimers();
-
-    const panel = document.getElementById('panel-' + state.activeTab);
-    if (!ttsState.blocks.length) {
-      ttsState.blocks = collectReadableBlocks(panel);
-      ttsState.blockIdx = 0;
-    }
-    if (ttsState.blockIdx >= ttsState.blocks.length) {
-      advanceAfterBlock(myRunId);
-      return;
-    }
-
-    const el = ttsState.blocks[ttsState.blockIdx];
-    if (!el || !document.body.contains(el) || !isElementVisible(el)) {
-      ttsState.blockIdx++;
-      speakCurrentBlock(myRunId);
-      return;
-    }
-
-    const spokenStr = wrapBlockWords(el);
-    if (!spokenStr || !ttsState.wordMap.length) {
-      unwrapActiveBlock();
-      ttsState.blockIdx++;
-      speakCurrentBlock(myRunId);
-      return;
-    }
-
-    const map = ttsState.wordMap;
-    highlightWord(map[0].widx);
-
+  function speakBlockWithWebSpeech(myRunId, el, spokenStr, map) {
     let usedNativeBoundary = false;
     let speechStarted = false;
     let cadenceIdx = 0;
@@ -3802,7 +3989,6 @@
       return;
     }
 
-    // Fire speech SYNCHRONOUSLY FIRST (zero unnecessary cancel when idle!) so audio starts right away
     const synth = window.speechSynthesis;
     if (synth.speaking || synth.pending) {
       try { synth.cancel(); } catch (_) {}
@@ -3817,11 +4003,10 @@
       utter.voice = voice;
       utter.lang = voice.lang.replace(/_/g, '-');
     } else {
-      // Strictly lock to English / PH English if OS voice list is still loading — NEVER foreign language!
       utter.lang = ttsState.langMode === 'taglish' ? 'en-PH' : 'en-US';
     }
     utter.rate = ttsState.rate;
-    utter.pitch = 0.86;   // Deep, commanding male presence
+    utter.pitch = 0.86;
     utter.volume = 1.0;
 
     utter.onstart = () => {
@@ -3867,7 +4052,6 @@
       runCadenceStep(true);
     };
 
-    // Start speaking immediately inside the user click stack, BEFORE layout scroll!
     try {
       synth.speak(utter);
       if (synth.paused) synth.resume();
@@ -3879,11 +4063,9 @@
       return;
     }
 
-    // Update UI & scroll right after speak() is queued so zero latency is added
     updateTTSUI();
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
 
-    // Safe fallback watchdog only if browser genuinely has zero OS speech engine
     ttsState.watchdogTimer = setTimeout(() => {
       if (!speechStarted && !synth.speaking && myRunId === ttsState.runId && ttsState.active && !ttsState.paused) {
         try { synth.cancel(); } catch (_) {}
@@ -3895,12 +4077,119 @@
     }, 1600);
   }
 
+  function speakCurrentBlock(myRunId) {
+    if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
+    clearTTSTimers();
+    stopTTSAudioElement(true);
+    ttsState.pausedOnAudio = false;
+
+    const panel = document.getElementById('panel-' + state.activeTab);
+    if (!ttsState.blocks.length) {
+      ttsState.blocks = collectReadableBlocks(panel);
+      ttsState.blockIdx = 0;
+    }
+    if (ttsState.blockIdx >= ttsState.blocks.length) {
+      advanceAfterBlock(myRunId);
+      return;
+    }
+
+    const el = ttsState.blocks[ttsState.blockIdx];
+    if (!el || !document.body.contains(el) || !isElementVisible(el)) {
+      ttsState.blockIdx++;
+      speakCurrentBlock(myRunId);
+      return;
+    }
+
+    const spokenStr = wrapBlockWords(el);
+    if (!spokenStr || !ttsState.wordMap.length) {
+      unwrapActiveBlock();
+      ttsState.blockIdx++;
+      speakCurrentBlock(myRunId);
+      return;
+    }
+
+    const map = ttsState.wordMap;
+    highlightWord(map[0].widx);
+
+    const playStudioEntry = (entry) => {
+      const audio = document.getElementById('tts-audio');
+      if (!audio || !entry || !entry.f) {
+        speakBlockWithWebSpeech(myRunId, el, spokenStr, map);
+        return;
+      }
+
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      ttsState.voiceName = ttsState.langMode === 'taglish' ? 'Studio Male (Taglish)' : 'Studio Male (EN)';
+      ttsState.activeTimes = Array.isArray(entry.t) ? entry.t : null;
+      ttsState.pausedOnAudio = true;
+
+      audio.src = 'assets/narration/' + entry.f;
+      audio.playbackRate = ttsState.rate;
+      try { audio.preservesPitch = true; audio.webkitPreservesPitch = true; } catch (_) {}
+      audio.volume = 1.0;
+
+      audio.onended = () => {
+        if (myRunId !== ttsState.runId) return;
+        clearTTSTimers();
+        if (map.length) highlightWord(map[map.length - 1].widx);
+        advanceAfterBlock(myRunId);
+      };
+      audio.onerror = () => {
+        if (myRunId !== ttsState.runId) return;
+        clearTTSTimers();
+        ttsState.pausedOnAudio = false;
+        speakBlockWithWebSpeech(myRunId, el, spokenStr, map);
+      };
+
+      try {
+        const pr = audio.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(() => {
+            if (myRunId !== ttsState.runId) return;
+            ttsState.pausedOnAudio = false;
+            speakBlockWithWebSpeech(myRunId, el, spokenStr, map);
+          });
+        }
+      } catch (_) {
+        ttsState.pausedOnAudio = false;
+        speakBlockWithWebSpeech(myRunId, el, spokenStr, map);
+        return;
+      }
+
+      startAudioHighlightLoop(myRunId, audio, map, ttsState.activeTimes);
+      prefetchUpcomingBlocks(ttsState.blockIdx + 1);
+      updateTTSUI();
+      syncBgmAudio();
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+    };
+
+    const entry = getStudioClipEntry(spokenStr);
+    if (entry) {
+      playStudioEntry(entry);
+      return;
+    }
+
+    // If manifest is still loading on very first click right after page open, wait briefly for it
+    if (!ttsState.manifest && ttsState.manifestPromise) {
+      ttsState.manifestPromise.then(() => {
+        if (myRunId !== ttsState.runId || !ttsState.active || ttsState.paused) return;
+        const loaded = getStudioClipEntry(spokenStr);
+        if (loaded) playStudioEntry(loaded);
+        else speakBlockWithWebSpeech(myRunId, el, spokenStr, map);
+      });
+      return;
+    }
+
+    speakBlockWithWebSpeech(myRunId, el, spokenStr, map);
+  }
+
   function startTTS(fromIndex) {
     const vid = document.getElementById('blueprint-video');
     if (vid && !vid.paused) vid.pause();
 
     ttsState.runId++;
     clearTTSTimers();
+    stopTTSAudioElement(true);
     unwrapActiveBlock();
 
     const panel = document.getElementById('panel-' + state.activeTab);
@@ -3914,29 +4203,74 @@
     ttsState.active = true;
     ttsState.paused = false;
     ttsState.dockVisible = true;
+    syncBgmAudio();
     speakCurrentBlock(ttsState.runId);
+  }
+
+  function resumeTTS() {
+    const vid = document.getElementById('blueprint-video');
+    if (vid && !vid.paused) vid.pause();
+    const audio = document.getElementById('tts-audio');
+    if (ttsState.pausedOnAudio && audio && audio.src && ttsState.activeEl && ttsState.wordMap.length) {
+      ttsState.active = true;
+      ttsState.paused = false;
+      const myRunId = ++ttsState.runId;
+      audio.playbackRate = ttsState.rate;
+      audio.onended = () => {
+        if (myRunId !== ttsState.runId) return;
+        clearTTSTimers();
+        if (ttsState.wordMap.length) highlightWord(ttsState.wordMap[ttsState.wordMap.length - 1].widx);
+        advanceAfterBlock(myRunId);
+      };
+      try {
+        const pr = audio.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(() => startTTS(ttsState.blockIdx));
+        }
+      } catch (_) {
+        startTTS(ttsState.blockIdx);
+        return;
+      }
+      startAudioHighlightLoop(myRunId, audio, ttsState.wordMap, ttsState.activeTimes);
+      updateTTSUI();
+      syncBgmAudio();
+      return;
+    }
+    startTTS(ttsState.blockIdx);
   }
 
   function pauseTTS() {
     ttsState.runId++;
     clearTTSTimers();
+    const audio = document.getElementById('tts-audio');
+    if (audio && !audio.paused) {
+      try { audio.pause(); } catch (_) {}
+    } else {
+      ttsState.pausedOnAudio = false;
+    }
     if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     ttsState.paused = true;
     ttsState.active = false;
     updateTTSUI();
+    syncBgmAudio();
   }
 
   function pauseTTSForTabSwitch() {
+    ttsState.pausedOnAudio = false;
+    stopTTSAudioElement(true);
     pauseTTS();
     unwrapActiveBlock();
     ttsState.blocks = [];
     ttsState.blockIdx = 0;
     updateTTSUI();
+    prefetchTabFirstBlocks(state.activeTab);
   }
 
   function stopTTS(hideDock = true) {
     ttsState.runId++;
     clearTTSTimers();
+    ttsState.pausedOnAudio = false;
+    stopTTSAudioElement(true);
     if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     unwrapActiveBlock();
     ttsState.active = false;
@@ -3944,13 +4278,14 @@
     ttsState.blockIdx = 0;
     if (hideDock) ttsState.dockVisible = false;
     updateTTSUI();
+    syncBgmAudio();
   }
 
   function toggleTTS() {
     if (ttsState.active && !ttsState.paused) {
       pauseTTS();
     } else if (ttsState.paused && ttsState.blocks.length) {
-      startTTS(ttsState.blockIdx);
+      resumeTTS();
     } else {
       startTTS(0);
     }
@@ -3959,8 +4294,10 @@
   function toggleTTSLang() {
     ttsState.langMode = ttsState.langMode === 'en' ? 'taglish' : 'en';
     ttsState.cachedVoice = null;
+    ttsState.pausedOnAudio = false;
     pickCommandingMaleVoice();
     updateTTSUI();
+    prefetchTabFirstBlocks(state.activeTab);
     if (ttsState.active && !ttsState.paused) {
       startTTS(ttsState.blockIdx);
     }
@@ -3977,8 +4314,13 @@
     const i = TTS_SPEEDS.indexOf(ttsState.rate);
     ttsState.rate = TTS_SPEEDS[(i + 1) % TTS_SPEEDS.length];
     updateTTSUI();
+    const audio = document.getElementById('tts-audio');
     if (ttsState.active && !ttsState.paused) {
-      startTTS(ttsState.blockIdx);
+      if (ttsState.pausedOnAudio && audio && !audio.paused) {
+        audio.playbackRate = ttsState.rate;
+      } else {
+        startTTS(ttsState.blockIdx);
+      }
     }
   }
 
@@ -3995,6 +4337,11 @@
     try { savedTheme = localStorage.getItem('oink_moo_inv_theme') || 'light'; } catch (_) {}
     applyTheme(savedTheme);
 
+    let savedBgm = 'on';
+    try { savedBgm = localStorage.getItem('oink_moo_inv_bgm') || 'on'; } catch (_) {}
+    state.bgmEnabled = savedBgm !== 'off';
+    updateBgmUI();
+
     switchTab('mod1', { silentScroll: true });
     setScenario('conservative');
     selectDrink('02', 'Cloud Matcha', 185);
@@ -4006,7 +4353,13 @@
     setComicPage(1, false);
     initComicInteractions();
 
-    // Pre-cache commanding male English/Taglish voice immediately for zero-lag playback
+    // Load pre-generated studio voice manifest & warm first block for zero-lag playback
+    loadTTSManifest();
+
+    // Start Funny Pig background music (or arm seamless start on first tap)
+    syncBgmAudio();
+
+    // Pre-cache fallback commanding male voice
     if ('speechSynthesis' in window) {
       pickCommandingMaleVoice();
       window.speechSynthesis.onvoiceschanged = () => {
@@ -4015,12 +4368,15 @@
       };
     }
 
-    // Auto-pause voice narrator if user plays the 5:47 concept film
+    // Auto-pause voice narrator & background music whenever the 5:47 concept film plays
     const vid = document.getElementById('blueprint-video');
     if (vid) {
       vid.addEventListener('play', () => {
         if (ttsState.active) pauseTTS();
+        syncBgmAudio();
       });
+      vid.addEventListener('pause', () => syncBgmAudio());
+      vid.addEventListener('ended', () => syncBgmAudio());
     }
 
     const canvas = document.getElementById('floorplan-canvas');
@@ -4037,6 +4393,7 @@
     }, 2400);
 
     window.addEventListener('beforeunload', () => {
+      stopTTSAudioElement(false);
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     });
     window.addEventListener('resize', resizeFloorplanCanvas);
