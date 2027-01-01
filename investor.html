@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oink &amp; Moo Playtown &amp; Café — Investor Overview (Robinsons Manila)</title>
+  <meta name="description" content="Interactive investor overview for Oink & Moo Playtown & Café at Robinsons Manila (Unit 081–087, 363.78 m²): concept walkthrough, live floorplan, location catchment, Slide 18 financial projections, and March 2027 opening roadmap." />
+  <link rel="icon" type="image/png" href="assets/oink-badge.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ===================================================================== */
+    /* OFFICIAL OINK & MOO PDF PALETTE + COZY TACTILE INVESTOR PRESENTATION  */
+    /* ===================================================================== */
+    :root {
+      --background: #F6EBC6;        /* Exact PDF warm buttercream */
+      --bg-subtle: #FBF5E2;
+      --card: #FFFDF7;              /* Crisp warm cream cards */
+      --content: #F3E5BA;           /* Warm diner panel fill */
+      --ink: #1F242D;               /* Crisp outline ink */
+      --border: #1F242D;
+      --card-border: #D9C89E;
+      --foreground: #1F242D;
+      --muted-foreground: #546072;
+      --primary: #DE4D33;           /* Oink coral-red */
+      --primary-foreground: #FFFFFF;
+      --barn-blue: #567CA2;         /* Cover steel barn blue */
+      --piggy-pink: #F4A5BA;        /* Oink logo pink */
+      --sunny-yellow: #F7CA44;      /* Brunch counter yellow */
+      --success: #15803D;
+      --warning: #B45309;
+      --error: #DC2626;
+      --shadow-hard: 0 4px 0 #1F242D;
+      --shadow-hard-sm: 0 3px 0 #1F242D;
+    }
+
+    html[data-theme="dark"] {
+      --background: #141E2E;
+      --bg-subtle: #1A273B;
+      --card: #1F2D42;
+      --content: #283A55;
+      --ink: #0B101A;
+      --border: #0B101A;
+      --card-border: #384E6E;
+      --foreground: #FAF5E4;
+      --muted-foreground: #A6B8D0;
+      --primary: #F26449;
+      --primary-foreground: #FFFFFF;
+      --barn-blue: #6C94BC;
+      --piggy-pink: #F5A9BE;
+      --sunny-yellow: #F7CA44;
+      --success: #4ADE80;
+      --warning: #FBBF24;
+      --error: #F87171;
+      --shadow-hard: 0 4px 0 #090E17;
+      --shadow-hard-sm: 0 3px 0 #090E17;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      background-color: var(--background);
+      color: var(--foreground);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-hard);
+    }
+
+    .game-subcard {
+      background: var(--content);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+    }
+
+    .game-btn {
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-hard-sm);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .game-btn:hover { filter: brightness(1.04); }
+    .game-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .game-pill {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Official PDF 3-Color Diner Racing Stripe */
+    .diner-stripe {
+      height: 10px;
+      background: linear-gradient(180deg,
+        #DE4D33 0%, #DE4D33 34%,
+        #FAF4E2 34%, #FAF4E2 66%,
+        #567CA2 66%, #567CA2 100%);
+      border-top: 2px solid #1F242D;
+      border-bottom: 2px solid #1F242D;
+    }
+
+    .tile-yellow-bar {
+      background-color: #F7CA44;
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.28) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,0.28) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Strict No-Stretch Image Utility */
+    .img-natural {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    /* Animations */
+    @keyframes bounceBadge {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.12) rotate(-8deg); }
+      70% { transform: scale(1.06) rotate(6deg); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(18deg); }
+      30% { transform: rotate(-18deg); }
+      45% { transform: rotate(14deg); }
+      60% { transform: rotate(-10deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.5); }
+    }
+    @keyframes kitchenPop {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+      40% { opacity: 1; transform: translate(-50%, -44px) scale(1.22); }
+      100% { opacity: 0; transform: translate(-50%, -86px) scale(0.95); }
+    }
+    @keyframes stageBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.03); }
+      70% { transform: scale(0.99); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cubbyGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(247, 202, 68, 0); }
+      50% { box-shadow: 0 0 0 7px rgba(247, 202, 68, 0.45); }
+    }
+
+    .anim-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-bell { animation: bellRing 0.65s ease-in-out; transform-origin: top center; }
+    .anim-stage-bounce { animation: stageBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .badge-wiggle:hover { animation: bounceBadge 0.48s ease-in-out; }
+
+    /* 3D Swinging Takeaway Cubby Doors */
+    .cubby-scene { perspective: 560px; }
+    .cubby-door {
+      transform-origin: left center;
+      transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+      backface-visibility: hidden;
+    }
+    .cubby-open .cubby-door { transform: rotateY(-112deg); }
+    .cubby-ready { animation: cubbyGlow 1.5s ease-in-out infinite; }
+
+    .confetti-bit {
+      position: fixed; pointer-events: none; z-index: 9999;
+      width: 9px; height: 9px; border-radius: 3px;
+      border: 1px solid rgba(31,36,45,0.4);
+      animation: confettiFall 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .kitchen-floater {
+      position: absolute; left: 50%; top: 52%; pointer-events: none; z-index: 30;
+      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 16px;
+      padding: 4px 12px; border-radius: 999px;
+      background: #FFFDF7; color: #1F242D; border: 2px solid #1F242D;
+      box-shadow: 0 3px 0 #1F242D;
+      animation: kitchenPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"] { height: 7px; border-radius: 999px; cursor: pointer; }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+
+  <!-- ===================================================================== -->
+  <!-- OFFICIAL OINK & MOO BARN-BLUE HEADER & INVESTOR NAVIGATION            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40" style="background-color:#567CA2;">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 pt-2.5 pb-2">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Official Cropped Logo -->
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
+               class="h-11 sm:h-14 w-auto object-contain shrink-0 drop-shadow-sm select-none" />
+          <div class="hidden sm:block min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
+            <div class="text-xs font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • Level 4 Midtown Wing (Unit 081–087, 363.78 m²)</div>
+          </div>
+        </div>
+
+        <!-- Investor HUD Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Interactive Oink vs Moo Mascot Pill -->
+          <div class="game-pill flex items-center gap-1.5 px-2 py-1 text-xs" style="background:#FFFDF7;color:#1F242D;">
+            <button type="button" onclick="voteTeam('oink', event)" title="Tap to cheer Team Oink!"
+              class="badge-wiggle flex items-center gap-1 cursor-pointer focus:outline-none">
+              <img src="assets/oink-badge.png" alt="Team Oink" class="w-7 h-7 aspect-square object-contain" />
+              <span class="font-bold font-display" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
+            </button>
+            <div class="w-14 h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
+              <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
+              <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
+            </div>
+            <button type="button" onclick="voteTeam('moo', event)" title="Tap to cheer Team Moo!"
+              class="badge-wiggle flex items-center gap-1 cursor-pointer focus:outline-none">
+              <span class="font-bold font-display" style="color:#567CA2;"><span id="hdr-moo-pct">48%</span></span>
+              <img src="assets/moo-badge.png" alt="Team Moo" class="w-7 h-7 aspect-square object-contain" />
+            </button>
+          </div>
+
+          <!-- Active Scenario Monthly Target Pill -->
+          <button type="button" onclick="switchTab('mod3')" class="game-pill hidden md:flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer" style="background:#FFFDF7;color:#1F242D;" title="Jump to Financial Projections">
+            <span class="font-semibold text-[#546072]">Monthly Target:</span>
+            <span id="hdr-rev" class="font-bold font-mono tabular-nums">₱3,457,930</span>
+            <span id="hdr-scen-badge" class="px-1.5 py-0.5 rounded-full text-xs font-bold" style="background:#F7CA44;color:#1F242D;">Conservative</span>
+          </button>
+
+          <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
+            SFX: ON
+          </button>
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
+            class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+            Night Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Investor Navigation Tabs -->
+      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Investor Deck Sections">
+        <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1')"
+          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          1. Investment Overview &amp; Live Store
+        </button>
+        <button id="tab-btn-2" role="tab" aria-selected="false" onclick="switchTab('mod2')"
+          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          2. Robinsons Manila Site &amp; Zones
+        </button>
+        <button id="tab-btn-3" role="tab" aria-selected="false" onclick="switchTab('mod3')"
+          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          3. Financials &amp; March 2027 Roadmap
+        </button>
+        <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4')"
+          class="tab-btn game-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
+          4. Guest Experience &amp; Video (5:47)
+        </button>
+      </nav>
+    </div>
+    <div class="diner-stripe"></div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 space-y-6">
+
+    <!-- ================================================================== -->
+    <!-- TAB 1: INVESTMENT OVERVIEW & LIVE STOREFRONT EXPERIENCE            -->
+    <!-- ================================================================== -->
+    <section id="panel-mod1" class="module-panel space-y-5">
+
+      <!-- Executive Investor Hero Card -->
+      <div class="game-card overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-6 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="game-pill px-3 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">FUNDING ROUND • TARGET OPENING MARCH 2027</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold leading-tight">
+              A new way to shop for toys, dine, and play — inspired by Jellycat Diner.
+            </h1>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              <strong>Oink &amp; Moo Playtown &amp; Café</strong> brings viral experiential retail to a curving <strong>363.78 m²</strong> flagship site beside Cinemas 6 &amp; 7 at <strong>Robinsons Manila</strong>. Four high-synergy revenue engines turn everyday mall walk-bys, university &amp; hospital regulars, and condo families into repeat visits.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs pt-1">
+              <div class="game-subcard p-2.5">
+                <div class="text-[var(--muted-foreground)] font-semibold">Monthly Sales</div>
+                <div class="text-sm font-bold font-mono mt-0.5 text-[var(--primary)]">₱2.3M–₱5.1M</div>
+              </div>
+              <div class="game-subcard p-2.5">
+                <div class="text-[var(--muted-foreground)] font-semibold">Souvenir Target</div>
+                <div class="text-sm font-bold font-mono mt-0.5">₱1.0M–₱1.5M</div>
+              </div>
+              <div class="game-subcard p-2.5">
+                <div class="text-[var(--muted-foreground)] font-semibold">Footprint</div>
+                <div class="text-sm font-bold font-mono mt-0.5">363.78 m²</div>
+              </div>
+              <div class="game-subcard p-2.5">
+                <div class="text-[var(--muted-foreground)] font-semibold">Frontage</div>
+                <div class="text-sm font-bold font-mono mt-0.5">47.05 m</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="switchTab('mod3')" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                Explore Financial Model →
+              </button>
+              <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
+                ▶ Watch 5:47 Blueprint Video
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-6 border-t-2 lg:border-t-0 lg:border-l-2 border-[#1F242D] bg-[var(--bg-subtle)]">
+            <button type="button" onclick="openLightbox('assets/storefront.jpg','Oink & Moo Storefront & Pick Your Sip — Robinsons Manila (Slide 2)')" class="block w-full cursor-pointer group overflow-hidden">
+              <img src="assets/storefront.jpg" alt="Oink & Moo Storefront and Pick Your Sip" class="img-natural transition-transform duration-300 group-hover:scale-[1.02]" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Revenue Pillars -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="game-card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">#1 Driver</span>
+            <span class="text-xs font-mono font-bold">₱1.0M–₱1.5M/mo</span>
+          </div>
+          <h3 class="text-base font-bold">Sunny Side Brunch &amp; Shop</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Walk-ins order squishies &amp; slime <strong>without a Playtown ticket</strong>. Kids flip pancakes with a chef, ring the bell, and get a takeout box. Swaps themes every quarter.
+          </p>
+        </div>
+
+        <div class="game-card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F7CA44;color:#1F242D;">High-Margin F&amp;B</span>
+            <span class="text-xs font-mono font-bold">₱528k–₱1.34M/mo</span>
+          </div>
+          <h3 class="text-base font-bold">Pick Your Sip &amp; Café</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Mall-facing self-order kiosk + 3 takeaway cubbies (Coffee, Matcha, Sweet Sips) with viral <strong>Team Oink &amp; Team Moo</strong> balloon cup handles, plus full cow-print dining.
+          </p>
+        </div>
+
+        <div class="game-card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">High-Ticket</span>
+            <span class="text-xs font-mono font-bold">₱500k–₱1.0M/mo</span>
+          </div>
+          <h3 class="text-base font-bold">Birthdays &amp; Events</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Turnkey themed birthday celebrations pairing Playtown access, Café dining trays, and custom Sunny Side Brunch squishy-flipping party favors for every young guest.
+          </p>
+        </div>
+
+        <div class="game-card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#567CA2;">Repeat Anchor</span>
+            <span class="text-xs font-mono font-bold">₱302k–₱1.21M/mo</span>
+          </div>
+          <h3 class="text-base font-bold">Playtown &amp; Parents’ Lounge</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            5 pretend shops (Vet, Garage, General Store, Barn Builder, Salon), Cactus Ride, Slide, Cookie Carousel &amp; Ball Pit — with full sightlines from the curved Parents’ Lounge.
+          </p>
+        </div>
+      </div>
+
+      <!-- LIVE ANIMATED STOREFRONT & GUEST FLOW VISUALIZER (1:1 UNSTRETCHED!) -->
+      <div class="game-card overflow-hidden">
+        <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="color:#1F242D;">
+          <div class="flex items-center gap-2.5">
+            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
+            <div>
+              <h2 class="text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
+              <p class="text-xs font-medium opacity-85">See how cinema traffic, condo families, UPM students &amp; PGH staff flow across all 4 revenue zones. Click Cinema doors or the Yellow Counter!</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sim-time-mode" onchange="changeSimMode(this.value)"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 border-[#1F242D] bg-[#FFFDF7] text-[#1F242D] cursor-pointer">
+              <option value="cinema">Sat 3:15 PM — Cinema 6 &amp; 7 Movie Rush</option>
+              <option value="morning">Tue 9:00 AM — UPM &amp; PGH Coffee Traffic</option>
+              <option value="condo">Thu 3:30 PM — Condo Resident Families</option>
+              <option value="party">Sun 1:00 PM — Birthday Party &amp; Walk-Ins</option>
+            </select>
+            <button type="button" onclick="triggerCinemaWave()"
+              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+              Cinema Crowd Wave (+18)
+            </button>
+            <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg', 'Official Unit 081–087 Floor Plan & Storefront Elevation (Slide 17)')"
+              class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7] text-[#1F242D]">
+              Official Floor Plan
+            </button>
+            <button id="sim-pause-btn" type="button" onclick="toggleSimPause()"
+              class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#567CA2] text-white">
+              Pause
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 sm:p-4 space-y-3">
+          <div id="canvas-shell" class="w-full overflow-x-auto rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE]">
+            <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:680px;"></canvas>
+          </div>
+
+          <!-- Clean Activity Counters -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+            <div class="game-subcard p-2.5">
+              <div class="text-[var(--muted-foreground)] font-semibold">Walk-In Brunch Boxes</div>
+              <div id="sim-brunch-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">0 packed</div>
+            </div>
+            <div class="game-subcard p-2.5">
+              <div class="text-[var(--muted-foreground)] font-semibold">Pick Your Sip Cups</div>
+              <div id="sim-sip-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5" style="color:var(--barn-blue);">0 served</div>
+            </div>
+            <div class="game-subcard p-2.5">
+              <div class="text-[var(--muted-foreground)] font-semibold">Families in Playtown</div>
+              <div id="sim-play-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">0 playing</div>
+            </div>
+            <div class="game-subcard p-2.5">
+              <div class="text-[var(--muted-foreground)] font-semibold">Café Dining Guests</div>
+              <div id="sim-cafe-cnt" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--warning)]">0 seated</div>
+            </div>
+            <div class="game-subcard p-2.5 col-span-2 sm:col-span-1">
+              <div class="text-[var(--muted-foreground)] font-semibold">Live Sample Sales</div>
+              <div id="sim-cash" class="text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="font-bold text-[var(--foreground)]">Guests Shown:</span>
+              <span>👨‍👧 Condo &amp; Local Families</span>
+              <span>🎬 Cinema 6 &amp; 7 Crowd</span>
+              <span>🩺 PGH Staff &amp; 🎒 UPM Students</span>
+              <span>👩‍🍳 Brunch Chef &amp; Barista</span>
+              <span>🎁 Pink Takeout Box &amp; Team Cups</span>
+            </div>
+            <span class="font-medium">Tip: Click the <strong>Yellow Counter</strong> for a live pancake flip!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURED BLUEPRINT VIDEO BANNER -->
+      <div class="game-card overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center">
+          <button type="button" onclick="openVideoTab()" class="md:col-span-5 relative group cursor-pointer text-left block overflow-hidden border-b-2 md:border-b-0 md:border-r-2 border-[#1F242D]">
+            <img src="assets/video-poster.jpg?v=2" alt="Oink & Moo: The Blueprint of Experiential Retail" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
+            <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+              <div class="game-btn w-14 h-14 rounded-full flex items-center justify-center text-white text-xl pl-1" style="background:#DE4D33;">▶</div>
+            </div>
+            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">5:47 HD</span>
+          </button>
+          <div class="md:col-span-7 p-4 sm:p-5 space-y-2.5">
+            <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">🎬 CONCEPT FILM • 5:47 HD</span>
+            <h3 class="text-lg font-bold leading-snug">Oink &amp; Moo: The Blueprint of Experiential Retail</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              A 5-minute narrated walkthrough of the Oink &amp; Moo investment thesis: how the 363.78 m² micro-theme park integrates a Specialty Café, Sunny Side Brunch Toy Shop, and Playtown inside Robinsons Manila — plus the modular quarterly counter that drives repeat family visits.
+            </p>
+            <div class="pt-1">
+              <button type="button" onclick="openVideoTab()" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                ▶ Watch Full Concept Video
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 2: ROBINSONS MANILA SITE, CATCHMENT & 6 STORE ZONES            -->
+    <!-- ================================================================== -->
+    <section id="panel-mod2" class="module-panel hidden space-y-5">
+
+      <!-- Flagship Mall Anchor Card (Slide 14 & 15) -->
+      <div class="game-card overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1F242D]">
+            <img src="assets/robinsons-manila.jpg" alt="Robinsons Manila Flagship Mall" class="img-natural" />
+          </div>
+          <div class="lg:col-span-7 p-5 space-y-4">
+            <div>
+              <span class="game-pill inline-block px-3 py-0.5 text-xs font-bold bg-[#567CA2] text-white">ROBINSONS LAND'S LARGEST MALL</span>
+              <h2 class="text-xl sm:text-2xl font-bold mt-2">High-Frequency Built-In Catchment at Robinsons Manila</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1 leading-relaxed">
+                With <strong>1,000+ shops, restaurants, and services</strong>, direct residential access from two adjacent condominium towers, and immediate proximity to major Manila universities and hospitals, the site enjoys balanced 7-day foot traffic — not just weekend spikes.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="game-subcard p-3 space-y-1">
+                <div class="font-bold font-display text-sm" style="color:#DE4D33;">1. Nearby Residents</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">Families at <strong>Robinsons Place Residences</strong> and <strong>Adriatico Residences</strong> reach Playtown directly from home.</p>
+              </div>
+              <div class="game-subcard p-3 space-y-1">
+                <div class="font-bold font-display text-sm" style="color:#567CA2;">2. Students &amp; Staff</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">Daily coffee, matcha &amp; squishy shoppers from <strong>UP Manila</strong>, <strong>St. Paul University Manila</strong>, and <strong>Philippine General Hospital</strong>.</p>
+              </div>
+              <div class="game-subcard p-3 space-y-1">
+                <div class="font-bold font-display text-sm" style="color:#15803D;">3. Local Families</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">Parents from <strong>Ermita &amp; Malate</strong> pair errands with play sessions; quarterly toy kitchen refreshes drive repeat visits.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Location Plan & Floor Plan Side-by-Side (Slides 16 & 17 — Unstretched!) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="game-card overflow-hidden flex flex-col justify-between">
+          <div class="px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="background:#567CA2;color:#FFFDF7;">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">Slide 16 • Official Robinsons Land Plan</div>
+              <h3 class="text-base font-bold">Unit 081–087 Faces Cinemas 6 &amp; 7</h3>
+            </div>
+            <button type="button" onclick="openLightbox('assets/location-plan.jpg','Robinsons Land Corporation Location Plan — Unit 081–087 (363.78 m²)')"
+              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Zoom ↗</button>
+          </div>
+          <button type="button" onclick="openLightbox('assets/location-plan.jpg','Robinsons Land Corporation Location Plan — Unit 081–087 (363.78 m²)')" class="block w-full cursor-pointer bg-white">
+            <img src="assets/location-plan.jpg" alt="Robinsons Manila Unit 081-087 Location Plan" class="img-natural" />
+          </button>
+          <div class="p-3.5 text-xs text-[var(--muted-foreground)] border-t-2 border-[var(--card-border)]">
+            The curving <strong>363.78 m²</strong> Level 4 Midtown Wing site sits steps from <strong>Cinemas 6 &amp; 7</strong>, Yakimix, Kuya J, and Popeyes — giving maximum visibility as families watch the chef fill squishy orders.
+          </div>
+        </div>
+
+        <div class="game-card overflow-hidden flex flex-col justify-between">
+          <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="color:#1F242D;">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#9A3412;">Slide 17 • Architectural Layout</div>
+              <h3 class="text-base font-bold">47.05 m Curved Frontage &amp; Elevation</h3>
+            </div>
+            <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg','Proposed Expansion Layout & Storefront Elevation (Slide 17)')"
+              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Zoom ↗</button>
+          </div>
+          <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg','Proposed Expansion Layout & Storefront Elevation (Slide 17)')" class="block w-full cursor-pointer bg-white">
+            <img src="assets/floorplan-ref.jpg" alt="Unit 081-087 Floor Plan and Storefront Elevation" class="img-natural" />
+          </button>
+          <div class="p-3.5 text-xs text-[var(--muted-foreground)] border-t-2 border-[var(--card-border)]">
+            Zoned from left to right for smooth guest flow: <strong>Café Dining → Café Bar &amp; Takeaway → Sunny Side Squishy Show → Souvenir Shop → Playgate &amp; Lockers → Parents’ Lounge &amp; Playtown</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Store Zones Concept Gallery (100% Unstretched Native Aspect Ratios!) -->
+      <div class="game-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold">Architectural Interior Renders — All 6 Store Zones</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Preserved at exact original aspect ratio from the Concept Overview deck — click any render to inspect full size.</p>
+          </div>
+          <span class="game-pill px-2.5 py-0.5 text-xs font-bold bg-[var(--content)]">Click to Zoom</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <button type="button" onclick="openLightbox('assets/storefront.jpg','Oink & Moo Storefront & Pick Your Sip (Slide 2)')"
+            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+            <img src="assets/storefront.jpg" alt="Storefront and Pick Your Sip" class="img-natural" />
+            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Storefront &amp; Pick Your Sip</span><span class="text-[var(--muted-foreground)]">Slide 2</span></div>
+          </button>
+          <button type="button" onclick="openLightbox('assets/sunny-brunch.jpg','Sunny Side Brunch & Squishy Shop (Slide 4)')"
+            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+            <img src="assets/sunny-brunch.jpg" alt="Sunny Side Brunch and Squishy Shop" class="img-natural" />
+            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Sunny Side Brunch &amp; Shop</span><span class="text-[var(--muted-foreground)]">Slide 4</span></div>
+          </button>
+          <button type="button" onclick="openLightbox('assets/playtown-checkin.jpg','Playtown Check-In Counter & Lockers (Slide 9)')"
+            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+            <img src="assets/playtown-checkin.jpg" alt="Playtown Check-In and Lockers" class="img-natural" />
+            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Playtown Check-In &amp; Lockers</span><span class="text-[var(--muted-foreground)]">Slide 9</span></div>
+          </button>
+          <button type="button" onclick="openLightbox('assets/playtown-shops.jpg','Playtown Pretend Shops, Cactus Ride & Ball Pit (Slide 10)')"
+            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+            <img src="assets/playtown-shops.jpg" alt="Playtown Pretend Shops" class="img-natural" />
+            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Pretend Shops &amp; Cactus Ride</span><span class="text-[var(--muted-foreground)]">Slide 10</span></div>
+          </button>
+          <button type="button" onclick="openLightbox('assets/parents-lounge.jpg','Curved Parents Lounge & Cookie Carousel (Slide 11)')"
+            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+            <img src="assets/parents-lounge.jpg" alt="Parents Lounge and Cookie Carousel" class="img-natural" />
+            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Parents’ Lounge &amp; Carousel</span><span class="text-[var(--muted-foreground)]">Slide 11</span></div>
+          </button>
+          <button type="button" onclick="openLightbox('assets/cafe-dining.jpg','Oink & Moo Café Dining Area (Slide 12)')"
+            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
+            <img src="assets/cafe-dining.jpg" alt="Café Dining Area" class="img-natural" />
+            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Café Dining &amp; Cow-Print Walls</span><span class="text-[var(--muted-foreground)]">Slide 12</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: FINANCIAL PROJECTIONS, PAYBACK WORKSHEET & LAUNCH ROADMAP   -->
+    <!-- ================================================================== -->
+    <section id="panel-mod3" class="module-panel hidden space-y-5">
+
+      <!-- Slide 18 Official Scenario Selector -->
+      <div class="game-card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">SLIDE 18 FINANCIAL PROJECTIONS</span>
+            <h2 class="text-lg font-bold mt-1">Monthly &amp; Annualized Sales Scenarios</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setScenario('adverse')" data-scen="adverse" class="scen-btn game-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">Adverse (₱2.33M)</button>
+            <button type="button" onclick="setScenario('conservative')" data-scen="conservative" class="scen-btn game-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">Conservative (₱3.46M)</button>
+            <button type="button" onclick="setScenario('optimistic')" data-scen="optimistic" class="scen-btn game-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">Optimistic (₱5.05M)</button>
+          </div>
+        </div>
+
+        <!-- Exact Slide 18 Comparison Table -->
+        <div class="overflow-x-auto rounded-xl border-2 border-[#1F242D]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr style="background:#567CA2;color:#FFFDF7;">
+                <th class="px-4 py-2.5 font-display text-sm">Monthly Sales Stream</th>
+                <th id="th-optimistic" class="px-4 py-2.5 font-mono text-right">Optimistic</th>
+                <th id="th-conservative" class="px-4 py-2.5 font-mono text-right">Conservative</th>
+                <th id="th-adverse" class="px-4 py-2.5 font-mono text-right">Adverse</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr class="bg-[var(--card)]">
+                <td class="px-4 py-2.5 font-bold">Souvenirs (Sunny Side Brunch + Shop)</td>
+                <td class="px-4 py-2.5 font-mono text-right col-optimistic">₱1,500,000</td>
+                <td class="px-4 py-2.5 font-mono text-right col-conservative">₱1,250,000</td>
+                <td class="px-4 py-2.5 font-mono text-right col-adverse">₱1,000,000</td>
+              </tr>
+              <tr class="bg-[var(--bg-subtle)]">
+                <td class="px-4 py-2.5 font-bold">Café (Pick Your Sip + Dining)</td>
+                <td class="px-4 py-2.5 font-mono text-right col-optimistic">₱1,344,000</td>
+                <td class="px-4 py-2.5 font-mono text-right col-conservative">₱804,000</td>
+                <td class="px-4 py-2.5 font-mono text-right col-adverse">₱528,000</td>
+              </tr>
+              <tr class="bg-[var(--card)]">
+                <td class="px-4 py-2.5 font-bold">Events (Birthdays &amp; Celebrations)</td>
+                <td class="px-4 py-2.5 font-mono text-right col-optimistic">₱1,000,000</td>
+                <td class="px-4 py-2.5 font-mono text-right col-conservative">₱800,000</td>
+                <td class="px-4 py-2.5 font-mono text-right col-adverse">₱500,000</td>
+              </tr>
+              <tr class="bg-[var(--bg-subtle)]">
+                <td class="px-4 py-2.5 font-bold">Playtown (Admissions)</td>
+                <td class="px-4 py-2.5 font-mono text-right col-optimistic">₱1,207,860</td>
+                <td class="px-4 py-2.5 font-mono text-right col-conservative">₱603,930</td>
+                <td class="px-4 py-2.5 font-mono text-right col-adverse">₱301,965</td>
+              </tr>
+              <tr class="font-bold border-t-2 border-[#1F242D]" style="background:#FCE7EE;color:#1F242D;">
+                <td class="px-4 py-3 font-display text-sm">Total Monthly Sales</td>
+                <td class="px-4 py-3 font-mono text-right text-sm col-optimistic">₱5,051,860</td>
+                <td class="px-4 py-3 font-mono text-right text-sm col-conservative">₱3,457,930</td>
+                <td class="px-4 py-3 font-mono text-right text-sm col-adverse">₱2,329,965</td>
+              </tr>
+              <tr class="font-bold bg-[var(--content)]">
+                <td class="px-4 py-2.5">Annualized Gross Sales (×12)</td>
+                <td class="px-4 py-2.5 font-mono text-right col-optimistic">₱60,622,320</td>
+                <td class="px-4 py-2.5 font-mono text-right col-conservative">₱41,495,160</td>
+                <td class="px-4 py-2.5 font-mono text-right col-adverse">₱27,959,580</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Visual Mix Chart + Souvenir Daily Velocity -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1">
+          <div class="lg:col-span-7 game-subcard p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold font-display text-sm">Revenue Mix — <span id="mix-scen-lbl">Conservative</span> Case</span>
+              <span id="mix-total-lbl" class="font-mono font-bold">₱3,457,930 / mo</span>
+            </div>
+            <div id="fin-mix-bars" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-5 game-subcard p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">WALK-IN SOUVENIR ENGINE</span>
+              <h3 class="text-base font-bold">₱33,300 – ₱50,000 / Day Target</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Walk-ins can order squishies &amp; slime at Sunny Side Brunch <strong>without a Playtown ticket</strong>. Adjust average takeout basket below to inspect daily unit volume required:
+              </p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold">Avg. Brunch Box / Squishy Basket</span>
+                <span id="fin-basket-lbl" class="font-mono font-bold">₱750</span>
+              </div>
+              <input id="fin-basket-sl" type="range" min="500" max="1200" step="25" value="750" oninput="updateInvestorCalc()" class="w-full accent-[#DE4D33]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">Daily Souvenir Target</div>
+                <div id="fin-daily-php" class="text-sm font-bold font-mono mt-0.5">₱41,667 / day</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">Orders Needed / Day</div>
+                <div id="fin-daily-orders" class="text-sm font-bold font-mono mt-0.5 text-[var(--primary)]">56 boxes / day</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE INVESTOR RETURN & PAYBACK WORKSHEET -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 game-card p-4 space-y-3.5">
+          <div>
+            <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#567CA2] text-white">ILLUSTRATIVE INVESTOR WORKSHEET</span>
+            <h3 class="text-base font-bold mt-1.5">Stress-Test Unit Economics &amp; Payback</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Plug in your own margin, operating cost, build-out budget, and equity assumptions against the selected Slide 18 sales scenario.</p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold">Blended Gross Margin % (after COGS)</span>
+              <span id="calc-gm-lbl" class="font-mono font-bold">72%</span>
+            </div>
+            <input id="calc-gm" type="range" min="58" max="82" step="1" value="72" oninput="updateInvestorCalc()" class="w-full accent-[#15803D]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold">Monthly Fixed OpEx (Rent, CUSA, Payroll, Utilities)</span>
+              <span id="calc-opex-lbl" class="font-mono font-bold">₱1,250,000</span>
+            </div>
+            <input id="calc-opex" type="range" min="800000" max="2000000" step="25000" value="1250000" oninput="updateInvestorCalc()" class="w-full accent-[#567CA2]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold">Illustrative Total Build-Out &amp; Pre-Open CapEx</span>
+              <span id="calc-capex-lbl" class="font-mono font-bold">₱15,000,000</span>
+            </div>
+            <input id="calc-capex" type="range" min="8000000" max="25000000" step="500000" value="15000000" oninput="updateInvestorCalc()" class="w-full accent-[#DE4D33]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold">Investor Ticket</span>
+                <span id="calc-ticket-lbl" class="font-mono font-bold">₱3.0M</span>
+              </div>
+              <input id="calc-ticket" type="range" min="1000000" max="15000000" step="500000" value="3000000" oninput="updateInvestorCalc()" class="w-full accent-[#F7CA44]" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold">Equity Share</span>
+                <span id="calc-equity-lbl" class="font-mono font-bold">20%</span>
+              </div>
+              <input id="calc-equity" type="range" min="5" max="50" step="1" value="20" oninput="updateInvestorCalc()" class="w-full accent-[#F7CA44]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 game-card p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">Modeled Store Economics &amp; Investor View</h3>
+              <span id="calc-scen-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Conservative Case</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="game-subcard p-3">
+                <div class="text-[var(--muted-foreground)] font-semibold">Est. Monthly Net Operating Profit</div>
+                <div id="out-mo-profit" class="text-lg font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱1,239,710</div>
+                <div id="out-ebitda-margin" class="text-xs text-[var(--muted-foreground)] mt-0.5">35.9% operating margin</div>
+              </div>
+              <div class="game-subcard p-3">
+                <div class="text-[var(--muted-foreground)] font-semibold">Est. Annual Store Profit</div>
+                <div id="out-yr-profit" class="text-lg font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱14,876,515</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Before tax &amp; reserves</div>
+              </div>
+              <div class="game-subcard p-3">
+                <div class="text-[var(--muted-foreground)] font-semibold">Simple CapEx Payback</div>
+                <div id="out-payback" class="text-lg font-bold font-mono tabular-nums mt-0.5" style="color:var(--barn-blue);">12.1 months</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Store-level cash recovery</div>
+              </div>
+              <div class="game-subcard p-3">
+                <div class="text-[var(--muted-foreground)] font-semibold">Illustrative Annual Share</div>
+                <div id="out-inv-share" class="text-lg font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">₱2,975,303 / yr</div>
+                <div id="out-inv-yield" class="text-xs font-bold text-[var(--success)] mt-0.5">99.2% annual cash yield</div>
+              </div>
+            </div>
+
+            <!-- Visual Scenario Profit Bar Comparison (SVG, unstretched) -->
+            <div id="calc-svg-wrap" class="w-full overflow-x-auto pt-1"></div>
+          </div>
+
+          <p class="text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-2">
+            <em>Note: Sales figures come directly from Slide 18 of the Concept Overview; margin, OpEx, CapEx, and equity splits above are customizable illustrative inputs for investor discussion.</em>
+          </p>
+        </div>
+      </div>
+
+      <!-- EXACT SLIDE 19 OPENING TIMELINE (TARGET OPENING MARCH 2027) -->
+      <div class="game-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">SLIDE 19 EXECUTION TIMELINE</span>
+            <h3 class="text-lg font-bold mt-1">Path to Grand Opening — March 2027</h3>
+          </div>
+          <span class="text-xs font-bold text-[var(--muted-foreground)]">Robinsons Manila Flagship Rollout</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="game-subcard p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold font-display text-sm" style="color:#567CA2;">Nov–Dec 2026</span>
+              <span class="px-2 py-0.5 rounded-full font-bold bg-[#DCFCE7]" style="color:#15803D;">Phase 1</span>
+            </div>
+            <div class="font-bold">Lease &amp; Site Handover</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Finalize lease terms with Robinsons, sign the agreement, and arrange site handover for Unit 081–087.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl border-2 border-[#DE4D33] space-y-1.5" style="background:rgba(247,202,68,0.28);">
+            <div class="flex items-center justify-between">
+              <span class="font-bold font-display text-sm" style="color:#DE4D33;">Dec 2026–Jan 2027</span>
+              <span class="game-pill px-2 py-0.5 font-bold bg-[#DE4D33] text-white">Now</span>
+            </div>
+            <div class="font-bold">Funding Round &amp; Build-Out</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Close the funding round and allocate the build-out budget for Playtown, Café, and Sunny Side Brunch.</p>
+          </div>
+
+          <div class="game-subcard p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold font-display text-sm" style="color:#567CA2;">Jan–Feb 2027</span>
+              <span class="px-2 py-0.5 rounded-full font-bold bg-[#FFFDF7] border border-[#1F242D]" style="color:#1F242D;">Phase 3</span>
+            </div>
+            <div class="font-bold">Install, Hire &amp; Rehearse</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Install and test the play equipment and modular toy kitchen. Hire staff and rehearse theatrical service.</p>
+          </div>
+
+          <div class="game-subcard p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold font-display text-sm" style="color:#15803D;">March 2027</span>
+              <span class="px-2 py-0.5 rounded-full font-bold bg-[#F7CA44] border border-[#1F242D]" style="color:#1F242D;">Launch!</span>
+            </div>
+            <div class="font-bold">Grand Opening</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Target the grand opening of Oink &amp; Moo Playtown &amp; Café at Robinsons Manila Level 4 Midtown Wing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 4: INTERACTIVE GUEST EXPERIENCE & 5:47 CONCEPT VIDEO           -->
+    <!-- ================================================================== -->
+    <section id="panel-mod4" class="module-panel hidden space-y-5">
+
+      <!-- OINK & MOO MINI-CINEMA (5:47 HD VIDEO — STRICTLY UNSTRETCHED 1080×604!) -->
+      <div class="game-card overflow-hidden">
+        <div class="px-4 py-3.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="background:#DE4D33;color:#FFFDF7;">
+          <div class="flex items-center gap-3">
+            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">🎬 Concept Film • 5:47 HD</div>
+              <h2 class="text-base sm:text-lg font-bold leading-tight">Oink &amp; Moo: The Blueprint of Experiential Retail</h2>
+            </div>
+          </div>
+          <a href="assets/blueprint-video.mp4" download="Oink_and_Moo_The_Blueprint_of_Experiential_Retail.mp4"
+             class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="background:#F7CA44;color:#1F242D;">
+            Download MP4
+          </a>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="max-w-5xl mx-auto rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#1F242D]" style="box-shadow:0 5px 0 #1F242D;">
+            <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg?v=2"
+                   class="w-full h-auto block" style="aspect-ratio:1080/604;">
+              <source src="assets/blueprint-video.mp4?v=2" type="video/mp4" />
+              Your browser does not support embedded MP4 playback. You can download the video using the button above.
+            </video>
+          </div>
+
+          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 game-subcard p-3">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-bold mr-1">Playback Speed:</span>
+              <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#DE4D33;color:#FFFFFF;">1x</button>
+              <button type="button" onclick="setVideoSpeed(1.25)" data-vspeed="1.25" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.25x</button>
+              <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.5x</button>
+              <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vspeed-btn game-btn px-2.5 py-1 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">2x</button>
+            </div>
+            <button type="button" onclick="toggleVideoPiP()"
+              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#567CA2;color:#FFFDF7;">
+              Float Picture-in-Picture
+            </button>
+          </div>
+
+          <div class="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <button type="button" onclick="seekBlueprintVideo(0)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
+              <div class="flex items-center justify-between"><span class="font-bold">1. Experiential Retail Hook</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">0:00</span></div>
+              <div class="text-[var(--muted-foreground)] mt-1">Turning toy shopping into theatrical interactive play.</div>
+            </button>
+            <button type="button" onclick="seekBlueprintVideo(45)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
+              <div class="flex items-center justify-between"><span class="font-bold">2. 363 m² Micro-Theme Park</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">0:45</span></div>
+              <div class="text-[var(--muted-foreground)] mt-1">Specialty Café (85 m²) • Toy Shop (78 m²) • Playground (200 m²).</div>
+            </button>
+            <button type="button" onclick="seekBlueprintVideo(75)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
+              <div class="flex items-center justify-between"><span class="font-bold">3. Robinsons Manila Site</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">1:15</span></div>
+              <div class="text-[var(--muted-foreground)] mt-1">Direct-access condos, UP Manila / PGH &amp; Level 4 cinemas.</div>
+            </button>
+            <button type="button" onclick="seekBlueprintVideo(135)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
+              <div class="flex items-center justify-between"><span class="font-bold">4. Step-by-Step Squishy Show</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">2:15</span></div>
+              <div class="text-[var(--muted-foreground)] mt-1">Ordering, flipping pancakes, swirling slime &amp; takeout boxes.</div>
+            </button>
+            <button type="button" onclick="seekBlueprintVideo(200)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
+              <div class="flex items-center justify-between"><span class="font-bold">5. Unit 081–087 Floor Plan</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">3:20</span></div>
+              <div class="text-[var(--muted-foreground)] mt-1">47.05m curved frontage sightlines from Café to Playtown.</div>
+            </button>
+            <button type="button" onclick="seekBlueprintVideo(270)" class="game-subcard p-3 text-left hover:brightness-95 cursor-pointer">
+              <div class="flex items-center justify-between"><span class="font-bold">6. Modular Quarterly Counter</span><span class="game-pill px-2 py-0.5 font-mono font-bold bg-[#FFFDF7]" style="color:#1F242D;">4:30</span></div>
+              <div class="text-[var(--muted-foreground)] mt-1">Fixed yellow counter with low-CapEx seasonal swaps.</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE GUEST EXPERIENCE DEMOS (PICK YOUR SIP + QUARTERLY TOY KITCHEN) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- LEFT: PICK YOUR SIP & TEAM OINK VS MOO VIRAL PACKAGING -->
+        <div class="lg:col-span-6 game-card overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="background:#567CA2;color:#FFFDF7;">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">Slides 3 &amp; 13 • Organic Viral Packaging</div>
+              <h3 class="text-base font-bold">Pick Your Sip &amp; Team Oink vs. Moo</h3>
+            </div>
+            <span class="game-pill px-2.5 py-0.5 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Try It Live</span>
+          </div>
+
+          <div class="p-4 space-y-4 flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center game-subcard p-3">
+              <div class="sm:col-span-6">
+                <div class="relative rounded-xl overflow-hidden border-2 border-[#1F242D]">
+                  <img src="assets/team-drinks.jpg" alt="Team Oink Pink and Team Moo Blue Balloon Cup Handles" class="img-natural" />
+                  <div id="drink-team-tag" class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded-lg text-xs font-bold text-center border-2 border-[#1F242D]" style="background:#F4A5BA;color:#1F242D;">
+                    Team Oink (Pink Balloon Handle)
+                  </div>
+                </div>
+              </div>
+              <div class="sm:col-span-6 space-y-2.5">
+                <div class="text-xs font-bold font-display">1. Pick a Character Handle:</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-team-oink" type="button" onclick="selectCupTeam('oink')"
+                    class="game-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5" style="background:#F4A5BA;color:#1F242D;">
+                    <img src="assets/oink-badge.png" alt="Oink" class="w-5 h-5 aspect-square object-contain" /> Oink
+                  </button>
+                  <button id="btn-team-moo" type="button" onclick="selectCupTeam('moo')"
+                    class="game-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5" style="background:#FFFDF7;color:#1F242D;">
+                    <img src="assets/moo-badge.png" alt="Moo" class="w-5 h-5 aspect-square object-contain" /> Moo
+                  </button>
+                </div>
+                <div class="text-xs font-bold font-display pt-0.5">2. Pick a Takeaway Cubby:</div>
+                <div class="space-y-1.5">
+                  <button type="button" onclick="selectDrink('01','Iced Barn Latte',165)" data-drink="01" class="drink-card w-full px-2.5 py-1.5 rounded-xl border-2 text-left text-xs flex justify-between cursor-pointer">
+                    <span><strong style="color:#567CA2;">01</strong> Iced Barn Latte</span><span class="font-mono font-bold">₱165</span>
+                  </button>
+                  <button type="button" onclick="selectDrink('02','Cloud Matcha',185)" data-drink="02" class="drink-card w-full px-2.5 py-1.5 rounded-xl border-2 text-left text-xs flex justify-between cursor-pointer">
+                    <span><strong style="color:#15803D;">02</strong> Cloud Matcha</span><span class="font-mono font-bold">₱185</span>
+                  </button>
+                  <button type="button" onclick="selectDrink('03','Berry Piggy Milk',175)" data-drink="03" class="drink-card w-full px-2.5 py-1.5 rounded-xl border-2 text-left text-xs flex justify-between cursor-pointer">
+                    <span><strong style="color:#DE4D33;">03</strong> Berry Piggy Milk</span><span class="font-mono font-bold">₱175</span>
+                  </button>
+                </div>
+                <button type="button" onclick="orderDrinkToCubby()" class="game-btn w-full py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                  Test Cubby Pickup →
+                </button>
+              </div>
+            </div>
+
+            <!-- 3D Swinging Cubby Pickup Wall -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-bold font-display">Storefront Takeaway Pickup Wall</span>
+                <span id="cubby-status-txt" class="font-mono text-[var(--muted-foreground)]">Tap Test Cubby Pickup</span>
+              </div>
+              <div class="p-3 rounded-2xl border-2 border-[#1F242D]" style="background:#567CA2;">
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div id="cubby-01" class="cubby-scene">
+                    <div class="text-center text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">01 COFFEE</div>
+                    <div class="relative h-24 rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-2" style="background:#1F242D;">
+                      <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
+                        <div class="w-7 h-10 mx-auto rounded-b-md border-2 border-[#F6EBC6]" style="background:#C68B59;"></div>
+                        <div class="text-xs font-mono font-bold mt-0.5" style="color:#F7CA44;">#C104</div>
+                      </div>
+                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-6 rounded-full bg-[#E2E8F0]"></div></div>
+                    </div>
+                  </div>
+                  <div id="cubby-02" class="cubby-scene">
+                    <div class="text-center text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">02 MATCHA</div>
+                    <div class="relative h-24 rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-2" style="background:#1F242D;">
+                      <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
+                        <div class="w-7 h-10 mx-auto rounded-b-md border-2 border-[#F6EBC6]" style="background:#84CC16;"></div>
+                        <div class="text-xs font-mono font-bold mt-0.5" style="color:#F7CA44;">#M208</div>
+                      </div>
+                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-6 rounded-full bg-[#E2E8F0]"></div></div>
+                    </div>
+                  </div>
+                  <div id="cubby-03" class="cubby-scene">
+                    <div class="text-center text-xs font-bold mb-1 py-0.5 rounded border border-[#1F242D]" style="background:#F6EBC6;color:#1F242D;">03 SWEET SIPS</div>
+                    <div class="relative h-24 rounded-lg overflow-visible border-2 border-[#DE4D33] flex items-end justify-center pb-2" style="background:#1F242D;">
+                      <div class="cubby-drink text-center opacity-0 transition-opacity duration-500">
+                        <div class="w-7 h-10 mx-auto rounded-b-md border-2 border-[#F6EBC6]" style="background:#F4A5BA;"></div>
+                        <div class="text-xs font-mono font-bold mt-0.5" style="color:#F7CA44;">#S312</div>
+                      </div>
+                      <div class="cubby-door absolute inset-0 rounded-md flex items-center justify-end pr-2 border-2 border-[#F6EBC6]" style="background:#3F6488;"><div class="w-1.5 h-6 rounded-full bg-[#E2E8F0]"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="game-subcard p-3 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span style="color:#DE4D33;">Team Oink (<span id="sb-oink-votes">142</span> cups)</span>
+                <span style="color:#567CA2;">Team Moo (<span id="sb-moo-votes">131</span> cups)</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full overflow-hidden flex border-2 border-[#1F242D] bg-[var(--card)]">
+                <div id="sb-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
+                <div id="sb-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Balloon cup handles turn every mall shopper into a walking billboard for Oink &amp; Moo across Robinsons Manila.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: SUNNY SIDE BRUNCH — QUARTERLY ROTATING TOY MENU (SLIDES 6–8) -->
+        <div class="lg:col-span-6 game-card overflow-hidden flex flex-col">
+          <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="color:#1F242D;">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#9A3412;">Slides 6–8 • Built-In Repeat Visits</div>
+              <h3 class="text-base font-bold">A New Toy Menu Every Quarter</h3>
+            </div>
+            <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Modular Lift-Off Yellow Counter Architecture (Slide 7)')"
+              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Lift-Off Spec ↗</button>
+          </div>
+
+          <div class="p-4 space-y-4 flex-1">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="setKitchenModule('pancake')" data-kmod="pancake" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q1 Pancake</button>
+              <button type="button" onclick="setKitchenModule('icecream')" data-kmod="icecream" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q2 Ice Cream</button>
+              <button type="button" onclick="setKitchenModule('pumpkin')" data-kmod="pumpkin" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q3 Pumpkin</button>
+              <button type="button" onclick="setKitchenModule('christmas')" data-kmod="christmas" class="kmod-btn game-btn py-2 px-2 rounded-xl text-xs font-bold">Q4 Cookie</button>
+            </div>
+
+            <!-- Unstretched Official Quarterly Scene + Playable Show Demo -->
+            <div id="kitchen-stage-box" onclick="triggerKitchenAction(event)"
+                 class="relative rounded-2xl overflow-hidden border-2 border-[#1F242D] cursor-pointer select-none group"
+                 style="box-shadow:0 4px 0 #1F242D;">
+              <img id="kitchen-scene-img" src="assets/mod-pancake.jpg" alt="Sunny Side Brunch Seasonal Module" class="img-natural transition-transform duration-300 group-hover:scale-[1.015]" />
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                <span id="kitchen-sign" class="game-pill px-3 py-1 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Q1 • Pancake Kitchen</span>
+                <span id="kitchen-status" class="game-pill px-3 py-1 text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Tap Scene to Demo!</span>
+              </div>
+              <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-[#1F242D]/80 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-3 pointer-events-none">
+                <span class="text-xs font-bold text-[#F7CA44] shrink-0">GUEST SHOW</span>
+                <div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden border border-white/40">
+                  <div id="kitchen-meter-bar" class="h-full transition-all duration-300" style="width:0%;background:#F7CA44;"></div>
+                </div>
+                <span id="kitchen-stars" class="text-xs font-bold text-[#F7CA44] shrink-0">☆☆☆</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="kitchen-action-btn" type="button" onclick="triggerKitchenAction(event)"
+                class="game-btn flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+                Flip Piggy Pancake! 🥞
+              </button>
+              <button id="bell-btn" type="button" onclick="ringOrderBell(event)"
+                class="game-btn flex-1 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5" style="background:#F7CA44;color:#1F242D;">
+                <span id="bell-icon" class="inline-block text-sm">🔔</span> Ring Bell &amp; Pack Box!
+              </button>
+            </div>
+
+            <div id="kitchen-note" class="game-subcard p-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              <strong class="text-[var(--foreground)]">Pancake Kitchen (Q1):</strong> Kids flip a piggy pancake squishy on a toy griddle. Their stack comes with a sealed jar of syrup-inspired play slime in a branded takeout box.
+            </div>
+
+            <!-- Modular Counter Low-CapEx Advantage (Slide 7) -->
+            <div class="game-subcard p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Lift-Off Modular Counter Architecture (Slide 7)')" class="sm:col-span-5 rounded-xl overflow-hidden border-2 border-[#1F242D] cursor-pointer">
+                <img src="assets/mod-counter.jpg" alt="Modular Lift-Off Counter" class="img-natural" />
+              </button>
+              <div class="sm:col-span-7 space-y-1 text-xs">
+                <div class="font-bold font-display text-sm">Low-CapEx Quarterly Refreshes</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">
+                  The yellow worktop stays fixed while staff simply lift off the griddle, drop in the slime dispenser, swap the sign, and bring out fresh seasonal boxes — giving repeat families a brand-new reason to visit every quarter.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNATURE FOOTER WITH RACING STRIPE -->
+    <footer class="pt-4 pb-8 space-y-3">
+      <div class="diner-stripe rounded-full"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+        <div class="flex items-center gap-2">
+          <img src="assets/oink-badge.png" alt="Oink" class="w-6 h-6 aspect-square object-contain" />
+          <img src="assets/moo-badge.png" alt="Moo" class="w-6 h-6 aspect-square object-contain" />
+          <span><strong class="text-[var(--foreground)]">Oink &amp; Moo Playtown &amp; Café</strong> • Robinsons Manila L4 Midtown Wing (Unit 081–087, 363.78 m²)</span>
+        </div>
+        <div>Investor Overview • Target Grand Opening: March 2027</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- UNSTRETCHED FULL-RES LIGHTBOX MODAL -->
+  <div id="lightbox-modal" onclick="closeLightbox()"
+       class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="game-card max-w-4xl w-full overflow-hidden anim-pop" onclick="event.stopPropagation()">
+      <div class="px-4 py-2.5 border-b-2 border-[#1F242D] flex items-center justify-between gap-2" style="background:#567CA2;color:#FFFDF7;">
+        <span id="lb-caption" class="text-sm font-bold font-display">Concept Render</span>
+        <button type="button" onclick="closeLightbox()" class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Close ✕</button>
+      </div>
+      <div class="p-3 bg-[var(--bg-subtle)] flex justify-center">
+        <img id="lb-img" src="" alt="Full concept render" class="max-h-[76vh] w-auto h-auto max-w-full object-contain rounded-lg border-2 border-[#1F242D]" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // ============================================================================
+  // GLOBAL STATE (PURE BUSINESS & INVESTOR MODEL)
+  // ============================================================================
+  const state = {
+    activeTab: 'mod1',
+    sfxEnabled: true,
+    teamVotes: { oink: 142, moo: 131 },
+    scenario: 'conservative',
+    simMode: 'cinema',
+    simPaused: false,
+    selectedDrink: { cubby: '02', name: 'Cloud Matcha', price: 185 },
+    selectedCupTeam: 'oink',
+    kitchenModule: 'pancake',
+    kitchenCount: 0
+  };
+
+  // Exact Slide 18 Monthly Sales Matrix (PHP)
+  const SCENARIOS = {
+    adverse:      { label: 'Adverse',      playtown: 301965,  cafe: 528000,  events: 500000,  souvenirs: 1000000, total: 2329965 },
+    conservative: { label: 'Conservative', playtown: 603930,  cafe: 804000,  events: 800000,  souvenirs: 1250000, total: 3457930 },
+    optimistic:   { label: 'Optimistic',   playtown: 1207860, cafe: 1344000, events: 1000000, souvenirs: 1500000, total: 5051860 }
+  };
+
+  function fmtPHP(n) { return '₱' + Math.round(n).toLocaleString('en-US'); }
+
+  // ============================================================================
+  // LIGHTBOX, THEME & SYNTHESIZED DINER SFX
+  // ============================================================================
+  function openLightbox(src, caption) {
+    playSFX('pop');
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lb-caption').textContent = caption;
+    document.getElementById('lightbox-modal').classList.remove('hidden');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox-modal').classList.add('hidden');
+  }
+
+  function applyTheme(mode) {
+    const isDark = mode === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('light', !isDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.textContent = isDark ? 'Day Mode' : 'Night Mode';
+    try { localStorage.setItem('oink_moo_inv_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    window.dispatchEvent(new Event('themechange'));
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+    playSFX('pop');
+  }
+
+  let audioCtx = null;
+  function toggleSfx() {
+    state.sfxEnabled = !state.sfxEnabled;
+    document.getElementById('sfx-toggle-btn').textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    if (state.sfxEnabled) playSFX('pop');
+  }
+
+  function playSFX(kind) {
+    if (!state.sfxEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      if (kind === 'bell') {
+        [1318.5, 2637, 3951].forEach((freq, idx) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.14 / (idx + 1), now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now); o.stop(now + 0.88);
+        });
+      } else if (kind === 'flip') {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(240, now);
+        o.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+        o.frequency.exponentialRampToValueAtTime(340, now + 0.27);
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.31);
+      } else if (kind === 'cubby') {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now + i * 0.06);
+          g.gain.setValueAtTime(0.09, now + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.24);
+        });
+      } else {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(480, now);
+        o.frequency.exponentialRampToValueAtTime(660, now + 0.09);
+        g.gain.setValueAtTime(0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.14);
+      }
+    } catch (_) {}
+  }
+
+  function burstConfetti(x, y, colors) {
+    const pal = colors || ['#F4A5BA', '#567CA2', '#F7CA44', '#DE4D33', '#22C55E'];
+    for (let i = 0; i < 20; i++) {
+      const bit = document.createElement('div');
+      bit.className = 'confetti-bit';
+      const ang = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.4;
+      const dist = 42 + Math.random() * 68;
+      bit.style.left = x + 'px'; bit.style.top = y + 'px';
+      bit.style.background = pal[i % pal.length];
+      bit.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      bit.style.setProperty('--dy', (Math.sin(ang) * dist - 22) + 'px');
+      bit.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+      document.body.appendChild(bit);
+      setTimeout(() => bit.remove(), 930);
+    }
+  }
+
+  function voteTeam(team, evt) {
+    state.teamVotes[team]++;
+    updateTeamScoreboard();
+    playSFX('pop');
+    if (evt && evt.clientX) {
+      burstConfetti(evt.clientX, evt.clientY, team === 'oink' ? ['#F4A5BA', '#DE4D33', '#F7CA44'] : ['#567CA2', '#93C5FD', '#F6EBC6']);
+    }
+  }
+
+  function updateTeamScoreboard() {
+    const tot = state.teamVotes.oink + state.teamVotes.moo;
+    const oPct = Math.round((state.teamVotes.oink / tot) * 100);
+    const mPct = 100 - oPct;
+    document.getElementById('hdr-oink-pct').textContent = oPct + '%';
+    document.getElementById('hdr-moo-pct').textContent = mPct + '%';
+    ['hdr-oink-bar', 'sb-oink-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = oPct + '%'; });
+    ['hdr-moo-bar', 'sb-moo-bar'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = mPct + '%'; });
+    const ov = document.getElementById('sb-oink-votes'); if (ov) ov.textContent = state.teamVotes.oink;
+    const mv = document.getElementById('sb-moo-votes'); if (mv) mv.textContent = state.teamVotes.moo;
+  }
+
+  // ============================================================================
+  // NAVIGATION & VIDEO CONTROLS
+  // ============================================================================
+  function switchTab(modId) {
+    state.activeTab = modId;
+    document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
+    const target = document.getElementById('panel-' + modId);
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.add('anim-pop');
+      setTimeout(() => target.classList.remove('anim-pop'), 300);
+    }
+    const map = { mod1: 'tab-btn-1', mod2: 'tab-btn-2', mod3: 'tab-btn-3', mod4: 'tab-btn-4' };
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const act = b.id === map[modId];
+      b.setAttribute('aria-selected', act ? 'true' : 'false');
+      b.style.background = act ? '#F7CA44' : '#FFFDF7';
+      b.style.color = '#1F242D';
+    });
+    if (modId === 'mod1') resizeFloorplanCanvas();
+    if (modId !== 'mod4') {
+      const vid = document.getElementById('blueprint-video');
+      if (vid && !vid.paused && document.pictureInPictureElement !== vid) vid.pause();
+    }
+  }
+
+  function openVideoTab() {
+    playSFX('pop');
+    switchTab('mod4');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const vid = document.getElementById('blueprint-video');
+    if (vid) vid.play().catch(() => {});
+  }
+
+  function seekBlueprintVideo(seconds) {
+    playSFX('pop');
+    const vid = document.getElementById('blueprint-video');
+    if (!vid) return;
+    vid.currentTime = seconds;
+    vid.play().catch(() => {});
+  }
+
+  function setVideoSpeed(rate) {
+    playSFX('pop');
+    const vid = document.getElementById('blueprint-video');
+    if (vid) vid.playbackRate = rate;
+    document.querySelectorAll('.vspeed-btn').forEach(b => {
+      const act = parseFloat(b.dataset.vspeed) === rate;
+      b.style.background = act ? '#DE4D33' : '#FFFDF7';
+      b.style.color = act ? '#FFFFFF' : '#1F242D';
+    });
+  }
+
+  async function toggleVideoPiP() {
+    playSFX('pop');
+    const vid = document.getElementById('blueprint-video');
+    if (!vid || !document.pictureInPictureEnabled) return;
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else {
+        if (vid.paused) await vid.play().catch(() => {});
+        await vid.requestPictureInPicture();
+      }
+    } catch (_) {}
+  }
+
+  // ============================================================================
+  // TAB 3: SLIDE 18 FINANCIAL SCENARIOS & INVESTOR WORKSHEET
+  // ============================================================================
+  function setScenario(scen) {
+    state.scenario = scen;
+    playSFX('pop');
+    const sc = SCENARIOS[scen];
+
+    document.getElementById('hdr-rev').textContent = fmtPHP(sc.total);
+    document.getElementById('hdr-scen-badge').textContent = sc.label;
+    document.getElementById('mix-scen-lbl').textContent = sc.label;
+    document.getElementById('mix-total-lbl').textContent = fmtPHP(sc.total) + ' / mo';
+    document.getElementById('calc-scen-pill').textContent = sc.label + ' Case';
+
+    document.querySelectorAll('.scen-btn').forEach(b => {
+      const act = b.dataset.scen === scen;
+      b.style.background = act ? '#DE4D33' : 'var(--content)';
+      b.style.color = act ? '#FFFFFF' : 'var(--foreground)';
+    });
+
+    // Highlight active column in Slide 18 table
+    ['optimistic', 'conservative', 'adverse'].forEach(k => {
+      const active = k === scen;
+      const th = document.getElementById('th-' + k);
+      if (th) { th.style.background = active ? '#F7CA44' : ''; th.style.color = active ? '#1F242D' : ''; }
+      document.querySelectorAll('.col-' + k).forEach(td => {
+        td.style.fontWeight = active ? '800' : '';
+        td.style.background = active ? 'rgba(247,202,68,0.18)' : '';
+      });
+    });
+
+    // Revenue mix progress bars
+    const streams = [
+      { label: 'Souvenirs (Walk-In Brunch & Shop)', val: sc.souvenirs, color: '#DE4D33' },
+      { label: 'Café (Pick Your Sip + Dining)',     val: sc.cafe,      color: '#F7CA44' },
+      { label: 'Events (Birthdays & Parties)',      val: sc.events,    color: '#F4A5BA' },
+      { label: 'Playtown (Paid Play Area)',         val: sc.playtown,  color: '#567CA2' }
+    ];
+    document.getElementById('fin-mix-bars').innerHTML = streams.map(s => {
+      const share = (s.val / sc.total) * 100;
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="font-bold">${s.label}</span>
+            <span class="font-mono font-bold">${fmtPHP(s.val)} <span class="text-[var(--muted-foreground)]">(${share.toFixed(1)}%)</span></span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-[var(--card)] border-2 border-[#1F242D] overflow-hidden">
+            <div class="h-full transition-all duration-500" style="width:${share}%;background:${s.color};"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    updateInvestorCalc();
+  }
+
+  function updateInvestorCalc() {
+    const sc = SCENARIOS[state.scenario];
+    const basket = parseFloat(document.getElementById('fin-basket-sl').value);
+    const dailySouv = sc.souvenirs / 30;
+    const dailyOrders = Math.ceil(dailySouv / basket);
+
+    document.getElementById('fin-basket-lbl').textContent = fmtPHP(basket);
+    document.getElementById('fin-daily-php').textContent = fmtPHP(dailySouv) + ' / day';
+    document.getElementById('fin-daily-orders').textContent = dailyOrders + ' boxes / day';
+
+    const gm = parseFloat(document.getElementById('calc-gm').value) / 100;
+    const opex = parseFloat(document.getElementById('calc-opex').value);
+    const capex = parseFloat(document.getElementById('calc-capex').value);
+    const ticket = parseFloat(document.getElementById('calc-ticket').value);
+    const eq = parseFloat(document.getElementById('calc-equity').value) / 100;
+
+    document.getElementById('calc-gm-lbl').textContent = Math.round(gm * 100) + '%';
+    document.getElementById('calc-opex-lbl').textContent = fmtPHP(opex);
+    document.getElementById('calc-capex-lbl').textContent = fmtPHP(capex);
+    document.getElementById('calc-ticket-lbl').textContent = '₱' + (ticket / 1e6).toFixed(1) + 'M';
+    document.getElementById('calc-equity-lbl').textContent = Math.round(eq * 100) + '%';
+
+    const moProfit = sc.total * gm - opex;
+    const yrProfit = moProfit * 12;
+    const ebitdaMargin = (moProfit / sc.total) * 100;
+    const paybackMo = moProfit > 0 ? (capex / moProfit) : 0;
+    const invShare = Math.max(0, yrProfit * eq);
+    const invYield = ticket > 0 ? (invShare / ticket) * 100 : 0;
+
+    document.getElementById('out-mo-profit').textContent = fmtPHP(moProfit);
+    document.getElementById('out-mo-profit').style.color = moProfit >= 0 ? 'var(--success)' : 'var(--error)';
+    document.getElementById('out-ebitda-margin').textContent = ebitdaMargin.toFixed(1) + '% operating margin';
+    document.getElementById('out-yr-profit').textContent = fmtPHP(yrProfit);
+    document.getElementById('out-yr-profit').style.color = yrProfit >= 0 ? 'var(--success)' : 'var(--error)';
+    document.getElementById('out-payback').textContent = moProfit > 0 ? paybackMo.toFixed(1) + ' months' : '—';
+    document.getElementById('out-inv-share').textContent = fmtPHP(invShare) + ' / yr';
+    document.getElementById('out-inv-yield').textContent = invYield.toFixed(1) + '% illustrative annual yield';
+
+    // Render 3-Scenario Annual Profit Comparison SVG
+    const cases = [
+      { key: 'adverse',      label: 'Adverse',      val: Math.max(0, (SCENARIOS.adverse.total * gm - opex) * 12),      color: '#94A3B8' },
+      { key: 'conservative', label: 'Conservative', val: Math.max(0, (SCENARIOS.conservative.total * gm - opex) * 12), color: '#567CA2' },
+      { key: 'optimistic',   label: 'Optimistic',   val: Math.max(0, (SCENARIOS.optimistic.total * gm - opex) * 12),   color: '#15803D' }
+    ];
+    const maxV = Math.max(25000000, ...cases.map(c => c.val * 1.15));
+    const barW = 104, gap = 58, startX = 66, baseY = 122, maxH = 92;
+    const bars = cases.map((c, i) => {
+      const h = Math.max(8, (c.val / maxV) * maxH);
+      const x = startX + i * (barW + gap);
+      const y = baseY - h;
+      const isCur = c.key === state.scenario;
+      return `
+        <g>
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="8" fill="${c.color}" stroke="#1F242D" stroke-width="${isCur ? 3 : 2}" opacity="${isCur ? 1 : 0.72}"/>
+          <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">₱${(c.val / 1e6).toFixed(1)}M/yr</text>
+          <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" font-size="12" font-weight="${isCur ? 700 : 500}" fill="${isCur ? 'var(--foreground)' : 'var(--muted-foreground)'}">${c.label}</text>
+        </g>`;
+    }).join('');
+    document.getElementById('calc-svg-wrap').innerHTML = `
+      <svg viewBox="0 0 560 150" preserveAspectRatio="xMidYMid meet" class="w-full h-auto" style="min-width:380px;">
+        <line x1="30" y1="${baseY}" x2="530" y2="${baseY}" stroke="#1F242D" stroke-width="2"/>
+        ${bars}
+      </svg>`;
+  }
+
+  // ============================================================================
+  // TAB 1: LIVE ANIMATED CHIBI FLOORPLAN WALKTHROUGH (1:1 UNSTRETCHED!)
+  // ============================================================================
+  const VW = 960, VH = 440;
+  const sim = {
+    agents: [],
+    popups: [],
+    brunchServed: 0,
+    sipServed: 0,
+    cash: 0,
+    frame: 0,
+    carouselAngle: 0,
+    lastServeTick: 0,
+    chefFlipTimer: 0
+  };
+
+  const HAIR_PAL = ['#27201C', '#4A3122', '#6B4226', '#1F242D', '#8C5A3C'];
+  const SHIRT_PAL = ['#F4A5BA', '#567CA2', '#F7CA44', '#FB923C', '#34D399', '#A78BFA', '#38BDF8', '#DE4D33'];
+  const SKIN_PAL = ['#FAD4B8', '#F2C19E', '#E3AC84', '#F8DEC9'];
+
+  function addSimPopup(x, y, text, color) {
+    if (sim.popups.length > 16) sim.popups.shift();
+    sim.popups.push({ x, y, text, color, life: 58, maxLife: 58 });
+  }
+
+  function resizeFloorplanCanvas() {
+    const canvas = document.getElementById('floorplan-canvas');
+    const shell = document.getElementById('canvas-shell');
+    if (!canvas || !shell) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cssW = Math.max(680, shell.clientWidth - 4);
+    const scale = cssW / VW;
+    const cssH = Math.round(VH * scale);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    canvas.dataset.scale = scale;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  }
+
+  function handleCanvasClick(evt) {
+    const canvas = document.getElementById('floorplan-canvas');
+    const rect = canvas.getBoundingClientRect();
+    const scale = parseFloat(canvas.dataset.scale) || 1;
+    const x = (evt.clientX - rect.left) / scale;
+    const y = (evt.clientY - rect.top) / scale;
+    if (x >= 325 && x <= 460 && y >= 50 && y <= 245) {
+      sim.chefFlipTimer = 42;
+      playSFX('flip');
+      addSimPopup(392, 132, 'PANCAKE FLIP! ✨', '#DE4D33');
+      burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
+    } else if (y >= 365 && x >= 240 && x <= 680) {
+      triggerCinemaWave();
+    }
+  }
+
+  function changeSimMode(mode) {
+    state.simMode = mode;
+    sim.agents = []; sim.popups = [];
+    sim.brunchServed = 0; sim.sipServed = 0; sim.cash = 0;
+    for (let i = 0; i < 14; i++) spawnAgent(true);
+  }
+
+  function toggleSimPause() {
+    state.simPaused = !state.simPaused;
+    document.getElementById('sim-pause-btn').textContent = state.simPaused ? 'Resume' : 'Pause';
+  }
+
+  function triggerCinemaWave() {
+    playSFX('pop');
+    sim.chefFlipTimer = 44;
+    for (let i = 0; i < 18; i++) spawnAgent(false, 'cinema');
+    addSimPopup(470, 384, 'CINEMA 6 & 7 EXIT CROWD!', '#DE4D33');
+  }
+
+  function spawnAgent(randomX, forcedRole) {
+    const modes = {
+      cinema:  { cinema: 0.56, family: 0.30, nurse: 0.07, student: 0.07 },
+      morning: { cinema: 0.08, family: 0.22, nurse: 0.35, student: 0.35 },
+      condo:   { cinema: 0.14, family: 0.66, nurse: 0.10, student: 0.10 },
+      party:   { cinema: 0.24, family: 0.60, nurse: 0.08, student: 0.08 }
+    }[state.simMode];
+    let role = forcedRole;
+    if (!role) {
+      const r = Math.random();
+      if (r < modes.cinema) role = 'cinema';
+      else if (r < modes.cinema + modes.family) role = 'family';
+      else if (r < modes.cinema + modes.family + modes.nurse) role = 'nurse';
+      else role = 'student';
+    }
+
+    const startX = randomX ? (60 + Math.random() * 820) : (role === 'cinema' ? 300 + Math.random() * 320 : (Math.random() < 0.5 ? 16 : 944));
+    const startY = role === 'cinema' && !randomX ? 406 : (338 + Math.random() * 44);
+
+    let intent = 'pass';
+    const roll = Math.random();
+    if ((role === 'nurse' || role === 'student') && roll < 0.70) intent = 'sip';
+    else if (role === 'family' && roll < 0.44) intent = 'playtown';
+    else if (roll < 0.42) intent = 'brunch';
+    else if (roll < 0.66) intent = 'cafe';
+    else if (roll < 0.80) intent = 'playtown';
+
+    sim.agents.push({
+      x: startX, y: startY,
+      vx: (Math.random() < 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.45),
+      role,
+      hasKid: role === 'family' || (role === 'cinema' && Math.random() < 0.55),
+      skin: SKIN_PAL[Math.floor(Math.random() * SKIN_PAL.length)],
+      hair: HAIR_PAL[Math.floor(Math.random() * HAIR_PAL.length)],
+      shirt: role === 'nurse' ? '#6EE7B7' : SHIRT_PAL[Math.floor(Math.random() * SHIRT_PAL.length)],
+      kidShirt: SHIRT_PAL[Math.floor(Math.random() * SHIRT_PAL.length)],
+      kidHat: Math.random() < 0.45 ? (Math.random() < 0.5 ? 'oink' : 'moo') : 'none',
+      team: Math.random() < 0.52 ? 'oink' : 'moo',
+      intent,
+      state: 'walking',
+      carried: null,
+      mood: 'happy',
+      walkPhase: Math.random() * 6.28,
+      timer: 0,
+      kidOffsetX: 16, kidOffsetY: 5,
+      kidPlayX: 600 + Math.random() * 265, kidPlayY: 112 + Math.random() * 112,
+      tx: 0, ty: 0
+    });
+  }
+
+  function moveToward(a, tx, ty, speed, onArrive) {
+    const dx = tx - a.x, dy = ty - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= speed + 2) { a.x = tx; a.y = ty; if (onArrive) onArrive(); }
+    else { a.x += (dx / d) * speed; a.y += (dy / d) * speed; a.walkPhase += 0.24; }
+  }
+
+  function stepFloorplan() {
+    const canvas = document.getElementById('floorplan-canvas');
+    if (!canvas || state.activeTab !== 'mod1') return;
+
+    if (!state.simPaused) {
+      sim.frame++;
+      sim.carouselAngle += 0.026;
+      if (sim.chefFlipTimer > 0) sim.chefFlipTimer--;
+      if (sim.agents.length < 48 && Math.random() < 0.075) spawnAgent(false);
+
+      const brunchQ = sim.agents.filter(a => a.state === 'queued');
+      if (brunchQ.length > 0 && sim.frame - sim.lastServeTick >= 34) {
+        const front = brunchQ[0];
+        front.state = 'leaving';
+        front.carried = 'box';
+        front.mood = 'love';
+        front.tx = front.x + (Math.random() < 0.5 ? -260 : 260);
+        front.ty = 370;
+        sim.brunchServed++;
+        sim.cash += 750;
+        sim.chefFlipTimer = 34;
+        sim.lastServeTick = sim.frame;
+        addSimPopup(392, 148, '+₱750 🥞', '#15803D');
+      }
+
+      sim.agents.forEach(a => {
+        if (a.state === 'walking') {
+          if (a.intent === 'pass') {
+            a.x += a.vx; a.walkPhase += 0.2;
+            if (a.x < -30 || a.x > VW + 30) a.dead = true;
+          } else if (a.intent === 'sip') {
+            moveToward(a, 270 + (Math.random() - 0.5) * 18, 286, 1.5, () => {
+              a.state = 'dining'; a.timer = 55; a.carried = 'cup'; a.mood = 'love';
+              sim.sipServed++; sim.cash += 185;
+              addSimPopup(270, 245, '+₱185 ☕', '#567CA2');
+            });
+          } else if (a.intent === 'cafe') {
+            if (!a.tx) { a.tx = 66 + Math.random() * 118; a.ty = 116 + Math.random() * 125; }
+            moveToward(a, a.tx, a.ty, 1.35, () => {
+              a.state = 'dining'; a.timer = 165; a.carried = 'cup';
+              sim.cash += 260;
+            });
+          } else if (a.intent === 'playtown') {
+            if (!a.tx) { a.tx = 575 + Math.random() * 195; a.ty = 266 + Math.random() * 18; }
+            moveToward(a, a.tx, a.ty, 1.4, () => {
+              a.state = 'playing'; a.timer = 230; a.mood = 'happy';
+              sim.cash += 450;
+            });
+          } else if (a.intent === 'brunch') {
+            moveToward(a, 392, 284, 1.45, () => {
+              if (brunchQ.length >= 6) {
+                a.state = 'browsing';
+                a.tx = 478 + Math.random() * 44; a.ty = 148 + Math.random() * 88;
+                a.timer = 95;
+              } else {
+                a.state = 'queued';
+              }
+            });
+          }
+        } else if (a.state === 'queued') {
+          const pos = brunchQ.indexOf(a);
+          const qx = 394 - (pos % 3) * 20;
+          const qy = 212 + Math.floor(pos / 3) * 26;
+          moveToward(a, qx, qy, 1.25);
+        } else if (a.state === 'browsing') {
+          moveToward(a, a.tx, a.ty, 1.0);
+          a.timer--;
+          if (a.timer <= 0) a.state = 'queued';
+        } else if (a.state === 'playing' || a.state === 'dining') {
+          a.timer--;
+          if (a.state === 'playing') {
+            a.kidPlayX += Math.sin(sim.frame * 0.05 + a.walkPhase) * 0.7;
+            a.kidPlayY += Math.cos(sim.frame * 0.06 + a.walkPhase) * 0.5;
+          }
+          if (a.timer <= 0) {
+            a.state = 'leaving'; a.tx = a.x > 480 ? 945 : 15; a.ty = 368;
+          }
+        } else if (a.state === 'leaving') {
+          moveToward(a, a.tx, a.ty, 1.6, () => { a.dead = true; });
+        }
+      });
+
+      sim.agents = sim.agents.filter(a => !a.dead);
+      sim.popups.forEach(p => { p.y -= 0.55; p.life--; });
+      sim.popups = sim.popups.filter(p => p.life > 0);
+
+      if (sim.frame % 6 === 0) {
+        const playCnt = sim.agents.filter(a => a.state === 'playing').length;
+        const cafeCnt = sim.agents.filter(a => a.state === 'dining' && a.intent === 'cafe').length;
+        document.getElementById('sim-brunch-cnt').textContent = sim.brunchServed + ' packed';
+        document.getElementById('sim-sip-cnt').textContent = sim.sipServed + ' served';
+        document.getElementById('sim-play-cnt').textContent = playCnt + ' playing';
+        document.getElementById('sim-cafe-cnt').textContent = cafeCnt + ' seated';
+        document.getElementById('sim-cash').textContent = fmtPHP(sim.cash);
+      }
+    }
+    drawFloorplan(canvas);
+  }
+
+  function drawChibi(ctx, x, y, opts) {
+    const sc = opts.scale || 1;
+    const bob = opts.walking ? Math.abs(Math.sin(opts.phase || 0)) * 2.5 : 0;
+    const footSwing = opts.walking ? Math.sin(opts.phase || 0) * 3 : 0;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+
+    ctx.beginPath(); ctx.ellipse(0, 8, 8.5, 4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(31,36,45,0.22)'; ctx.fill();
+
+    ctx.fillStyle = '#1F242D';
+    ctx.beginPath(); ctx.arc(-3.5, 7 + footSwing * 0.4, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.5, 7 - footSwing * 0.4, 2.3, 0, Math.PI * 2); ctx.fill();
+
+    ctx.translate(0, -bob);
+    if (opts.backpack) {
+      ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(-8.5, -4, 4, 9, 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = opts.shirt || '#567CA2';
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-6.5, -5.5, 13, 12.5, 5); ctx.fill(); ctx.stroke();
+
+    if (opts.nurse) {
+      ctx.fillStyle = '#DC2626';
+      ctx.fillRect(-1.2, -2, 2.4, 6); ctx.fillRect(-3, -0.2, 6, 2.4);
+    } else if (opts.apron) {
+      ctx.fillStyle = opts.apron; ctx.fillRect(-4, -2.5, 8, 8.5);
+    }
+
+    ctx.beginPath(); ctx.arc(0, -11.5, 7.6, 0, Math.PI * 2);
+    ctx.fillStyle = opts.skin || '#FAD4B8'; ctx.fill();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(0, -12.6, 7.6, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.fillStyle = opts.hair || '#27201C'; ctx.fill();
+
+    if (opts.chefHat) {
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-4, -21, 4.2, 0, Math.PI * 2);
+      ctx.arc(0, -22.5, 5, 0, Math.PI * 2);
+      ctx.arc(4, -21, 4.2, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillRect(-5.5, -19.5, 11, 4); ctx.strokeRect(-5.5, -19.5, 11, 4);
+    } else if (opts.hat === 'oink' || opts.hat === 'moo') {
+      ctx.fillStyle = opts.hat === 'oink' ? '#F4A5BA' : '#567CA2';
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(-5.5, -18.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(5.5, -18.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#1F242D';
+    ctx.beginPath(); ctx.arc(-2.5, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(244,165,186,0.75)';
+    ctx.beginPath(); ctx.arc(-4.6, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4.6, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
+
+    if (opts.carried === 'box') {
+      ctx.fillStyle = '#F4A5BA'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(6.5, -4, 9, 8, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#DE4D33'; ctx.fillRect(9, -6, 4, 2);
+    } else if (opts.carried === 'cup') {
+      const col = opts.team === 'oink' ? '#F4A5BA' : '#567CA2';
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(10, -4, 3.8, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+      ctx.fillRect(7.5, -4, 5, 7); ctx.strokeRect(7.5, -4, 5, 7);
+    }
+
+    if (opts.mood === 'love') {
+      ctx.fillStyle = '#DE4D33'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('♥', 0, -23);
+    }
+    ctx.restore();
+  }
+
+  function drawFloorplan(canvas) {
+    const ctx = canvas.getContext('2d');
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const mallBg = isDark ? '#192334' : '#EFE3BE';
+    const storeFloor = isDark ? '#24344D' : '#FBF4DE';
+    const fg = isDark ? '#FAF5E4' : '#1F242D';
+
+    ctx.clearRect(0, 0, VW, VH);
+    ctx.fillStyle = mallBg;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(31,36,45,0.06)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < VW; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, VH); ctx.stroke(); }
+    for (let gy = 0; gy < VH; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(VW, gy); ctx.stroke(); }
+
+    // Curved Robinsons Manila Unit 081-087 Footprint
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(26, 26); ctx.lineTo(904, 26); ctx.lineTo(932, 248);
+    ctx.quadraticCurveTo(680, 326, 540, 294);
+    ctx.lineTo(26, 306); ctx.closePath();
+    ctx.fillStyle = storeFloor; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#567CA2'; ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#1F242D'; ctx.stroke();
+    ctx.restore();
+
+    // Café Dining
+    ctx.fillStyle = isDark ? 'rgba(247,202,68,0.12)' : '#FBEFD0';
+    ctx.fillRect(34, 34, 174, 262);
+    ctx.strokeStyle = '#D9C495'; ctx.lineWidth = 1.5; ctx.strokeRect(34, 34, 174, 262);
+    ctx.fillStyle = '#FFFDF7'; ctx.fillRect(36, 36, 170, 20);
+    ctx.fillStyle = '#9A4322';
+    [52, 86, 128, 165, 190].forEach((sx, i) => {
+      ctx.beginPath(); ctx.ellipse(sx, 45 + (i % 2) * 3, 9, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    });
+    [[82, 130], [156, 130], [82, 210], [156, 210]].forEach(([tx, ty]) => {
+      ctx.beginPath(); ctx.arc(tx, ty, 18, 0, Math.PI * 2);
+      ctx.fillStyle = '#E5B06B'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#8C5225';
+      [[-5,-4],[6,-3],[-3,6],[5,5]].forEach(([dx,dy]) => {
+        ctx.beginPath(); ctx.arc(tx + dx, ty + dy, 2, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+
+    // Pick Your Sip Bar & Striped Awning
+    ctx.fillStyle = isDark ? 'rgba(86,124,162,0.22)' : '#DCE7F3';
+    ctx.fillRect(214, 34, 110, 262);
+    ctx.strokeStyle = '#567CA2'; ctx.strokeRect(214, 34, 110, 262);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#DE4D33' : '#FFFDF7';
+      ctx.fillRect(218 + i * 12.5, 258, 12.5, 14);
+    }
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5; ctx.strokeRect(218, 258, 100, 14);
+    ctx.fillStyle = '#567CA2'; ctx.fillRect(226, 152, 86, 24);
+    ctx.strokeStyle = '#1F242D'; ctx.strokeRect(226, 152, 86, 24);
+
+    // Sunny Side Brunch Yellow Counter
+    ctx.fillStyle = isDark ? 'rgba(247,202,68,0.16)' : '#FEF6DA';
+    ctx.fillRect(330, 34, 126, 256);
+    ctx.strokeStyle = '#D97706'; ctx.strokeRect(330, 34, 126, 256);
+    ctx.fillStyle = '#F7CA44';
+    ctx.beginPath(); ctx.roundRect(344, 166, 98, 26, 8); ctx.fill();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#F4A5BA'; ctx.beginPath(); ctx.roundRect(374, 170, 36, 16, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.ellipse(392, 178, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Squishy Shop
+    ctx.fillStyle = isDark ? 'rgba(244,165,186,0.16)' : '#FCECF1';
+    ctx.fillRect(462, 34, 78, 252);
+    ctx.strokeStyle = '#F4A5BA'; ctx.strokeRect(462, 34, 78, 252);
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.arc(476 + i * 16, 100, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#F4A5BA' : '#F7CA44'; ctx.fill();
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+
+    // Playtown
+    ctx.fillStyle = isDark ? 'rgba(34,197,94,0.11)' : '#EFF8EE';
+    ctx.fillRect(546, 34, 352, 206);
+    ctx.strokeStyle = '#22C55E'; ctx.strokeRect(546, 34, 352, 206);
+
+    const shops = [
+      { x: 556, c: '#4ADE80', t: 'VET' },
+      { x: 622, c: '#FB923C', t: 'GARAGE' },
+      { x: 688, c: '#38BDF8', t: 'STORE' },
+      { x: 754, c: '#D97706', t: 'BARN' },
+      { x: 820, c: '#F472B6', t: 'SALON' }
+    ];
+    shops.forEach(sh => {
+      ctx.fillStyle = sh.c; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(sh.x, 42, 60, 26, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1F242D'; ctx.font = '700 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sh.t, sh.x + 30, 59);
+    });
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#E5B06B'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(574, 146, 52, 16, 4); ctx.fill(); ctx.stroke();
+
+    // Cactus Ride
+    ctx.save(); ctx.translate(686, 164); ctx.rotate(-sim.carouselAngle * 0.75);
+    ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2);
+    ctx.fillStyle = '#A7E3B0'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2; ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 18, Math.sin(a) * 18, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFDF7'; ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fillStyle = '#22C55E'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Cookie Carousel
+    ctx.save(); ctx.translate(778, 162); ctx.rotate(sim.carouselAngle);
+    ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2);
+    ctx.fillStyle = '#F7CA44'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2; ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 21, Math.sin(a) * 21, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#F4A5BA' : '#567CA2'; ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fillStyle = '#DE4D33'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Ball Pit
+    ctx.beginPath(); ctx.arc(854, 184, 30, 0, Math.PI * 2);
+    ctx.fillStyle = '#60A5FA'; ctx.fill(); ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5; ctx.stroke();
+    for (let i = 0; i < 10; i++) {
+      const a = i * 0.63 + Math.sin(sim.frame * 0.04 + i) * 0.06;
+      const r = 8 + (i % 3) * 7;
+      ctx.beginPath(); ctx.arc(854 + Math.cos(a) * r, 184 + Math.sin(a) * r, 4, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#93C5FD' : '#3B82F6'; ctx.fill();
+    }
+
+    // Parents' Lounge
+    ctx.fillStyle = isDark ? 'rgba(222,77,51,0.18)' : '#FBE2D8';
+    ctx.beginPath(); ctx.roundRect(546, 246, 272, 44, 10); ctx.fill();
+    ctx.strokeStyle = '#DE4D33'; ctx.lineWidth = 1.8; ctx.stroke();
+
+    ctx.font = '700 12px Fredoka, sans-serif';
+    [
+      { x: 42, y: 78, t: 'CAFÉ DINING' },
+      { x: 222, y: 78, t: 'PICK YOUR SIP' },
+      { x: 338, y: 78, t: 'SUNNY SIDE' },
+      { x: 468, y: 78, t: 'SQUISHY' },
+      { x: 556, y: 94, t: 'PLAYTOWN' },
+      { x: 556, y: 274, t: "PARENTS' LOUNGE" }
+    ].forEach(lb => { ctx.fillStyle = fg; ctx.fillText(lb.t, lb.x, lb.y); });
+
+    // Cinema 6 & 7 Marquee Doors
+    ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.roundRect(270, 396, 175, 32, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(495, 396, 175, 32, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 13px Fredoka, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🎬 CINEMA 7 EXIT ▲', 357, 417);
+    ctx.fillText('🎬 CINEMA 6 EXIT ▲', 582, 417);
+    ctx.textAlign = 'left';
+
+    // Staff NPCs
+    drawChibi(ctx, 268, 144, { scale: 0.96, shirt: '#FFFDF7', apron: '#567CA2', hair: '#27201C', skin: '#FAD4B8' });
+    drawChibi(ctx, 392, 158, { scale: 1.0, shirt: '#FFFDF7', apron: '#C89B6E', hair: '#1F242D', skin: '#F2C19E', chefHat: true });
+    drawChibi(ctx, 540, 212, { scale: 0.92, shirt: '#F4A5BA', apron: '#FFFDF7', hair: '#6B4226', skin: '#FAD4B8' });
+
+    if (sim.chefFlipTimer > 0) {
+      const p = 1 - sim.chefFlipTimer / 36;
+      const arcY = Math.sin(p * Math.PI) * 34;
+      ctx.save(); ctx.translate(392, 168 - arcY); ctx.rotate(p * Math.PI * 2);
+      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, 10, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Depth-Sorted Chibi Guests
+    const sorted = [...sim.agents].sort((a, b) => a.y - b.y);
+    sorted.forEach(a => {
+      const isMoving = a.state === 'walking' || a.state === 'leaving' || a.state === 'browsing';
+      drawChibi(ctx, a.x, a.y, {
+        scale: 0.96, walking: isMoving, phase: a.walkPhase,
+        skin: a.skin, hair: a.hair, shirt: a.shirt,
+        nurse: a.role === 'nurse', backpack: a.role === 'student',
+        carried: a.carried, team: a.team, mood: a.mood
+      });
+      if (a.hasKid) {
+        const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
+        const ky = a.state === 'playing' ? a.kidPlayY : a.y + a.kidOffsetY;
+        drawChibi(ctx, kx, ky, {
+          scale: 0.72, walking: isMoving || a.state === 'playing', phase: a.walkPhase * 1.35 + 1,
+          skin: a.skin, hair: a.hair, shirt: a.kidShirt, hat: a.kidHat,
+          carried: a.carried === 'box' ? 'box' : null
+        });
+      }
+    });
+
+    // Floating Sales Popups
+    sim.popups.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.font = '700 13px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#FFFDF7'; ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    });
+  }
+
+  // ============================================================================
+  // TAB 4: PLAYABLE PICK YOUR SIP & SUNNY SIDE BRUNCH DEMO
+  // ============================================================================
+  function selectDrink(cubby, name, price) {
+    state.selectedDrink = { cubby, name, price };
+    document.querySelectorAll('.drink-card').forEach(el => {
+      const act = el.dataset.drink === cubby;
+      el.style.background = act ? '#F7CA44' : 'var(--card)';
+      el.style.color = act ? '#1F242D' : 'var(--foreground)';
+      el.style.borderColor = act ? '#1F242D' : 'var(--card-border)';
+    });
+  }
+
+  function selectCupTeam(team) {
+    state.selectedCupTeam = team;
+    playSFX('pop');
+    const tag = document.getElementById('drink-team-tag');
+    if (team === 'oink') {
+      tag.textContent = 'Team Oink (Pink Balloon Handle)';
+      tag.style.background = '#F4A5BA'; tag.style.color = '#1F242D';
+      document.getElementById('btn-team-oink').style.background = '#F4A5BA';
+      document.getElementById('btn-team-oink').style.color = '#1F242D';
+      document.getElementById('btn-team-moo').style.background = '#FFFDF7';
+      document.getElementById('btn-team-moo').style.color = '#1F242D';
+    } else {
+      tag.textContent = 'Team Moo (Blue Balloon Handle)';
+      tag.style.background = '#567CA2'; tag.style.color = '#FFFDF7';
+      document.getElementById('btn-team-moo').style.background = '#567CA2';
+      document.getElementById('btn-team-moo').style.color = '#FFFDF7';
+      document.getElementById('btn-team-oink').style.background = '#FFFDF7';
+      document.getElementById('btn-team-oink').style.color = '#1F242D';
+    }
+  }
+
+  function orderDrinkToCubby() {
+    const cubbyId = state.selectedDrink.cubby;
+    const status = document.getElementById('cubby-status-txt');
+    playSFX('pop');
+    ['01', '02', '03'].forEach(id => {
+      const el = document.getElementById('cubby-' + id);
+      el.classList.remove('cubby-open', 'cubby-ready');
+      el.querySelector('.cubby-drink').style.opacity = '0';
+    });
+    status.textContent = `Prepping ${state.selectedDrink.name}...`;
+    setTimeout(() => {
+      const target = document.getElementById('cubby-' + cubbyId);
+      target.classList.add('cubby-open', 'cubby-ready');
+      target.querySelector('.cubby-drink').style.opacity = '1';
+      status.textContent = `Ready in Cubby ${cubbyId}! (Team ${state.selectedCupTeam === 'oink' ? 'Oink' : 'Moo'} +1)`;
+      state.teamVotes[state.selectedCupTeam]++;
+      updateTeamScoreboard();
+      playSFX('cubby');
+      const rect = target.getBoundingClientRect();
+      burstConfetti(rect.left + rect.width / 2, rect.top + 30);
+    }, 500);
+  }
+
+  const KITCHEN_MODS = {
+    pancake:   { img: 'assets/mod-pancake.jpg',   sign: 'Q1 • Pancake Kitchen',       btn: 'Flip Piggy Pancake! 🥞',     popText: ['FLIP! 🥞', 'SIZZLE! ✨', 'GOLDEN STACK! ★★★'],
+                 note: '<strong class="text-[var(--foreground)]">Pancake Kitchen (Q1):</strong> Kids flip a piggy pancake squishy on a toy griddle. Their stack comes with a sealed jar of syrup-inspired play slime in a branded takeout box.' },
+    icecream:  { img: 'assets/mod-icecream.jpg',  sign: 'Q2 • Ice Cream Parlour',     btn: 'Pull Lever & Swirl! 🍦',     popText: ['SWIRL! 🍦', 'DUAL SLIME! 💖', 'CONE READY! ★★★'],
+                 note: '<strong class="text-[var(--foreground)]">Ice Cream Parlour (Q2):</strong> Kids pick two colors. The chef swirls the slime into a jar and packs it with a squishy of Moo in a waffle cone.' },
+    pumpkin:   { img: 'assets/mod-pumpkin.jpg',   sign: 'Q3 • Pumpkin Potion Lab',    btn: 'Crank Magic Cauldron! 🎃',   popText: ['BUBBLE! 🫧', 'CRANK! 🌙', 'PUMPKIN OINK! ★★★'],
+                 note: '<strong class="text-[var(--foreground)]">Pumpkin Potion Lab (Q3):</strong> Kids turn a crank on the cauldron to reveal Pumpkin Oink. The Halloween box pairs the squishy with purple and green slime.' },
+    christmas: { img: 'assets/mod-christmas.jpg', sign: 'Q4 • Christmas Cookie Oven', btn: 'Slide Out Star Cookie! ⭐',  popText: ['WARM GLOW! ✨', 'SLIDE TRAY! 🍪', 'STAR COOKIE! ★★★'],
+                 note: '<strong class="text-[var(--foreground)]">Christmas Cookie Factory (Q4):</strong> Kids slide a star squishy out of a light-up gingerbread oven and write a name on the holiday gift tag.' }
+  };
+
+  function setKitchenModule(mod) {
+    state.kitchenModule = mod;
+    state.kitchenCount = 0;
+    const cfg = KITCHEN_MODS[mod];
+    document.getElementById('kitchen-scene-img').src = cfg.img;
+    document.getElementById('kitchen-sign').textContent = cfg.sign;
+    document.getElementById('kitchen-action-btn').textContent = cfg.btn;
+    document.getElementById('kitchen-note').innerHTML = cfg.note;
+    document.getElementById('kitchen-status').textContent = 'Tap Scene to Demo!';
+    document.getElementById('kitchen-meter-bar').style.width = '0%';
+    document.getElementById('kitchen-stars').textContent = '☆☆☆';
+    document.querySelectorAll('.kmod-btn').forEach(b => {
+      const act = b.dataset.kmod === mod;
+      b.style.background = act ? '#DE4D33' : 'var(--content)';
+      b.style.color = act ? '#FFFFFF' : 'var(--foreground)';
+    });
+  }
+
+  function triggerKitchenAction(evt) {
+    state.kitchenCount++;
+    playSFX('flip');
+    const cfg = KITCHEN_MODS[state.kitchenModule];
+    const box = document.getElementById('kitchen-stage-box');
+    box.classList.remove('anim-stage-bounce'); void box.offsetWidth; box.classList.add('anim-stage-bounce');
+
+    const capped = Math.min(3, state.kitchenCount);
+    document.getElementById('kitchen-meter-bar').style.width = Math.round((capped / 3) * 100) + '%';
+    document.getElementById('kitchen-stars').textContent = '★'.repeat(capped) + '☆'.repeat(3 - capped);
+    document.getElementById('kitchen-status').textContent = capped >= 3 ? 'Ready! Ring the Bell! 🔔' : `Step ${capped}/3 — Keep Playing!`;
+
+    const floater = document.createElement('div');
+    floater.className = 'kitchen-floater';
+    floater.textContent = cfg.popText[Math.min(2, state.kitchenCount - 1)];
+    box.appendChild(floater);
+    setTimeout(() => floater.remove(), 960);
+
+    if (evt && evt.clientX) burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
+  }
+
+  function ringOrderBell(evt) {
+    playSFX('bell');
+    const bell = document.getElementById('bell-icon');
+    bell.classList.remove('anim-bell'); void bell.offsetWidth; bell.classList.add('anim-bell');
+    document.getElementById('kitchen-status').textContent = 'Order Up! Packed in Takeout Box 🎁';
+    if (evt && evt.clientX) burstConfetti(evt.clientX, evt.clientY);
+  }
+
+  // ============================================================================
+  // INIT
+  // ============================================================================
+  function init() {
+    let savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('oink_moo_inv_theme') || 'light'; } catch (_) {}
+    applyTheme(savedTheme);
+
+    switchTab('mod1');
+    setScenario('conservative');
+    selectDrink('02', 'Cloud Matcha', 185);
+    selectCupTeam('oink');
+    setKitchenModule('pancake');
+    updateTeamScoreboard();
+
+    const canvas = document.getElementById('floorplan-canvas');
+    canvas.addEventListener('click', handleCanvasClick);
+    resizeFloorplanCanvas();
+    for (let i = 0; i < 14; i++) spawnAgent(true);
+    (function loop() { stepFloorplan(); requestAnimationFrame(loop); })();
+
+    window.addEventListener('resize', resizeFloorplanCanvas);
+    window.addEventListener('themechange', () => resizeFloorplanCanvas());
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
