@@ -271,6 +271,20 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Full-Screen Portrait Swipeable Comic Reader */
+    #comic-fullscreen {
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overscroll-behavior: none;
+    }
+    #cfs-stage {
+      touch-action: none;
+    }
+    #cfs-track {
+      will-change: transform, opacity;
+    }
+
     input[type="range"] { height: 8px; border-radius: 999px; cursor: pointer; }
   </style>
 </head>
@@ -1291,7 +1305,7 @@
             </button>
             <button type="button" onclick="openCurrentComicLightbox()"
               class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
-              Zoom Full Page ↗
+              Full Screen ⛶
             </button>
           </div>
         </div>
@@ -1305,7 +1319,7 @@
               <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
               <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
             </div>
-            <span class="text-xs text-[var(--muted-foreground)] font-medium">Use ← / → arrow keys or click a page below</span>
+            <span class="text-xs text-[var(--muted-foreground)] font-medium">Tap page for full screen • Swipe left/right to turn pages</span>
           </div>
 
           <!-- Strict 16:9 Unstretched Comic Stage -->
@@ -1313,8 +1327,9 @@
             <div id="comic-stage-frame"
                  class="rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#FFFDF7] select-none"
                  style="box-shadow:0 6px 0 #1F242D;">
-              <button type="button" onclick="openCurrentComicLightbox()" class="block w-full cursor-zoom-in" title="Click to open full-screen zoom">
+              <button type="button" onclick="handleComicStageTap()" class="relative block w-full cursor-zoom-in group" title="Tap for full-screen swipeable reader">
                 <img id="comic-stage-img" src="assets/comic/comic-01.jpg" alt="Comic Page 1 — How One Toy Counter Cooks Up Four Shows a Year" class="img-natural" />
+                <span class="game-pill absolute bottom-2 right-2 px-2.5 py-0.5 text-[11px] font-bold bg-[#FFFDF7]/95 opacity-90 group-hover:opacity-100" style="color:#1F242D;">⛶ Tap Full Screen</span>
               </button>
             </div>
 
@@ -1339,7 +1354,7 @@
                 Mia &amp; Mom Elena spot the cheering crowd at Oink &amp; Moo's open-access Squishy Shop — no Playtown ticket required to walk in.
               </p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
               <button id="comic-prev-btn" type="button" onclick="stepComicPage(-1)"
                 class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
                 ← Prev Page
@@ -1364,7 +1379,7 @@
         <!-- FULL STORY SCROLL VIEW (ALL 12 UNSTRETCHED PAGES) -->
         <div id="comic-scroll-view" class="hidden p-4 sm:p-5 space-y-5">
           <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 game-subcard px-3.5 py-2.5 text-xs">
-            <span><strong>Full Story Scroll:</strong> Read all 12 pages straight down. Click any page for full-screen zoom.</span>
+            <span><strong>Full Story Scroll:</strong> Tap any page to open full-screen portrait mode and swipe through all 12 pages.</span>
             <button type="button" onclick="setComicView('single')" class="game-btn px-3 py-1 rounded-lg font-bold" style="background:#F7CA44;color:#1F242D;">
               Back to Single Page Reader
             </button>
@@ -1454,6 +1469,73 @@
       </div>
       <div class="p-3 bg-[var(--bg-subtle)] flex justify-center">
         <img id="lb-img" src="" alt="Full concept render" class="max-h-[76vh] w-auto h-auto max-w-full object-contain rounded-lg border-2 border-[#1F242D]" />
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN PORTRAIT SWIPEABLE COMIC READER (EDGE-TO-EDGE, ZERO STRETCH!) -->
+  <div id="comic-fullscreen"
+       role="dialog" aria-modal="true" aria-label="Full-Screen Story Comic Reader"
+       class="fixed inset-0 z-50 hidden flex flex-col bg-[#0B101A] text-[#FAF5E4] select-none overflow-hidden">
+
+    <!-- Top Full-Screen Bar -->
+    <div class="px-3 sm:px-5 py-2.5 border-b border-white/15 bg-[#0B101A]/95 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="cfs-pill" class="game-pill px-2.5 py-0.5 text-[11px] sm:text-xs font-bold font-mono text-white shrink-0" style="background:#DE4D33;">1 / 12</span>
+        <span id="cfs-title" class="text-xs sm:text-sm font-bold font-display truncate text-[#FAF5E4]">Walk-In Magnet</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cfs-rotate-btn" type="button" onclick="toggleComicFullscreenRotate()"
+          class="game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold" style="background:#F7CA44;color:#1F242D;"
+          title="Rotate 90° to fill tall portrait screens">
+          ↻ Fit Tall
+        </button>
+        <button type="button" onclick="closeComicFullscreen()" aria-label="Close full-screen comic"
+          class="game-btn px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Swipeable Comic Stage (100% Unstretched 16:9, Live Finger-Follow Swipe!) -->
+    <div id="cfs-stage" class="flex-1 relative flex items-center justify-center overflow-hidden bg-[#0B101A] cursor-grab active:cursor-grabbing">
+      <div id="cfs-track" class="w-full h-full flex items-center justify-center">
+        <img id="cfs-img" src="assets/comic/comic-01.jpg"
+             alt="Full-Screen Story Comic Page"
+             draggable="false"
+             class="max-w-full max-h-full w-auto h-auto object-contain pointer-events-none select-none" />
+      </div>
+
+      <!-- Subtle First-Open Swipe Hint Pill -->
+      <div id="cfs-swipe-hint"
+           class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border border-white/25 bg-black/75 text-[#F7CA44] transition-opacity duration-500">
+        ← Swipe right-to-left for Next • left-to-right for Back →
+      </div>
+
+      <!-- Desktop Side Edge Arrows -->
+      <button id="cfs-edge-prev" type="button" onclick="stepComicFullscreen(-1)" aria-label="Previous page"
+        class="hidden sm:flex game-btn absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center text-lg font-bold bg-[#FFFDF7]" style="color:#1F242D;">
+        ←
+      </button>
+      <button id="cfs-edge-next" type="button" onclick="stepComicFullscreen(1)" aria-label="Next page"
+        class="hidden sm:flex game-btn absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center text-lg font-bold text-white" style="background:#DE4D33;">
+        →
+      </button>
+    </div>
+
+    <!-- Bottom Portrait Bar: Story Caption + 12 Page Dots + Thumb Nav -->
+    <div class="px-3 sm:px-5 pt-2.5 pb-3 border-t border-white/15 bg-[#0B101A]/95 space-y-2.5 shrink-0">
+      <p id="cfs-caption" class="max-w-3xl mx-auto text-[11px] sm:text-xs text-[#E2EEF9] text-center leading-snug line-clamp-2"></p>
+      <div id="cfs-dots" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+      <div class="max-w-md mx-auto grid grid-cols-2 gap-2">
+        <button id="cfs-prev-btn" type="button" onclick="stepComicFullscreen(-1)"
+          class="game-btn py-2 px-3 rounded-xl text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">
+          ← Back a Page
+        </button>
+        <button id="cfs-next-btn" type="button" onclick="stepComicFullscreen(1)"
+          class="game-btn py-2 px-3 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+          Next Page →
+        </button>
       </div>
     </div>
   </div>
@@ -2570,10 +2652,10 @@
             <span class="game-pill px-2 py-0.5 font-mono font-bold text-white" style="background:#DE4D33;">Page ${item.page} / 12</span>
             <span class="font-bold font-display text-sm">${item.title}</span>
           </div>
-          <button type="button" onclick="openLightbox('${item.src}', 'Page ${item.page} of 12 — ${item.title.replace(/'/g, "\\'")}')"
-            class="game-btn px-2.5 py-1 rounded-lg font-bold bg-[#FFFDF7]" style="color:#1F242D;">Zoom ↗</button>
+          <button type="button" onclick="openComicFullscreen(${item.page})"
+            class="game-btn px-2.5 py-1 rounded-lg font-bold bg-[#FFFDF7]" style="color:#1F242D;">Full Screen ⛶</button>
         </div>
-        <button type="button" onclick="openLightbox('${item.src}', 'Page ${item.page} of 12 — ${item.title.replace(/'/g, "\\'")}')" class="block w-full cursor-zoom-in">
+        <button type="button" onclick="openComicFullscreen(${item.page})" class="block w-full cursor-zoom-in" title="Tap for full-screen swipeable reader">
           <img src="${item.src}" alt="Page ${item.page} — ${item.title}" class="img-natural" loading="lazy" />
         </button>
         <div class="px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)]">${item.caption}</div>
@@ -2629,11 +2711,9 @@
       }
     });
 
-    // Preload next page for instant flips
-    if (clamped < COMIC_PAGES.length) {
-      const pre = new Image();
-      pre.src = COMIC_PAGES[clamped].src;
-    }
+    // Preload neighbors for instant swipe turns
+    if (clamped < COMIC_PAGES.length) { const n = new Image(); n.src = COMIC_PAGES[clamped].src; }
+    if (clamped > 1) { const p = new Image(); p.src = COMIC_PAGES[clamped - 2].src; }
   }
 
   function stepComicPage(delta) {
@@ -2696,14 +2776,240 @@
     }, 6500);
   }
 
+  // ============================================================================
+  // FULL-SCREEN PORTRAIT SWIPEABLE COMIC READER
+  // ============================================================================
+  const comicFS = {
+    open: false,
+    rotated: false,
+    usedNativeFS: false,
+    hintHidden: false,
+    inlineLastSwipe: 0,
+    animTimer: null
+  };
+
+  function handleComicStageTap() {
+    if (Date.now() - comicFS.inlineLastSwipe < 320) return;
+    openComicFullscreen(state.comicPage);
+  }
+
   function openCurrentComicLightbox() {
+    openComicFullscreen(state.comicPage);
+  }
+
+  function applyComicFullscreenLayout() {
+    const stage = document.getElementById('cfs-stage');
+    const img = document.getElementById('cfs-img');
+    if (!stage || !img || !comicFS.open) return;
+    const sw = Math.max(200, stage.clientWidth);
+    const sh = Math.max(160, stage.clientHeight);
+    const ratio = 1600 / 900; // Strict 16:9 native aspect ratio (zero stretching!)
+    if (!comicFS.rotated) {
+      let w = sw;
+      let h = w / ratio;
+      if (h > sh) { h = sh; w = h * ratio; }
+      img.style.width = Math.round(w) + 'px';
+      img.style.height = Math.round(h) + 'px';
+      img.style.transform = '';
+    } else {
+      // Optional 90° portrait Fit-Tall mode: swaps container bounds while preserving exact 16:9 ratio
+      let w = sh;
+      let h = w / ratio;
+      if (h > sw) { h = sw; w = h * ratio; }
+      img.style.width = Math.round(w) + 'px';
+      img.style.height = Math.round(h) + 'px';
+      img.style.transform = 'rotate(90deg)';
+    }
+  }
+
+  function renderComicFullscreen(slideDir = 0) {
     const item = COMIC_PAGES[state.comicPage - 1];
     if (!item) return;
-    openLightbox(item.src, `Page ${item.page} of ${COMIC_PAGES.length} — ${item.title}`);
+
+    const img = document.getElementById('cfs-img');
+    const track = document.getElementById('cfs-track');
+    const pill = document.getElementById('cfs-pill');
+    const title = document.getElementById('cfs-title');
+    const cap = document.getElementById('cfs-caption');
+    const prevBtn = document.getElementById('cfs-prev-btn');
+    const edgePrev = document.getElementById('cfs-edge-prev');
+    const nextBtn = document.getElementById('cfs-next-btn');
+    const edgeNext = document.getElementById('cfs-edge-next');
+    const dots = document.getElementById('cfs-dots');
+
+    if (pill) pill.textContent = `${item.page} / ${COMIC_PAGES.length}`;
+    if (title) title.textContent = item.title;
+    if (cap) cap.textContent = item.caption;
+
+    const atStart = item.page === 1;
+    const atEnd = item.page === COMIC_PAGES.length;
+    [prevBtn, edgePrev].forEach(b => {
+      if (!b) return;
+      b.disabled = atStart;
+      b.style.opacity = atStart ? '0.4' : '1';
+    });
+    if (nextBtn) nextBtn.textContent = atEnd ? 'Restart Page 1 ↻' : 'Next Page →';
+    if (edgeNext) edgeNext.style.opacity = '1';
+
+    if (dots) {
+      dots.innerHTML = COMIC_PAGES.map(p => {
+        const act = p.page === item.page;
+        return `<button type="button" onclick="jumpComicFullscreen(${p.page})" aria-label="Go to Page ${p.page}"
+          class="h-2.5 rounded-full transition-all cursor-pointer border border-white/30"
+          style="width:${act ? '22px' : '10px'};background:${act ? '#F7CA44' : 'rgba(255,255,255,0.32)'};"></button>`;
+      }).join('');
+    }
+
+    const swapImageAndSettle = () => {
+      if (img) {
+        img.src = item.src;
+        img.alt = `Page ${item.page} of ${COMIC_PAGES.length} — ${item.title}`;
+      }
+      applyComicFullscreenLayout();
+      if (track && slideDir !== 0) {
+        track.style.transition = 'none';
+        track.style.transform = `translate3d(${slideDir > 0 ? '28%' : '-28%'}, 0, 0)`;
+        track.style.opacity = '0.25';
+        void track.offsetWidth;
+        track.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+        track.style.transform = 'translate3d(0, 0, 0)';
+        track.style.opacity = '1';
+      } else if (track) {
+        track.style.transition = 'none';
+        track.style.transform = 'translate3d(0, 0, 0)';
+        track.style.opacity = '1';
+      }
+    };
+
+    if (comicFS.animTimer) { clearTimeout(comicFS.animTimer); comicFS.animTimer = null; }
+    if (track && slideDir !== 0) {
+      track.style.transition = 'transform 0.14s ease-in, opacity 0.14s ease-in';
+      track.style.transform = `translate3d(${slideDir > 0 ? '-42%' : '42%'}, 0, 0)`;
+      track.style.opacity = '0';
+      comicFS.animTimer = setTimeout(swapImageAndSettle, 130);
+    } else {
+      swapImageAndSettle();
+    }
+  }
+
+  function openComicFullscreen(pageNum) {
+    stopComicAuto();
+    playSFX('pop');
+    setComicPage(pageNum || state.comicPage, false);
+
+    const fs = document.getElementById('comic-fullscreen');
+    if (!fs) return;
+    comicFS.open = true;
+    comicFS.rotated = false;
+    comicFS.usedNativeFS = false;
+
+    const rotBtn = document.getElementById('cfs-rotate-btn');
+    if (rotBtn) {
+      rotBtn.textContent = '↻ Fit Tall';
+      rotBtn.style.background = '#F7CA44';
+      rotBtn.style.color = '#1F242D';
+    }
+
+    const hint = document.getElementById('cfs-swipe-hint');
+    if (hint) hint.style.opacity = comicFS.hintHidden ? '0' : '1';
+
+    fs.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    renderComicFullscreen(0);
+
+    // Request browser full screen + portrait lock (gracefully skipped where unsupported)
+    try {
+      if (fs.requestFullscreen) {
+        fs.requestFullscreen().then(() => {
+          comicFS.usedNativeFS = true;
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait-primary').catch(() => {});
+          }
+          setTimeout(applyComicFullscreenLayout, 100);
+        }).catch(() => {});
+      }
+    } catch (_) {}
+
+    requestAnimationFrame(() => applyComicFullscreenLayout());
+  }
+
+  function closeComicFullscreen() {
+    if (!comicFS.open) return;
+    comicFS.open = false;
+    if (comicFS.animTimer) { clearTimeout(comicFS.animTimer); comicFS.animTimer = null; }
+    const fs = document.getElementById('comic-fullscreen');
+    if (fs) fs.classList.add('hidden');
+    document.body.style.overflow = '';
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (_) {}
+    try {
+      if (document.fullscreenElement === fs && document.exitFullscreen) {
+        comicFS.usedNativeFS = false;
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function toggleComicFullscreenRotate() {
+    playSFX('pop');
+    comicFS.rotated = !comicFS.rotated;
+    const btn = document.getElementById('cfs-rotate-btn');
+    if (btn) {
+      btn.textContent = comicFS.rotated ? '↺ Upright' : '↻ Fit Tall';
+      btn.style.background = comicFS.rotated ? '#DE4D33' : '#F7CA44';
+      btn.style.color = comicFS.rotated ? '#FFFFFF' : '#1F242D';
+    }
+    applyComicFullscreenLayout();
+  }
+
+  function hideComicSwipeHint() {
+    if (comicFS.hintHidden) return;
+    comicFS.hintHidden = true;
+    const hint = document.getElementById('cfs-swipe-hint');
+    if (hint) hint.style.opacity = '0';
+  }
+
+  function stepComicFullscreen(delta, allowWrap = true) {
+    if (delta > 0) {
+      if (state.comicPage >= COMIC_PAGES.length) {
+        if (!allowWrap) return false;
+        setComicPage(1, false);
+        playSFX('pop');
+        renderComicFullscreen(1);
+        return true;
+      }
+      setComicPage(state.comicPage + 1, false);
+      playSFX('pop');
+      renderComicFullscreen(1);
+      return true;
+    }
+    if (delta < 0) {
+      if (state.comicPage <= 1) return false;
+      setComicPage(state.comicPage - 1, false);
+      playSFX('pop');
+      renderComicFullscreen(-1);
+      return true;
+    }
+    return false;
+  }
+
+  function jumpComicFullscreen(pageNum) {
+    const dir = pageNum > state.comicPage ? 1 : (pageNum < state.comicPage ? -1 : 0);
+    hideComicSwipeHint();
+    setComicPage(pageNum, false);
+    playSFX('pop');
+    renderComicFullscreen(dir);
   }
 
   function initComicInteractions() {
     document.addEventListener('keydown', (e) => {
+      if (comicFS.open) {
+        if (e.key === 'Escape') { e.preventDefault(); closeComicFullscreen(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(-1); }
+        return;
+      }
       const lbOpen = !document.getElementById('lightbox-modal').classList.contains('hidden');
       if (e.key === 'Escape' && lbOpen) { closeLightbox(); return; }
       if (lbOpen || state.activeTab !== 'mod5' || state.comicView !== 'single') return;
@@ -2711,18 +3017,118 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); stepComicPage(-1); }
     });
 
-    const stage = document.getElementById('comic-stage-frame');
-    if (stage) {
+    document.addEventListener('fullscreenchange', () => {
+      const fs = document.getElementById('comic-fullscreen');
+      if (comicFS.open && comicFS.usedNativeFS && document.fullscreenElement !== fs) {
+        closeComicFullscreen();
+      } else if (comicFS.open) {
+        setTimeout(applyComicFullscreenLayout, 80);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (comicFS.open) applyComicFullscreenLayout();
+    });
+
+    // Inline Tab 5 comic card horizontal swipe
+    const inlineStage = document.getElementById('comic-stage-frame');
+    if (inlineStage) {
       let startX = null;
-      stage.addEventListener('touchstart', (e) => {
+      inlineStage.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
       }, { passive: true });
-      stage.addEventListener('touchend', (e) => {
+      inlineStage.addEventListener('touchend', (e) => {
         if (startX === null || !e.changedTouches || !e.changedTouches.length) return;
         const dx = e.changedTouches[0].clientX - startX;
         startX = null;
-        if (Math.abs(dx) > 45) stepComicPage(dx < 0 ? 1 : -1);
+        if (Math.abs(dx) > 45) {
+          comicFS.inlineLastSwipe = Date.now();
+          stepComicPage(dx < 0 ? 1 : -1);
+        }
       }, { passive: true });
+    }
+
+    // Full-Screen Portrait Stage: Real-time finger-following touch + mouse swipe!
+    const fsStage = document.getElementById('cfs-stage');
+    const fsTrack = document.getElementById('cfs-track');
+    if (fsStage && fsTrack) {
+      let active = false;
+      let startX = 0;
+      let curX = 0;
+      let startTime = 0;
+
+      const onStart = (clientX) => {
+        active = true;
+        startX = clientX;
+        curX = clientX;
+        startTime = Date.now();
+        fsTrack.style.transition = 'none';
+      };
+
+      const onMove = (clientX) => {
+        if (!active) return;
+        curX = clientX;
+        let dx = curX - startX;
+        // Gentle elastic resistance at first and last page
+        if ((state.comicPage === 1 && dx > 0) || (state.comicPage === COMIC_PAGES.length && dx < 0)) {
+          dx = dx * 0.25;
+        }
+        fsTrack.style.transform = `translate3d(${dx}px, 0, 0)`;
+      };
+
+      const onEnd = () => {
+        if (!active) return;
+        active = false;
+        const dx = curX - startX;
+        const dt = Math.max(1, Date.now() - startTime);
+        const vel = Math.abs(dx) / dt;
+        const turnedRightToLeft = dx < -42 || (dx < -20 && vel > 0.35);
+        const turnedLeftToRight = dx > 42 || (dx > 20 && vel > 0.35);
+
+        if (turnedRightToLeft && state.comicPage < COMIC_PAGES.length) {
+          hideComicSwipeHint();
+          stepComicFullscreen(1, false);
+        } else if (turnedLeftToRight && state.comicPage > 1) {
+          hideComicSwipeHint();
+          stepComicFullscreen(-1, false);
+        } else {
+          // Elastic spring back to center
+          fsTrack.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+          fsTrack.style.transform = 'translate3d(0, 0, 0)';
+        }
+      };
+
+      // Mobile touch events (prevents browser horizontal scroll/back gesture!)
+      fsStage.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX);
+      }, { passive: true });
+      fsStage.addEventListener('touchmove', (e) => {
+        if (!active || !e.touches || e.touches.length !== 1) return;
+        e.preventDefault();
+        onMove(e.touches[0].clientX);
+      }, { passive: false });
+      fsStage.addEventListener('touchend', () => onEnd(), { passive: true });
+      fsStage.addEventListener('touchcancel', () => onEnd(), { passive: true });
+
+      // Desktop / mouse drag swipe support
+      fsStage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || e.target.closest('button')) return;
+        onStart(e.clientX);
+        try { fsStage.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      fsStage.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || !active) return;
+        onMove(e.clientX);
+      });
+      fsStage.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') return;
+        onEnd();
+      });
+      fsStage.addEventListener('pointercancel', (e) => {
+        if (e.pointerType === 'touch') return;
+        onEnd();
+      });
     }
   }
 
