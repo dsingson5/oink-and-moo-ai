@@ -7556,6 +7556,8 @@
       let iVel = 0;
       let iDragMode = null; // 'forward' | 'backward' | 'edge'
       let iDragP = 0;
+      let iPointerId = null;
+      let iCaptured = false;
 
       const onIStart = (clientX, clientY) => {
         iActive = true;
@@ -7579,9 +7581,13 @@
           if (Math.abs(dy) > Math.abs(dx)) {
             iAxis = 'y'; // Let mobile vertical page scrolling proceed naturally
             iActive = false;
+            iPointerId = null;
             return;
           }
           iAxis = 'x';
+          if (iPointerId !== null && !iCaptured && inlineStage.setPointerCapture) {
+            try { inlineStage.setPointerCapture(iPointerId); iCaptured = true; } catch (_) {}
+          }
           cancelInlineCurlAnim(true);
           comicFS.inlineLastSwipe = Date.now();
         }
@@ -7629,6 +7635,11 @@
       };
 
       const onIEnd = () => {
+        if (iPointerId !== null && iCaptured && inlineStage.releasePointerCapture) {
+          try { inlineStage.releasePointerCapture(iPointerId); } catch (_) {}
+        }
+        iPointerId = null;
+        iCaptured = false;
         if (!iActive) return;
         iActive = false;
         if (iAxis !== 'x') {
@@ -7686,11 +7697,12 @@
       inlineStage.addEventListener('touchend', () => onIEnd(), { passive: true });
       inlineStage.addEventListener('touchcancel', () => onIEnd(), { passive: true });
 
-      // Desktop mouse drag-to-peel
+      // Desktop mouse drag-to-peel (capture deferred until drag locks so clicks open full screen!)
       inlineStage.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch' || e.button !== 0) return;
+        iPointerId = e.pointerId;
+        iCaptured = false;
         onIStart(e.clientX, e.clientY);
-        try { inlineStage.setPointerCapture(e.pointerId); } catch (_) {}
       });
       inlineStage.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch' || !iActive) return;
