@@ -3001,22 +3001,67 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  // Exact Unit 081-087 (47.05m frontage) curved storefront Y helper
+  // Midpoint X control points (293 and 623) make x(t) strictly linear so storefrontY(x) matches traceUnitFootprint to 0.0px
+  function storefrontY(x) {
+    if (x <= 164) {
+      const t = Math.max(0, Math.min(1, (x - 68) / (164 - 68)));
+      return 224 + t * (186 - 224);
+    }
+    if (x <= 422) {
+      const t = (x - 164) / (422 - 164);
+      const omt = 1 - t;
+      return omt * omt * 186 + 2 * omt * t * 162 + t * t * 168;
+    }
+    const t = Math.max(0, Math.min(1, (x - 422) / (824 - 422)));
+    const omt = 1 - t;
+    return omt * omt * 168 + 2 * omt * t * 220 + t * t * 336;
+  }
+
+  // Blueprint-accurate seat & play hotspot tables
+  const CAFE_SEATS = [
+    { x: 74, y: 98 }, { x: 84, y: 158 }, { x: 126, y: 94 }, { x: 136, y: 150 },
+    { x: 244, y: 74 }, { x: 268, y: 74 } // High-top bar stools beside Café arch
+  ];
+  const LOUNGE_SEATS = [
+    { x: 496, y: 174 }, { x: 544, y: 188 }, { x: 592, y: 204 }, { x: 640, y: 224 }, { x: 686, y: 245 }
+  ];
+  const PLAYTOWN_SPOTS = [
+    { x: 626, y: 100, r: 16 }, // Sweet Pet Hospital / Taffy Garage
+    { x: 704, y: 100, r: 18 }, // Sweetwater Store / Barn Builder
+    { x: 768, y: 102, r: 16 }, // Sugar Sparkle Salon
+    { x: 676, y: 146, r: 18 }, // Slide & Green Striped Cactus Ride
+    { x: 752, y: 178, r: 22 }, // Cookie Carousel Arena
+    { x: 856, y: 236, r: 18 }, // Giant Blue Ball Pit Wing (safely inside beveled wall)
+    { x: 792, y: 286, r: 14 }, // Green Lawn Toddler Nook
+    { x: 544, y: 128, r: 14 }  // Barn Playhouse & Lockers
+  ];
+
+  function pickPlaySpot() {
+    const s = pickRand(PLAYTOWN_SPOTS);
+    return {
+      x: s.x + (Math.random() - 0.5) * s.r,
+      y: s.y + (Math.random() - 0.5) * s.r * 0.85,
+      cx: s.x, cy: s.y, r: s.r
+    };
+  }
+
   function initSimStaff() {
     sim.staff = [
-      { id: 'barista', roleLabel: 'Barista', x: 268, y: 144, homeX: 268, homeY: 144, tx: 268, ty: 144,
-        scale: 0.96, shirt: '#FFFDF7', apron: '#567CA2', hair: '#27201C', skin: '#FAD4B8',
+      { id: 'barista', roleLabel: 'Barista', x: 192, y: 132, homeX: 192, homeY: 132, tx: 192, ty: 132,
+        scale: 0.86, shirt: '#FFFDF7', apron: '#567CA2', hair: '#27201C', skin: '#FAD4B8',
         walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
-      { id: 'chef', roleLabel: 'Chef', x: 392, y: 158, homeX: 392, homeY: 158, tx: 392, ty: 158,
-        scale: 1.0, shirt: '#FFFDF7', apron: '#C89B6E', hair: '#1F242D', skin: '#F2C19E', chefHat: true,
+      { id: 'chef', roleLabel: 'Chef', x: 324, y: 86, homeX: 324, homeY: 86, tx: 324, ty: 86,
+        scale: 0.90, shirt: '#FFFDF7', apron: '#C89B6E', hair: '#1F242D', skin: '#F2C19E', chefHat: true,
         walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
-      { id: 'shopper', roleLabel: 'Shop Crew', x: 498, y: 128, homeX: 498, homeY: 128, tx: 498, ty: 128,
-        scale: 0.92, shirt: '#FFFDF7', apron: '#F4A5BA', hair: '#4A3122', skin: '#F8DEC9',
+      { id: 'shopper', roleLabel: 'Shop Crew', x: 394, y: 86, homeX: 394, homeY: 86, tx: 394, ty: 86,
+        scale: 0.84, shirt: '#FFFDF7', apron: '#F4A5BA', hair: '#4A3122', skin: '#F8DEC9',
         walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
-      { id: 'host', roleLabel: 'Play Host', x: 540, y: 212, homeX: 540, homeY: 212, tx: 540, ty: 212,
-        scale: 0.92, shirt: '#F4A5BA', apron: '#FFFDF7', hair: '#6B4226', skin: '#FAD4B8',
+      { id: 'host', roleLabel: 'Play Host', x: 434, y: 84, homeX: 434, homeY: 84, tx: 434, ty: 84,
+        scale: 0.84, shirt: '#F4A5BA', apron: '#FFFDF7', hair: '#6B4226', skin: '#FAD4B8',
         walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
-      { id: 'server', roleLabel: 'Café Server', x: 118, y: 168, homeX: 118, homeY: 168, tx: 118, ty: 168,
-        scale: 0.93, shirt: '#FFFDF7', apron: '#DE4D33', hair: '#27201C', skin: '#E3AC84',
+      { id: 'server', roleLabel: 'Café Server', x: 108, y: 132, homeX: 108, homeY: 132, tx: 108, ty: 132,
+        scale: 0.84, shirt: '#FFFDF7', apron: '#DE4D33', hair: '#27201C', skin: '#E3AC84',
         walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0, serveWait: 0, targetGuestId: null }
     ];
   }
@@ -3026,11 +3071,11 @@
   }
 
   function getZoneKey(x, y) {
-    if (y > 304) return 'promenade';
-    if (x < 212) return 'cafe';
-    if (x < 328) return 'sip';
-    if (x < 460) return 'brunch';
-    if (x < 544) return 'squishy';
+    if (y > storefrontY(x) + 12) return 'promenade';
+    if (x < 164) return 'cafe';
+    if (x < 228) return 'sip';
+    if (x < 358) return 'brunch';
+    if (x < 418) return 'squishy';
     return 'playtown';
   }
 
@@ -3039,7 +3084,7 @@
     if (ref.type === 'staff') {
       const s = ref.obj;
       if (!s) return null;
-      return { x: s.x, y: s.y, alive: true, kind: 'staff', headH: s.chefHat ? 30 : 24, team: 'oink' };
+      return { x: s.x, y: s.y, alive: true, kind: 'staff', headH: s.chefHat ? 28 : 22, team: 'oink' };
     }
     if (ref.type === 'agent') {
       const a = ref.obj;
@@ -3047,9 +3092,9 @@
       if (ref.isKid && a.hasKid) {
         const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
         const ky = a.state === 'playing' ? a.kidPlayY : a.y + a.kidOffsetY;
-        return { x: kx, y: ky, alive: true, kind: 'kid', headH: 20, team: a.kidHat === 'moo' ? 'moo' : (a.kidHat === 'oink' ? 'oink' : a.team) };
+        return { x: kx, y: ky, alive: true, kind: 'kid', headH: 18, team: a.kidHat === 'moo' ? 'moo' : (a.kidHat === 'oink' ? 'oink' : a.team) };
       }
-      return { x: a.x, y: a.y, alive: true, kind: 'guest', headH: 24, team: a.team };
+      return { x: a.x, y: a.y, alive: true, kind: 'guest', headH: 22, team: a.team };
     }
     return null;
   }
@@ -3092,7 +3137,6 @@
     } else if (sim.bubbles.length >= 6) {
       sim.bubbles.shift();
     }
-    // Replace any existing bubble on this exact speaker
     sim.bubbles = sim.bubbles.filter(b => !(b.ref.obj === ref.obj && !!b.ref.isKid === !!ref.isKid));
     const life = o.life || 118;
     sim.bubbles.push({
@@ -3157,7 +3201,7 @@
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     if (!shell.dataset.centered && cssW > shell.clientWidth) {
-      shell.scrollLeft = Math.round((cssW - shell.clientWidth) * 0.38);
+      shell.scrollLeft = Math.round((cssW - shell.clientWidth) * 0.34);
       shell.dataset.centered = '1';
     }
   }
@@ -3167,26 +3211,27 @@
     for (let i = 0; i < sim.staff.length; i++) {
       const s = sim.staff[i];
       if (s.id === 'chef') continue;
-      if (Math.hypot(x - s.x, y - (s.y - 6)) <= 24) {
+      if (Math.hypot(x - s.x, y - (s.y - 6)) <= 26) {
         playSFX('pop');
         const staffRef = { type: 'staff', obj: s };
-        const nearGuest = sim.agents.find(a => !a.dead && Math.hypot(a.x - s.x, a.y - s.y) < 120);
+        const nearGuest = sim.agents.find(a => !a.dead && Math.hypot(a.x - s.x, a.y - s.y) < 110);
         if (s.id === 'barista') {
-          const line = nearGuest && nearGuest.team === 'moo' ? pickRand(SIM_DIALOGUES.baristaMoo) : pickRand(SIM_DIALOGUES.baristaOink);
-          queueDialogue(staffRef, line[0], nearGuest ? { type: 'agent', obj: nearGuest } : null, nearGuest ? line[1] : null, { force: true, spark: '☕' });
+          const sipGuest = sim.agents.find(a => !a.dead && a.intent === 'sip' && Math.hypot(a.x - s.x, a.y - s.y) < 120) || nearGuest;
+          const line = sipGuest && sipGuest.team === 'moo' ? pickRand(SIM_DIALOGUES.baristaMoo) : pickRand(SIM_DIALOGUES.baristaOink);
+          queueDialogue(staffRef, line[0], sipGuest ? { type: 'agent', obj: sipGuest } : null, sipGuest ? line[1] : null, { force: true, spark: '☕' });
         } else if (s.id === 'host') {
           const playFam = sim.agents.find(a => !a.dead && a.state === 'playing' && a.hasKid);
           const line = pickRand(SIM_DIALOGUES.hostKid);
           queueDialogue(staffRef, line[0], playFam ? { type: 'agent', obj: playFam, isKid: true } : null, playFam ? line[1] : null, { force: true, spark: '🎉' });
         } else if (s.id === 'server') {
-          const diner = sim.agents.find(a => !a.dead && a.state === 'dining' && a.intent === 'cafe');
+          const diner = sim.agents.find(a => !a.dead && a.state === 'dining' && a.intent === 'cafe' && a.x < 175);
           const line = pickRand(SIM_DIALOGUES.serverCafe);
           queueDialogue(staffRef, line[0], diner ? { type: 'agent', obj: diner } : null, diner ? line[1] : null, { force: true, spark: '🥞' });
         } else if (s.id === 'shopper') {
           const line = pickRand(SIM_DIALOGUES.shopperParent);
           queueDialogue(staffRef, line[0], nearGuest ? { type: 'agent', obj: nearGuest } : null, nearGuest ? line[1] : null, { force: true, spark: '💖' });
         }
-        addSimSpark(s.x, s.y - 26, '💬');
+        addSimSpark(s.x, s.y - 24, '💬');
         return true;
       }
     }
@@ -3219,12 +3264,12 @@
           const line = pickRand(SIM_DIALOGUES.cinemaFamily);
           queueDialogue({ type: 'agent', obj: a, isKid: true }, line[0], guestRef, line[1], { force: true, spark: '♥' });
         } else if (a.carried) {
-          const near = sim.agents.find(b => b !== a && !b.dead && Math.hypot(b.x - a.x, b.y - a.y) < 120);
+          const near = sim.agents.find(b => b !== a && !b.dead && Math.hypot(b.x - a.x, b.y - a.y) < 110);
           const line = pickRand(SIM_DIALOGUES.viralCup);
           queueDialogue(near ? { type: 'agent', obj: near } : guestRef, near ? line[0] : line[1], near ? guestRef : null, near ? line[1] : null, { force: true, spark: '🎈' });
         } else {
           const line = pickRand(SIM_DIALOGUES.parentLounge);
-          const near = sim.agents.find(b => b !== a && !b.dead && Math.hypot(b.x - a.x, b.y - a.y) < 120);
+          const near = sim.agents.find(b => b !== a && !b.dead && Math.hypot(b.x - a.x, b.y - a.y) < 110);
           queueDialogue(guestRef, line[0], near ? { type: 'agent', obj: near } : null, near ? line[1] : null, { force: true, spark: '✨' });
         }
         return true;
@@ -3239,20 +3284,21 @@
     const scale = parseFloat(canvas.dataset.scale) || 1;
     const x = (evt.clientX - rect.left) / scale;
     const y = (evt.clientY - rect.top) / scale;
-    if (x >= 325 && x <= 460 && y >= 50 && y <= 245) {
+    // Curved Yellow Sunny Side Brunch Counter & Chef
+    if (x >= 286 && x <= 358 && y >= 50 && y <= 168) {
       sim.chefFlipTimer = 42;
       playSFX('flip');
-      addSimPopup(392, 132, 'PANCAKE FLIP! ✨', '#DE4D33');
+      addSimPopup(324, 90, 'PANCAKE FLIP! ✨', '#DE4D33');
       recordLiveTeamOrder(pickLiveOrderTeam(), 1, true);
       burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
       const chef = getStaffById('chef');
-      const frontQ = sim.agents.find(a => !a.dead && (a.state === 'queued' || (a.intent === 'brunch' && a.y < 305)));
+      const frontQ = sim.agents.find(a => !a.dead && (a.state === 'queued' || (a.intent === 'brunch' && a.y < 195)));
       if (chef) {
         const line = pickRand(SIM_DIALOGUES.chefKid);
         const replyRef = frontQ ? { type: 'agent', obj: frontQ, isKid: !!frontQ.hasKid } : null;
         queueDialogue({ type: 'staff', obj: chef }, line[0], replyRef, replyRef ? line[1] : null, { force: true, delay: 44, spark: '🥞' });
       }
-    } else if (y >= 365 && x >= 240 && x <= 680) {
+    } else if ((y <= 38 && x >= 340 && x <= 860) || (y >= 384 && x >= 230 && x <= 620)) {
       triggerCinemaWave();
     } else {
       triggerCharacterChatAt(x, y, evt);
@@ -3264,17 +3310,18 @@
     sim.bubbles = [];
     sim.pendingReplies = [];
     sim.sparks = [];
-    for (let i = 0; i < 14; i++) spawnAgent(true);
+    for (let i = 0; i < 16; i++) spawnAgent(true);
 
-    // Pre-populate key store zones on frame 1 so investors immediately see live staff-guest-kid interactions
+    // Pre-populate real Unit 081-087 zones on frame 1 for instant visual clarity
     const preSlots = [
-      { intent: 'brunch', state: 'queued', x: 394, y: 212, hasKid: true, role: 'family' },
-      { intent: 'brunch', state: 'queued', x: 374, y: 218, hasKid: true, role: 'cinema' },
-      { intent: 'playtown', state: 'playing', x: 612, y: 270, hasKid: true, role: 'family', kidPlayX: 718, kidPlayY: 162, kidHat: 'oink' },
-      { intent: 'playtown', state: 'playing', x: 706, y: 272, hasKid: true, role: 'family', kidPlayX: 752, kidPlayY: 168, kidHat: 'moo' },
-      { intent: 'cafe', state: 'dining', x: 96, y: 132, hasKid: false, role: 'family', carried: 'cup' },
-      { intent: 'cafe', state: 'dining', x: 168, y: 208, hasKid: false, role: 'nurse', carried: 'cup' },
-      { intent: 'sip', state: 'walking', x: 274, y: 298, hasKid: false, role: 'student' }
+      { intent: 'brunch', state: 'queued', x: 324, y: 132, hasKid: true, role: 'family' },
+      { intent: 'brunch', state: 'queued', x: 306, y: 146, hasKid: true, role: 'cinema' },
+      { intent: 'playtown', state: 'playing', x: 536, y: 192, hasKid: true, role: 'family', kidPlayX: 678, kidPlayY: 144, kidHomeX: 678, kidHomeY: 144, kidHat: 'oink' },
+      { intent: 'playtown', state: 'playing', x: 636, y: 236, hasKid: true, role: 'family', kidPlayX: 744, kidPlayY: 176, kidHomeX: 752, kidHomeY: 178, kidHat: 'moo' },
+      { intent: 'playtown', state: 'playing', x: 682, y: 264, hasKid: true, role: 'cinema', kidPlayX: 866, kidPlayY: 238, kidHomeX: 866, kidHomeY: 242, kidHat: 'oink' },
+      { intent: 'cafe', state: 'dining', x: 82, y: 102, hasKid: false, role: 'family', carried: 'cup' },
+      { intent: 'cafe', state: 'dining', x: 134, y: 152, hasKid: false, role: 'nurse', carried: 'cup' },
+      { intent: 'sip', state: 'walking', x: 194, y: 214, hasKid: false, role: 'student' }
     ];
     preSlots.forEach((slot, idx) => {
       const a = sim.agents[idx];
@@ -3286,13 +3333,16 @@
       a.hasKid = slot.hasKid;
       a.role = slot.role;
       if (slot.carried) a.carried = slot.carried;
-      if (slot.kidPlayX) { a.kidPlayX = slot.kidPlayX; a.kidPlayY = slot.kidPlayY; }
+      if (slot.kidPlayX) {
+        a.kidPlayX = slot.kidPlayX; a.kidPlayY = slot.kidPlayY;
+        a.kidHomeX = slot.kidHomeX; a.kidHomeY = slot.kidHomeY;
+      }
       if (slot.kidHat) a.kidHat = slot.kidHat;
-      if (slot.state === 'playing') a.timer = 210 + idx * 18;
-      if (slot.state === 'dining') a.timer = 170 + idx * 20;
+      if (slot.state === 'playing') a.timer = 220 + idx * 18;
+      if (slot.state === 'dining') a.timer = 180 + idx * 20;
     });
 
-    // Kick off two immediate two-way interactions (Chef <-> Kid & Kid <-> Kid in Playtown)
+    // Two immediate two-way conversations (Chef <-> Kid at Yellow Counter & Kids playing in Playtown)
     const chef = getStaffById('chef');
     const queuedFam = sim.agents[0];
     if (chef && queuedFam) {
@@ -3301,7 +3351,7 @@
     }
     const playA = sim.agents[2], playB = sim.agents[3];
     if (playA && playB) {
-      const l2 = SIM_DIALOGUES.kidToKid[1];
+      const l2 = SIM_DIALOGUES.kidToKid[3];
       queueDialogue({ type: 'agent', obj: playA, isKid: true }, l2[0], { type: 'agent', obj: playB, isKid: true }, l2[1], { force: true, delay: 56, spark: '✨' });
     }
   }
@@ -3326,7 +3376,7 @@
       const created = spawnAgent(false, 'cinema');
       if (!firstFam && created && created.hasKid) firstFam = created;
     }
-    addSimPopup(470, 384, 'CINEMA 6 & 7 EXIT CROWD!', '#DE4D33');
+    addSimPopup(380, 232, 'CINEMA 6 & 7 CROWD WAVE!', '#DE4D33');
     if (firstFam) {
       const line = pickRand(SIM_DIALOGUES.cinemaFamily);
       queueDialogue({ type: 'agent', obj: firstFam, isKid: true }, line[0], { type: 'agent', obj: firstFam }, line[1], { force: true, delay: 46, spark: '🎬' });
@@ -3349,8 +3399,12 @@
       else role = 'student';
     }
 
-    const startX = randomX ? (60 + Math.random() * 820) : (role === 'cinema' ? 300 + Math.random() * 320 : (Math.random() < 0.5 ? 16 : 944));
-    const startY = role === 'cinema' && !randomX ? 406 : (338 + Math.random() * 44);
+    const laneOffset = 22 + Math.random() * 28;
+    const fromLeft = role === 'cinema' ? (Math.random() < 0.68) : (Math.random() < 0.5);
+    const startX = randomX
+      ? (40 + Math.random() * 760)
+      : (fromLeft ? (14 + Math.random() * 44) : (740 + Math.random() * 76));
+    const startY = Math.min(410, storefrontY(startX) + laneOffset);
 
     let intent = 'pass';
     const roll = Math.random();
@@ -3360,10 +3414,12 @@
     else if (roll < 0.66) intent = 'cafe';
     else if (roll < 0.80) intent = 'playtown';
 
+    const spot = pickPlaySpot();
     const agent = {
       id: sim.nextAgentId++,
       x: startX, y: startY,
-      vx: (Math.random() < 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.45),
+      vx: (fromLeft ? 1 : -1) * (0.78 + Math.random() * 0.42),
+      laneOffset,
       role,
       hasKid: role === 'family' || (role === 'cinema' && Math.random() < 0.55),
       skin: SKIN_PAL[Math.floor(Math.random() * SKIN_PAL.length)],
@@ -3374,19 +3430,22 @@
       team: pickLiveOrderTeam(),
       intent,
       state: 'walking',
+      stage: 0,
       carried: null,
       mood: 'happy',
       walkPhase: Math.random() * 6.28,
       timer: 0,
-      kidOffsetX: 16, kidOffsetY: 5,
-      kidPlayX: 600 + Math.random() * 265, kidPlayY: 112 + Math.random() * 112,
+      kidOffsetX: 13, kidOffsetY: 4,
+      kidPlayX: spot.x, kidPlayY: spot.y,
+      kidHomeX: spot.cx, kidHomeY: spot.cy,
+      kidPlayR: spot.r,
       tx: 0, ty: 0,
+      exitDoorX: 0, exitDoorY: 0,
       talkTimer: 0, waveTimer: 0, hopTimer: 0,
       kidTalkTimer: 0, kidHopTimer: 0,
       facing: 0, kidFacing: 0,
       chatCooldown: 25 + Math.floor(Math.random() * 55),
-      socialPause: 0,
-      playBuddyId: null
+      socialPause: 0
     };
     sim.agents.push(agent);
     return agent;
@@ -3400,30 +3459,30 @@
   }
 
   function stepSocialInteractions() {
-    // 1. Update staff gesture timers and roaming Café Server
     sim.staff.forEach(s => {
       if (s.talkTimer > 0) s.talkTimer--;
       if (s.waveTimer > 0) s.waveTimer--;
       if (s.chatCooldown > 0) s.chatCooldown--;
     });
 
+    // Roaming Café Server glides between the 4 Café Dining tables
     const server = getStaffById('server');
     if (server) {
       if (server.serveWait > 0) {
         server.serveWait--;
       } else {
-        const diners = sim.agents.filter(a => !a.dead && a.state === 'dining' && a.intent === 'cafe');
+        const diners = sim.agents.filter(a => !a.dead && a.state === 'dining' && a.intent === 'cafe' && a.x < 165);
         let targetDiner = diners.find(d => d.id === server.targetGuestId);
         if (!targetDiner && diners.length > 0) {
           targetDiner = diners[Math.floor(Math.random() * diners.length)];
           server.targetGuestId = targetDiner.id;
         }
-        const gx = targetDiner ? Math.min(194, Math.max(52, targetDiner.x + (targetDiner.x > 120 ? -18 : 18))) : server.homeX;
-        const gy = targetDiner ? Math.min(266, Math.max(104, targetDiner.y + 4)) : server.homeY;
+        const gx = targetDiner ? Math.min(150, Math.max(66, targetDiner.x + (targetDiner.x > 110 ? -15 : 15))) : server.homeX;
+        const gy = targetDiner ? Math.min(182, Math.max(82, targetDiner.y + 4)) : server.homeY;
         const dist = Math.hypot(gx - server.x, gy - server.y);
         if (dist > 3) {
-          server.x += ((gx - server.x) / dist) * 0.95;
-          server.y += ((gy - server.y) / dist) * 0.95;
+          server.x += ((gx - server.x) / dist) * 0.9;
+          server.y += ((gy - server.y) / dist) * 0.9;
           server.walkPhase += 0.2;
         } else if (targetDiner) {
           server.serveWait = 125;
@@ -3436,7 +3495,7 @@
       }
     }
 
-    // 2. Deliver scheduled replies for back-and-forth conversations
+    // Deliver scheduled back-and-forth conversation replies
     for (let i = sim.pendingReplies.length - 1; i >= 0; i--) {
       const r = sim.pendingReplies[i];
       r.delay--;
@@ -3449,50 +3508,45 @@
         if (addSpeechBubble(r.refB, r.text, { isReply: true, life: 112 })) {
           animateSpeaker(r.refB, dir);
           if (infoA) {
-            addSimSpark((infoA.x + infoB.x) / 2, Math.min(infoA.y, infoB.y) - 24, r.spark || '✨');
+            addSimSpark((infoA.x + infoB.x) / 2, Math.min(infoA.y, infoB.y) - 22, r.spark || '✨');
           }
         }
       }
     }
 
-    // 3. Tick active speech bubbles & sparks
     sim.bubbles.forEach(b => { b.age++; b.life--; });
     sim.bubbles = sim.bubbles.filter(b => b.life > 0 && !!getSpeakerInfo(b.ref));
     sim.sparks.forEach(sp => { sp.y -= 0.42; sp.life--; });
     sim.sparks = sim.sparks.filter(sp => sp.life > 0);
 
-    // 4. Periodically spark natural social interactions across zones
     if (sim.frame - sim.lastSocialTick < 42 || sim.bubbles.length >= 4) return;
     sim.lastSocialTick = sim.frame;
 
     const candidates = [];
 
-    // A) Two kids playing in Playtown interact & run near each other
+    // A) Two kids playing in Playtown interact near rides/shops/ball pit
     const playingKids = sim.agents.filter(a => !a.dead && a.state === 'playing' && a.hasKid && a.chatCooldown <= 0);
     if (playingKids.length >= 2) {
       candidates.push(() => {
         const kA = playingKids[0];
         const kB = playingKids.find(b => b !== kA && Math.hypot(b.kidPlayX - kA.kidPlayX, b.kidPlayY - kA.kidPlayY) < 170) || playingKids[1];
-        // Pull kB gently closer to kA so they visually play together
-        kB.kidPlayX += (kA.kidPlayX + 20 - kB.kidPlayX) * 0.35;
-        kB.kidPlayY += (kA.kidPlayY + 4 - kB.kidPlayY) * 0.35;
         const line = pickRand(SIM_DIALOGUES.kidToKid);
         return queueDialogue({ type: 'agent', obj: kA, isKid: true }, line[0], { type: 'agent', obj: kB, isKid: true }, line[1], { delay: 50, spark: '😆' });
       });
     }
 
-    // B) Two parents chatting in Parents' Lounge
+    // B) Two parents chatting along the curved Parents' Lounge tables
     const loungeParents = sim.agents.filter(a => !a.dead && a.state === 'playing' && a.chatCooldown <= 0);
     if (loungeParents.length >= 2) {
       candidates.push(() => {
         const pA = loungeParents[0], pB = loungeParents[1];
-        if (Math.hypot(pA.x - pB.x, pA.y - pB.y) > 160) return false;
+        if (Math.hypot(pA.x - pB.x, pA.y - pB.y) > 170) return false;
         const line = pickRand(SIM_DIALOGUES.parentLounge);
         return queueDialogue({ type: 'agent', obj: pA }, line[0], { type: 'agent', obj: pB }, line[1], { delay: 54, spark: '☕' });
       });
     }
 
-    // C) Squishy Shop Helper <-> Browsing Guest/Kid
+    // C) Squishy Shop Crew <-> Browsing Guest/Kid
     const shopper = getStaffById('shopper');
     const browser = sim.agents.find(a => !a.dead && a.state === 'browsing' && a.chatCooldown <= 0);
     if (shopper && shopper.chatCooldown <= 0 && browser) {
@@ -3503,11 +3557,11 @@
       });
     }
 
-    // D) Viral Walking Billboard: Passerby admires leaving guest's Balloon Cup / Pink Box!
-    const carriers = sim.agents.filter(a => !a.dead && a.carried && a.y > 304 && a.chatCooldown <= 0);
+    // D) Viral Walking Billboard along the curved Robinsons Manila mall concourse
+    const carriers = sim.agents.filter(a => !a.dead && a.carried && a.y > storefrontY(a.x) + 12 && a.chatCooldown <= 0);
     if (carriers.length > 0) {
       const carrier = carriers[0];
-      const passer = sim.agents.find(b => b !== carrier && !b.dead && !b.carried && b.y > 304 && b.chatCooldown <= 0 && Math.hypot(b.x - carrier.x, b.y - carrier.y) < 110);
+      const passer = sim.agents.find(b => b !== carrier && !b.dead && !b.carried && b.y > storefrontY(b.x) + 12 && b.chatCooldown <= 0 && Math.hypot(b.x - carrier.x, b.y - carrier.y) < 105);
       if (passer) {
         candidates.push(() => {
           passer.socialPause = 36;
@@ -3518,8 +3572,8 @@
       }
     }
 
-    // E) Parent & Kid chatting excitedly on mall walkway / entering store
-    const walkingFams = sim.agents.filter(a => !a.dead && a.hasKid && a.state === 'walking' && a.chatCooldown <= 0 && a.x > 100 && a.x < 860);
+    // E) Family walking along the curved mall concourse
+    const walkingFams = sim.agents.filter(a => !a.dead && a.hasKid && a.state === 'walking' && a.chatCooldown <= 0 && a.x > 90 && a.x < 760);
     if (walkingFams.length > 0) {
       candidates.push(() => {
         const f = pickRand(walkingFams);
@@ -3528,7 +3582,6 @@
       });
     }
 
-    // Shuffle and trigger one clean interaction
     for (let i = candidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
@@ -3551,17 +3604,18 @@
       const brunchQ = sim.agents.filter(a => a.state === 'queued');
       if (brunchQ.length > 0 && sim.frame - sim.lastServeTick >= 34) {
         const front = brunchQ[0];
-        front.state = 'leaving';
+        front.state = 'exiting';
+        front.exitDoorX = 324;
+        front.exitDoorY = 196;
         front.carried = 'box';
         front.mood = 'love';
-        front.tx = front.x + (Math.random() < 0.5 ? -260 : 260);
-        front.ty = 370;
+        front.vx = (Math.random() < 0.5 ? -1 : 1) * 1.45;
         sim.brunchServed++;
         sim.cash += 750;
         sim.chefFlipTimer = 34;
         sim.lastServeTick = sim.frame;
         recordLiveTeamOrder(front.team, 1, true);
-        addSimPopup(392, 148, '+₱750 🥞', '#15803D');
+        addSimPopup(324, 92, '+₱750 🥞', '#15803D');
         const chef = getStaffById('chef');
         if (chef && chef.chatCooldown <= 0) {
           const useKid = !!front.hasKid && Math.random() < 0.65;
@@ -3569,6 +3623,18 @@
           queueDialogue({ type: 'staff', obj: chef }, line[0], { type: 'agent', obj: front, isKid: useKid }, line[1], { delay: 46, spark: '🥞' });
         }
       }
+
+      const walkConcourseTo = (a, doorX, doorY, speed, onArrive) => {
+        if (Math.abs(a.x - doorX) > 26) {
+          const dir = doorX > a.x ? 1 : -1;
+          a.x += dir * speed;
+          const laneY = Math.min(410, storefrontY(a.x) + Math.min(34, a.laneOffset || 26));
+          a.y += (laneY - a.y) * 0.18;
+          a.walkPhase += 0.24;
+        } else {
+          moveToward(a, doorX, doorY, speed, onArrive);
+        }
+      };
 
       sim.agents.forEach(a => {
         if (a.talkTimer > 0) a.talkTimer--;
@@ -3581,14 +3647,19 @@
 
         if (a.state === 'walking') {
           if (a.intent === 'pass') {
-            a.x += a.vx; a.walkPhase += 0.2;
-            if (a.x < -30 || a.x > VW + 30) a.dead = true;
+            a.x += a.vx;
+            const targetY = Math.min(416, storefrontY(a.x) + a.laneOffset);
+            a.y += (targetY - a.y) * 0.14;
+            a.walkPhase += 0.2;
+            if (a.x < -28 || a.x > 875) a.dead = true;
           } else if (a.intent === 'sip') {
-            moveToward(a, 270 + (Math.random() - 0.5) * 18, 286, 1.5, () => {
-              a.state = 'dining'; a.timer = 72; a.carried = 'cup'; a.mood = 'love';
+            // Follow curved concourse to exterior Pick Your Sip cubby counter under striped awning
+            walkConcourseTo(a, 192 + (a.id % 3 - 1) * 14, 196, 1.45, () => {
+              a.state = 'dining'; a.timer = 68; a.carried = 'cup'; a.mood = 'love';
+              a.exitDoorX = 192; a.exitDoorY = 208;
               sim.sipServed++; sim.cash += 185;
               recordLiveTeamOrder(a.team, 1, true);
-              addSimPopup(270, 245, a.team === 'oink' ? '+₱185 🐷' : '+₱185 🐮', a.team === 'oink' ? '#DE4D33' : '#567CA2');
+              addSimPopup(192, 166, a.team === 'oink' ? '+₱185 🐷' : '+₱185 🐮', a.team === 'oink' ? '#DE4D33' : '#567CA2');
               const barista = getStaffById('barista');
               if (barista && barista.chatCooldown <= 0) {
                 const pool = a.role === 'nurse' ? SIM_DIALOGUES.baristaNurse
@@ -3599,29 +3670,51 @@
               }
             });
           } else if (a.intent === 'cafe') {
-            if (!a.tx) { a.tx = 66 + Math.random() * 118; a.ty = 116 + Math.random() * 125; }
-            moveToward(a, a.tx, a.ty, 1.35, () => {
-              a.state = 'dining'; a.timer = 175; a.carried = 'cup';
-              sim.cash += 260;
-              recordLiveTeamOrder(a.team, 1, true);
-            });
+            if (!a.tx) {
+              const seat = pickRand(CAFE_SEATS);
+              a.tx = seat.x + (Math.random() - 0.5) * 10;
+              a.ty = seat.y + (Math.random() - 0.5) * 8;
+              a.exitDoorX = a.tx > 200 ? 256 : 118;
+              a.exitDoorY = a.tx > 200 ? 186 : 210;
+            }
+            if (a.stage === 0) {
+              walkConcourseTo(a, a.exitDoorX, a.exitDoorY, 1.42, () => { a.stage = 1; });
+            } else {
+              moveToward(a, a.tx, a.ty, 1.3, () => {
+                a.state = 'dining'; a.timer = 175; a.carried = 'cup';
+                sim.cash += 260;
+                recordLiveTeamOrder(a.team, 1, true);
+              });
+            }
           } else if (a.intent === 'playtown') {
-            if (!a.tx) { a.tx = 575 + Math.random() * 195; a.ty = 266 + Math.random() * 18; }
-            moveToward(a, a.tx, a.ty, 1.4, () => {
-              a.state = 'playing'; a.timer = 240; a.mood = 'happy';
-              sim.cash += 450;
-              const host = getStaffById('host');
-              if (host && host.chatCooldown <= 0) {
-                const useKid = !!a.hasKid && Math.random() < 0.65;
-                const line = pickRand(useKid ? SIM_DIALOGUES.hostKid : SIM_DIALOGUES.hostParent);
-                queueDialogue({ type: 'staff', obj: host }, line[0], { type: 'agent', obj: a, isKid: useKid }, line[1], { delay: 48, spark: '🎉' });
-              }
-            });
+            if (!a.tx) {
+              const seat = pickRand(LOUNGE_SEATS);
+              a.tx = seat.x + (Math.random() - 0.5) * 10;
+              a.ty = seat.y + (Math.random() - 0.5) * 6;
+              a.exitDoorX = 434; a.exitDoorY = 176;
+            }
+            if (a.stage === 0) {
+              // Follow curved concourse to Playtown Check-In & Playgate
+              walkConcourseTo(a, 434, 152, 1.44, () => {
+                a.stage = 1;
+                const host = getStaffById('host');
+                if (host && host.chatCooldown <= 0) {
+                  const useKid = !!a.hasKid && Math.random() < 0.65;
+                  const line = pickRand(useKid ? SIM_DIALOGUES.hostKid : SIM_DIALOGUES.hostParent);
+                  queueDialogue({ type: 'staff', obj: host }, line[0], { type: 'agent', obj: a, isKid: useKid }, line[1], { delay: 48, spark: '🎉' });
+                }
+              });
+            } else {
+              moveToward(a, a.tx, a.ty, 1.35, () => {
+                a.state = 'playing'; a.timer = 240; a.mood = 'happy';
+                sim.cash += 450;
+              });
+            }
           } else if (a.intent === 'brunch') {
-            moveToward(a, 392, 284, 1.45, () => {
-              if (brunchQ.length >= 6) {
+            walkConcourseTo(a, 324, 174, 1.45, () => {
+              if (brunchQ.length >= 5) {
                 a.state = 'browsing';
-                a.tx = 478 + Math.random() * 44; a.ty = 148 + Math.random() * 88;
+                a.tx = 368 + Math.random() * 34; a.ty = 108 + Math.random() * 44;
                 a.timer = 105;
               } else {
                 a.state = 'queued';
@@ -3630,9 +3723,9 @@
           }
         } else if (a.state === 'queued') {
           const pos = brunchQ.indexOf(a);
-          const qx = 394 - (pos % 3) * 20;
-          const qy = 212 + Math.floor(pos / 3) * 26;
-          moveToward(a, qx, qy, 1.25);
+          const qx = 338 - (pos % 3) * 17;
+          const qy = 132 + Math.floor(pos / 3) * 18;
+          moveToward(a, qx, qy, 1.2);
         } else if (a.state === 'browsing') {
           moveToward(a, a.tx, a.ty, 1.0);
           a.timer--;
@@ -3640,14 +3733,26 @@
         } else if (a.state === 'playing' || a.state === 'dining') {
           a.timer--;
           if (a.state === 'playing') {
-            a.kidPlayX = Math.max(564, Math.min(882, a.kidPlayX + Math.sin(sim.frame * 0.05 + a.walkPhase) * 0.7));
-            a.kidPlayY = Math.max(96, Math.min(228, a.kidPlayY + Math.cos(sim.frame * 0.06 + a.walkPhase) * 0.5));
+            const rad = a.kidPlayR || 16;
+            a.kidPlayX = a.kidHomeX + Math.sin(sim.frame * 0.045 + a.walkPhase) * rad * 0.65;
+            a.kidPlayY = a.kidHomeY + Math.cos(sim.frame * 0.055 + a.walkPhase) * rad * 0.5;
           }
           if (a.timer <= 0) {
-            a.state = 'leaving'; a.tx = a.x > 480 ? 945 : 15; a.ty = 368;
+            a.state = 'exiting';
+            a.vx = (a.x > 420 ? 1 : -1) * 1.45;
           }
+        } else if (a.state === 'exiting') {
+          const dx = a.exitDoorX || 324;
+          const dy = a.exitDoorY || (storefrontY(dx) + 22);
+          moveToward(a, dx, dy, 1.45, () => {
+            a.state = 'leaving';
+          });
         } else if (a.state === 'leaving') {
-          moveToward(a, a.tx, a.ty, 1.6, () => { a.dead = true; });
+          a.x += a.vx || 1.4;
+          const targetY = Math.min(416, storefrontY(a.x) + (a.laneOffset || 32));
+          a.y += (targetY - a.y) * 0.14;
+          a.walkPhase += 0.24;
+          if (a.x < -28 || a.x > 875) a.dead = true;
         }
       });
 
@@ -3872,170 +3977,464 @@
     ctx.restore();
   }
 
+  function traceUnitFootprint(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(32, 46);
+    ctx.lineTo(796, 46);
+    ctx.lineTo(796, 174);
+    ctx.lineTo(928, 174);
+    ctx.lineTo(824, 336);
+    ctx.quadraticCurveTo(623, 220, 422, 168);
+    ctx.quadraticCurveTo(293, 162, 164, 186);
+    ctx.lineTo(68, 224);
+    ctx.closePath();
+  }
+
   function drawFloorplan(canvas) {
     const ctx = canvas.getContext('2d');
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const mallBg = isDark ? '#192334' : '#EFE3BE';
-    const storeFloor = isDark ? '#24344D' : '#FBF4DE';
+    const mallBg = isDark ? '#1A2434' : '#F2E7CF';
+    const atriumBg = isDark ? '#111827' : '#DFD5C2';
+    const storeBase = isDark ? '#25354C' : '#F6E8CA';
     const fg = isDark ? '#FAF5E4' : '#1F242D';
 
     ctx.clearRect(0, 0, VW, VH);
+
+    // 1. Robinsons Manila L4 Midtown Concourse Marble Floor
     ctx.fillStyle = mallBg;
     ctx.fillRect(0, 0, VW, VH);
-    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(31,36,45,0.06)';
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.045)' : 'rgba(130,110,80,0.11)';
     ctx.lineWidth = 1;
-    for (let gx = 0; gx < VW; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, VH); ctx.stroke(); }
-    for (let gy = 0; gy < VH; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(VW, gy); ctx.stroke(); }
+    for (let gx = 0; gx < VW; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, VH); ctx.stroke(); }
+    for (let gy = 0; gy < VH; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(VW, gy); ctx.stroke(); }
 
-    // Curved Robinsons Manila Unit 081-087 Footprint
+    // 2. Top Back Fire-Escape Corridor & Real Cinema 7 / Cinema 6 Location Strip (from Location Plan)
+    ctx.fillStyle = isDark ? '#141D2B' : '#E7DCC4';
+    ctx.fillRect(0, 0, VW, 42);
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(31,36,45,0.14)';
+    ctx.beginPath(); ctx.moveTo(0, 42); ctx.lineTo(VW, 42); ctx.stroke();
+
+    // Dimension callout line matching official 47.05m architectural blueprint
+    ctx.strokeStyle = isDark ? '#94A3B8' : '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(32, 34); ctx.lineTo(32, 42);
+    ctx.moveTo(796, 34); ctx.lineTo(796, 42);
+    ctx.moveTo(32, 38); ctx.lineTo(796, 38);
+    ctx.stroke();
+
+    ctx.fillStyle = '#567CA2'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(32, 7, 268, 22, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 10.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('UNIT 081–087 • 47.05m FRONTAGE • 363.78 m²', 166, 21.5);
+
+    // Cinema 7 & Cinema 6 Marquee Pills directly behind the unit (matching Location Plan!)
+    ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(410, 7, 152, 22, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(622, 7, 152, 22, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 10.5px Fredoka, sans-serif';
+    ctx.fillText('🎬 CINEMA 7 (BEHIND)', 486, 21.5);
+    ctx.fillText('🎬 CINEMA 6 (BEHIND)', 698, 21.5);
+    ctx.fillStyle = isDark ? '#CBD5E1' : '#475569';
+    ctx.font = '700 9.5px Fredoka, sans-serif';
+    ctx.fillText('YAKIMIX 88–91 →', 874, 21.5);
+
+    // 3. Curved "OPEN TO BELOW — MIDTOWN ATRIUM" Void + Atrium Escalator (Location Plan!)
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(26, 26); ctx.lineTo(904, 26); ctx.lineTo(932, 248);
-    ctx.quadraticCurveTo(680, 326, 540, 294);
-    ctx.lineTo(26, 306); ctx.closePath();
-    ctx.fillStyle = storeFloor; ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = '#567CA2'; ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = '#1F242D'; ctx.stroke();
+    ctx.moveTo(88, 304);
+    ctx.quadraticCurveTo(395, 226, 704, 372);
+    ctx.lineTo(662, 440);
+    ctx.lineTo(64, 440);
+    ctx.closePath();
+    ctx.fillStyle = atriumBg;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = isDark ? '#475569' : '#94A3B8';
+    ctx.stroke();
+
+    // Inner glass balustrade rail accent
+    ctx.beginPath();
+    ctx.moveTo(96, 312);
+    ctx.quadraticCurveTo(395, 238, 694, 378);
+    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.45)' : 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Subtle lower-floor atrium label
+    ctx.fillStyle = isDark ? 'rgba(203,213,225,0.45)' : 'rgba(71,85,105,0.58)';
+    ctx.font = '700 11px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OPEN TO BELOW — ROBINSONS MANILA MIDTOWN ATRIUM', 376, 336);
+    ctx.font = '600 9.5px Fredoka, sans-serif';
+    ctx.fillText('← L4 CINEMA LOBBY & KUYA J', 160, 366);
     ctx.restore();
 
-    // Café Dining
-    ctx.fillStyle = isDark ? 'rgba(247,202,68,0.12)' : '#FBEFD0';
-    ctx.fillRect(34, 34, 174, 262);
-    ctx.strokeStyle = '#D9C495'; ctx.lineWidth = 1.5; ctx.strokeRect(34, 34, 174, 262);
-    ctx.fillStyle = '#FFFDF7'; ctx.fillRect(36, 36, 170, 20);
+    // Atrium Escalator rising cleanly into the right mall concourse (matching Location Plan)
+    ctx.save();
+    ctx.translate(718, 386);
+    ctx.rotate(0.46);
+    ctx.fillStyle = isDark ? '#334155' : '#CBD5E1';
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(-14, -36, 28, 72, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = isDark ? '#64748B' : '#64748B'; ctx.lineWidth = 1;
+    for (let sy = -28; sy <= 28; sy += 6) {
+      ctx.beginPath(); ctx.moveTo(-10, sy); ctx.lineTo(10, sy); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = isDark ? '#CBD5E1' : '#334155';
+    ctx.font = '700 9px Fredoka, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('ESCALATOR ▲', 762, 424);
+
+    // Clickable Cinema Crowd Wave Pill cleanly set in lower atrium edge
+    ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(268, 394, 246, 28, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 11.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🎬 TAP FOR CINEMA 6 & 7 CROWD WAVE', 391, 412);
+    ctx.textAlign = 'left';
+
+    // 4. Unit 081-087 Architectural Shadow
+    ctx.save();
+    ctx.translate(3, 5);
+    traceUnitFootprint(ctx);
+    ctx.fillStyle = 'rgba(31,36,45,0.20)';
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Clipped Interior Zones (100% Airtight inside the Real Curved Architectural Footprint!)
+    ctx.save();
+    traceUnitFootprint(ctx);
+    ctx.fillStyle = storeBase;
+    ctx.fill();
+    ctx.clip();
+
+    // --- ZONE 1: CAFÉ DINING AREA (x: 32..164) ---
+    ctx.fillStyle = isDark ? '#2B3B52' : '#F4E5C3';
+    ctx.fillRect(30, 46, 134, 182);
+
+    // Cowhide accent wall strip along back wall + red wainscoting (cafe-dining.jpg!)
+    ctx.fillStyle = '#FFFDF7';
+    ctx.fillRect(32, 46, 132, 16);
     ctx.fillStyle = '#9A4322';
-    [52, 86, 128, 165, 190].forEach((sx, i) => {
-      ctx.beginPath(); ctx.ellipse(sx, 45 + (i % 2) * 3, 9, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    [[48,53,7,4],[68,55,9,4],[92,52,8,4],[116,56,9,4],[142,52,8,4]].forEach(([sx,sy,rx,ry]) => {
+      ctx.beginPath(); ctx.ellipse(sx, sy, rx, ry, 0.25, 0, Math.PI * 2); ctx.fill();
     });
-    [[82, 130], [156, 130], [82, 210], [156, 210]].forEach(([tx, ty]) => {
-      ctx.beginPath(); ctx.arc(tx, ty, 18, 0, Math.PI * 2);
-      ctx.fillStyle = '#E5B06B'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.fillStyle = '#8C5225';
-      [[-5,-4],[6,-3],[-3,6],[5,5]].forEach(([dx,dy]) => {
-        ctx.beginPath(); ctx.arc(tx + dx, ty + dy, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#DE4D33';
+    ctx.fillRect(32, 62, 132, 3.5);
+
+    // Angled Left Dark Barn-Blue Tufted Banquette Sofa (cafe-dining.jpg & floorplan-ref.jpg!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(32, 48); ctx.lineTo(48, 48); ctx.lineTo(82, 222); ctx.lineTo(66, 224);
+    ctx.closePath();
+    ctx.fillStyle = '#2C5278'; ctx.fill();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4; ctx.stroke();
+    // Tufted cushion divider ticks
+    ctx.strokeStyle = 'rgba(255,253,247,0.35)'; ctx.lineWidth = 1;
+    for (let i = 1; i <= 7; i++) {
+      const t = i / 8;
+      const bx = 32 + t * 34, by = 48 + t * 174;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 15, by - 2); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4 Rectangular Oak Dining Tables + Round Swiss-Cheese Chairs
+    [
+      { x: 76, y: 92, w: 26, h: 18, rot: 0.16 },
+      { x: 88, y: 152, w: 26, h: 18, rot: 0.16 },
+      { x: 126, y: 90, w: 28, h: 18, rot: 0 },
+      { x: 134, y: 146, w: 28, h: 18, rot: 0 }
+    ].forEach(tb => {
+      ctx.save();
+      ctx.translate(tb.x, tb.y); ctx.rotate(tb.rot);
+      // Swiss-cheese round wooden chairs
+      ctx.fillStyle = '#D99B52'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.1;
+      [[-8, -12], [8, -12], [-8, 12], [8, 12]].forEach(([cx, cy]) => {
+        ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       });
+      // Rectangular oak table
+      ctx.fillStyle = '#E8B872'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(-tb.w / 2, -tb.h / 2, tb.w, tb.h, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
     });
 
-    // Pick Your Sip Bar & Striped Awning
-    ctx.fillStyle = isDark ? 'rgba(86,124,162,0.22)' : '#DCE7F3';
-    ctx.fillRect(214, 34, 110, 262);
-    ctx.strokeStyle = '#567CA2'; ctx.strokeRect(214, 34, 110, 262);
-    for (let i = 0; i < 8; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#DE4D33' : '#FFFDF7';
-      ctx.fillRect(218 + i * 12.5, 258, 12.5, 14);
+    // --- ZONE 2: CAFÉ BAR & PREP + "PICK YOUR SIP" TAKEAWAY (x: 164..224) ---
+    ctx.fillStyle = isDark ? '#243A54' : '#DCE7F3';
+    ctx.fillRect(164, 46, 60, 144);
+    ctx.strokeStyle = '#567CA2'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(164, 46); ctx.lineTo(164, 190); ctx.moveTo(224, 46); ctx.lineTo(224, 180); ctx.stroke();
+    // Back prep counter + espresso station
+    ctx.fillStyle = '#CBD5E1'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+    ctx.fillRect(168, 50, 52, 16); ctx.strokeRect(168, 50, 52, 16);
+    ctx.fillStyle = '#475569'; ctx.fillRect(176, 53, 14, 10);
+    ctx.fillStyle = '#F7CA44'; ctx.fillRect(198, 53, 14, 10);
+    // Front curved barista pass-through counter behind cubbies
+    ctx.fillStyle = '#567CA2'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(168, 144, 50, 16, 4); ctx.fill(); ctx.stroke();
+
+    // --- ZONE 3: CAFÉ HIGH-TOP BAR & ENTRY (x: 224..288) ---
+    ctx.fillStyle = isDark ? '#2B394F' : '#F8ECD2';
+    ctx.fillRect(224, 46, 64, 134);
+    // High-top wood bar along back wall + 4 blue round stools (floorplan-ref.jpg!)
+    ctx.fillStyle = '#D99B52'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+    ctx.fillRect(228, 48, 56, 12); ctx.strokeRect(228, 48, 56, 12);
+    [235, 249, 263, 277].forEach(sx => {
+      ctx.beginPath(); ctx.arc(sx, 67, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#3B6EA5'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.1; ctx.stroke();
+    });
+
+    // --- ZONE 4: SUNNY SIDE BRUNCH / SQUISHY SHOW (x: 288..356) ---
+    ctx.fillStyle = isDark ? '#323B48' : '#FEF5D6';
+    ctx.fillRect(288, 46, 68, 126);
+    // Barn-blue tiled backsplash & wooden squishy shelf
+    ctx.fillStyle = '#3D6A96';
+    ctx.fillRect(288, 46, 68, 14);
+    ctx.fillStyle = '#C98A4B'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1;
+    ctx.fillRect(290, 62, 12, 34); ctx.strokeRect(290, 62, 12, 34);
+
+    // --- ZONE 5: SOUVENIR / SQUISHY SHOP (x: 356..414) ---
+    ctx.fillStyle = isDark ? '#312E42' : '#FCEBF0';
+    ctx.fillRect(356, 46, 58, 126);
+    // Glowing Squishy Wall Shelf along back wall (ducks, piggies, cows!)
+    ctx.fillStyle = '#3D6A96'; ctx.fillRect(358, 46, 54, 10);
+    ctx.fillStyle = '#F7CA44'; ctx.fillRect(360, 56, 50, 9);
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.arc(365 + i * 10, 60.5, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#F4A5BA' : '#FFFDF7'; ctx.fill();
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.8; ctx.stroke();
     }
-    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5; ctx.strokeRect(218, 258, 100, 14);
-    ctx.fillStyle = '#567CA2'; ctx.fillRect(226, 152, 86, 24);
-    ctx.strokeStyle = '#1F242D'; ctx.strokeRect(226, 152, 86, 24);
-
-    // Sunny Side Brunch Yellow Counter
-    ctx.fillStyle = isDark ? 'rgba(247,202,68,0.16)' : '#FEF6DA';
-    ctx.fillRect(330, 34, 126, 256);
-    ctx.strokeStyle = '#D97706'; ctx.strokeRect(330, 34, 126, 256);
-    ctx.fillStyle = '#F7CA44';
-    ctx.beginPath(); ctx.roundRect(344, 166, 98, 26, 8); ctx.fill();
-    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#F4A5BA'; ctx.beginPath(); ctx.roundRect(374, 170, 36, 16, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.ellipse(392, 178, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Squishy Shop
-    ctx.fillStyle = isDark ? 'rgba(244,165,186,0.16)' : '#FCECF1';
-    ctx.fillRect(462, 34, 78, 252);
-    ctx.strokeStyle = '#F4A5BA'; ctx.strokeRect(462, 34, 78, 252);
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath(); ctx.arc(476 + i * 16, 100, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = i % 2 === 0 ? '#F4A5BA' : '#F7CA44'; ctx.fill();
-      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2; ctx.stroke();
+    // Central angled wooden souvenir island display rack (floorplan-ref.jpg!)
+    ctx.fillStyle = '#C98A4B'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(374, 100, 20, 38, 3); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 1;
+    for (let ry = 107; ry <= 132; ry += 6) {
+      ctx.beginPath(); ctx.moveTo(376, ry); ctx.lineTo(392, ry); ctx.stroke();
     }
 
-    // Playtown
-    ctx.fillStyle = isDark ? 'rgba(34,197,94,0.11)' : '#EFF8EE';
-    ctx.fillRect(546, 34, 352, 206);
-    ctx.strokeStyle = '#22C55E'; ctx.strokeRect(546, 34, 352, 206);
+    // --- ZONE 6: PLAYTOWN CHECK-IN COUNTER & PLAYGATE (x: 414..456) ---
+    ctx.fillStyle = isDark ? '#26364C' : '#F6E8CC';
+    ctx.fillRect(414, 46, 44, 132);
+    // Wooden Lattice Playgate separating Check-In from Playtown
+    ctx.strokeStyle = '#C78D4E'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(454, 118); ctx.lineTo(444, 166); ctx.stroke();
 
+    // --- ZONE 7: PLAYTOWN (x: 452..928) ---
+    // Base Meadow-Green Soft Turf (Locker Cove, Carousel Surround, Toddler Lawn)
+    ctx.fillStyle = isDark ? '#264628' : '#7DB343';
+    ctx.fillRect(452, 46, 480, 294);
+
+    // Signature Terracotta Coral-Pebble Playtown Boulevard (exact match to floorplan-ref.jpg & parents-lounge.jpg!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(448, 128);
+    ctx.quadraticCurveTo(516, 150, 566, 112);
+    ctx.lineTo(796, 80);
+    ctx.lineTo(796, 164);
+    ctx.quadraticCurveTo(718, 168, 708, 226);
+    ctx.quadraticCurveTo(722, 276, 700, 302);
+    ctx.quadraticCurveTo(600, 232, 444, 168);
+    ctx.closePath();
+    ctx.fillStyle = isDark ? '#7B3E31' : '#EB8265';
+    ctx.fill();
+    // Subtle organic rounded pebble texture on coral floor
+    ctx.fillStyle = isDark ? 'rgba(255,210,190,0.08)' : 'rgba(255,236,222,0.28)';
+    [[480,144],[524,142],[578,128],[620,118],[654,132],[692,114],[730,118],[766,116],[668,186],[700,206],[718,248]].forEach(([px,py]) => {
+      ctx.beginPath(); ctx.ellipse(px, py, 9, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // Storage Room + Iconic Red & Yellow Checkered Lockers + Blue Shoe Bench (x: 458..510, y: 48..112)
+    ctx.fillStyle = isDark ? '#365536' : '#A9CF6A'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
+    ctx.fillRect(458, 48, 48, 22); ctx.strokeRect(458, 48, 48, 22);
+    ctx.fillStyle = '#1F242D'; ctx.font = '700 7.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('STORAGE', 482, 62);
+    // Red & yellow locker grid (playtown-checkin.jpg!)
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 6; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#EF4444' : '#F7CA44';
+        ctx.fillRect(459 + c * 7.5, 72 + r * 7.5, 7.5, 7.5);
+        ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.7;
+        ctx.strokeRect(459 + c * 7.5, 72 + r * 7.5, 7.5, 7.5);
+      }
+    }
+    // Blue cushioned shoe bench
+    ctx.fillStyle = '#3B6EA5'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.roundRect(466, 92, 32, 11, 3); ctx.fill(); ctx.stroke();
+
+    // Saddle-Brown Wooden Barn Playhouse (x: 514..558, y: 48..104)
+    ctx.fillStyle = '#8B4A1F'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(514, 48, 44, 54, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#D99B52'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(536, 48); ctx.lineTo(536, 102); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 8px Fredoka, sans-serif';
+    ctx.fillText('BARN', 536, 78);
+
+    // Second Playtown Storage + Bench Alcove (x: 562..596, y: 48..98)
+    ctx.fillStyle = isDark ? '#365536' : '#A9CF6A'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+    ctx.fillRect(562, 48, 34, 34); ctx.strokeRect(562, 48, 34, 34);
+    ctx.fillStyle = '#E5D283';
+    ctx.fillRect(565, 84, 28, 10); ctx.strokeRect(565, 84, 28, 10);
+
+    // 5 Exact Pretend Play Shops Along Top Wall (playtown-shops.jpg!)
     const shops = [
-      { x: 556, c: '#4ADE80', t: 'VET' },
-      { x: 622, c: '#FB923C', t: 'GARAGE' },
-      { x: 688, c: '#38BDF8', t: 'STORE' },
-      { x: 754, c: '#D97706', t: 'BARN' },
-      { x: 820, c: '#F472B6', t: 'SALON' }
+      { x: 602, w: 36, c: '#4ADE80', t: 'VET' },
+      { x: 640, w: 38, c: '#FB923C', t: 'GARAGE' },
+      { x: 680, w: 38, c: '#34D399', t: 'STORE' },
+      { x: 720, w: 36, c: '#D97706', t: 'BARN' },
+      { x: 758, w: 36, c: '#F472B6', t: 'SALON' }
     ];
     shops.forEach(sh => {
-      ctx.fillStyle = sh.c; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.roundRect(sh.x, 42, 60, 26, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1F242D'; ctx.font = '700 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(sh.t, sh.x + 30, 59);
+      ctx.fillStyle = sh.c; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(sh.x, 48, sh.w, 34, 4); ctx.fill(); ctx.stroke();
+      // Awning roof trim
+      ctx.fillStyle = 'rgba(255,253,247,0.35)';
+      ctx.fillRect(sh.x + 2, 74, sh.w - 4, 6);
+      ctx.fillStyle = '#1F242D'; ctx.font = '700 8.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sh.t, sh.x + sh.w / 2, 68);
     });
-    ctx.textAlign = 'left';
 
-    ctx.fillStyle = '#E5B06B'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(574, 146, 52, 16, 4); ctx.fill(); ctx.stroke();
+    // Diagonal Wooden Slide descending from Taffy Garage / Store (playtown-shops.jpg & parents-lounge.jpg!)
+    ctx.save();
+    ctx.translate(646, 122);
+    ctx.rotate(-0.52);
+    ctx.fillStyle = '#E8B872'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.roundRect(-22, -6, 44, 12, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7'; ctx.fillRect(-18, -3, 36, 2.5);
+    ctx.restore();
 
-    // Cactus Ride
-    ctx.save(); ctx.translate(686, 164); ctx.rotate(-sim.carouselAngle * 0.75);
-    ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2);
-    ctx.fillStyle = '#A7E3B0'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2; ctx.stroke();
+    // Rotating Green Striped Cactus Ride (playtown-shops.jpg!)
+    ctx.save();
+    ctx.translate(684, 144);
+    ctx.rotate(-sim.carouselAngle * 0.75);
+    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.fillStyle = '#A7E3B0'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.7; ctx.stroke();
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2;
-      ctx.beginPath(); ctx.arc(Math.cos(a) * 18, Math.sin(a) * 18, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFFDF7'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 14, Math.sin(a) * 14, 4, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#38BDF8' : '#4ADE80'; ctx.fill(); ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fillStyle = '#22C55E'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#22C55E'; ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // Cookie Carousel
-    ctx.save(); ctx.translate(778, 162); ctx.rotate(sim.carouselAngle);
+    // Iconic Turquoise-Rimmed Circular Cookie Carousel Arena (floorplan-ref.jpg!)
+    ctx.save();
+    ctx.translate(754, 178);
+    // Outer aqua-turquoise cushioned arena ring
+    ctx.beginPath(); ctx.arc(0, 0, 41, 0, Math.PI * 2);
+    ctx.fillStyle = '#73CBE0'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2);
-    ctx.fillStyle = '#F7CA44'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#F7E7C0'; ctx.fill(); ctx.strokeStyle = '#C98A4B'; ctx.lineWidth = 1.4; ctx.stroke();
+    // Spinning Golden Cookie Carousel
+    ctx.rotate(sim.carouselAngle);
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fillStyle = '#F7CA44'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.7; ctx.stroke();
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3;
-      ctx.beginPath(); ctx.arc(Math.cos(a) * 21, Math.sin(a) * 21, 5.5, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 16.5, Math.sin(a) * 16.5, 4.4, 0, Math.PI * 2);
       ctx.fillStyle = i % 2 === 0 ? '#F4A5BA' : '#567CA2'; ctx.fill(); ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fillStyle = '#DE4D33'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#DE4D33'; ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // Ball Pit
-    ctx.beginPath(); ctx.arc(854, 184, 30, 0, Math.PI * 2);
-    ctx.fillStyle = '#60A5FA'; ctx.fill(); ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5; ctx.stroke();
-    for (let i = 0; i < 10; i++) {
-      const a = i * 0.63 + Math.sin(sim.frame * 0.04 + i) * 0.06;
-      const r = 8 + (i % 3) * 7;
-      ctx.beginPath(); ctx.arc(854 + Math.cos(a) * r, 184 + Math.sin(a) * r, 4, 0, Math.PI * 2);
-      ctx.fillStyle = i % 2 === 0 ? '#93C5FD' : '#3B82F6'; ctx.fill();
-    }
+    // Toddler Green Lawn Nook — Wooden Activity Table & Mini Ride-On Cars (floorplan-ref.jpg!)
+    ctx.save();
+    ctx.translate(766, 274); ctx.rotate(0.45);
+    ctx.fillStyle = '#9A6336'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(-16, -16, 32, 32, 4); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#E8B872'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // Two cute mini ride-on cars on the green turf
+    [[804, 292, '#FFFDF7'], [822, 312, '#F7CA44']].forEach(([cx, cy, col]) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.62);
+      ctx.fillStyle = col; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(-7, -4, 14, 8, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
 
-    // Parents' Lounge
-    ctx.fillStyle = isDark ? 'rgba(222,77,51,0.18)' : '#FBE2D8';
-    ctx.beginPath(); ctx.roundRect(546, 246, 272, 44, 10); ctx.fill();
-    ctx.strokeStyle = '#DE4D33'; ctx.lineWidth = 1.8; ctx.stroke();
+    // Giant Ocean-Blue Ball Pit & Mini Toddler Slide Wing (Far-Right Beveled Wing in floorplan-ref.jpg!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(806, 174);
+    ctx.lineTo(928, 174);
+    ctx.lineTo(846, 306);
+    ctx.quadraticCurveTo(816, 294, 822, 260);
+    ctx.quadraticCurveTo(824, 224, 804, 212);
+    ctx.closePath();
+    ctx.fillStyle = '#2B7CD3'; ctx.fill();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.8; ctx.stroke();
 
-    ctx.font = '700 12px Fredoka, sans-serif';
-    [
-      { x: 42, y: 78, t: 'CAFÉ DINING' },
-      { x: 222, y: 78, t: 'PICK YOUR SIP' },
-      { x: 338, y: 78, t: 'SUNNY SIDE' },
-      { x: 468, y: 78, t: 'SQUISHY' },
-      { x: 556, y: 94, t: 'PLAYTOWN' },
-      { x: 556, y: 274, t: "PARENTS' LOUNGE" }
-    ].forEach(lb => { ctx.fillStyle = fg; ctx.fillText(lb.t, lb.x, lb.y); });
+    // Animated glossy sky-blue balls inside the giant ball pit wing
+    const pitBalls = [
+      [836,204],[854,198],[874,202],[894,196],[842,222],[862,220],[882,218],[900,214],
+      [836,242],[854,238],[874,238],[890,234],[844,262],[862,258],[878,256],[838,282],[854,278]
+    ];
+    pitBalls.forEach(([bx, by], idx) => {
+      const wobbleX = Math.sin(sim.frame * 0.045 + idx) * 1.4;
+      const wobbleY = Math.cos(sim.frame * 0.055 + idx * 1.3) * 1.1;
+      ctx.beginPath();
+      ctx.arc(bx + wobbleX, by + wobbleY, 4.4, 0, Math.PI * 2);
+      ctx.fillStyle = idx % 3 === 0 ? '#93C5FD' : (idx % 3 === 1 ? '#60A5FA' : '#38BDF8');
+      ctx.fill();
+    });
 
-    // Cinema 6 & 7 Marquee Doors
-    ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.roundRect(270, 396, 175, 32, 8); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.roundRect(495, 396, 175, 32, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 13px Fredoka, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🎬 CINEMA 7 EXIT ▲', 357, 417);
-    ctx.fillText('🎬 CINEMA 6 EXIT ▲', 582, 417);
-    ctx.textAlign = 'left';
+    // Crisp White & Blue Toddler Play-Slide Structure inside right wing (floorplan-ref.jpg!)
+    ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(834, 178, 44, 16, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#93C5FD';
+    ctx.beginPath(); ctx.roundRect(872, 188, 12, 30, 3); ctx.fill(); ctx.stroke();
+    ctx.restore();
 
-    // Interactive Store Staff NPCs
-    sim.staff.forEach(s => {
-      const moving = s.id === 'server' && s.serveWait <= 0;
+    // Curved Parents' Lounge — Sprinkle/Cookie Floor + Curved Oak Divider Wall + 5 Round Cookie Tables!
+    // Bottom edge intentionally extends slightly past outer glass so traceUnitFootprint clip trims it 100% flush (zero sliver gap)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(448, 152);
+    ctx.quadraticCurveTo(604, 174, 718, 240);
+    ctx.quadraticCurveTo(732, 260, 720, 286);
+    ctx.lineTo(714, 304);
+    ctx.lineTo(420, 190);
+    ctx.closePath();
+    ctx.fillStyle = isDark ? '#3B2F37' : '#FBECE2';
+    ctx.fill();
+
+    // Inner curved oak sightline divider wall separating Playtown boulevard from Parents' Lounge (parents-lounge.jpg!)
+    ctx.beginPath();
+    ctx.moveTo(448, 152);
+    ctx.quadraticCurveTo(604, 174, 718, 240);
+    ctx.quadraticCurveTo(732, 260, 720, 284);
+    ctx.strokeStyle = '#C78D4E'; ctx.lineWidth = 4.2; ctx.stroke();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4; ctx.stroke();
+
+    // Playful pastel floor sprinkles inside Parents' Lounge
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    [[472,166,'#F4A5BA'],[518,176,'#60A5FA'],[566,192,'#F7CA44'],[616,214,'#A78BFA'],[664,234,'#34D399']].forEach(([sx,sy,col]) => {
+      ctx.strokeStyle = col;
+      ctx.beginPath(); ctx.moveTo(sx - 3, sy - 2); ctx.lineTo(sx + 3, sy + 2); ctx.stroke();
+    });
+
+    // 5 Round Wooden Cookie Tables + Swiss-Cheese Chairs along Curved Glass Wall
+    LOUNGE_SEATS.forEach(tb => {
+      ctx.fillStyle = '#D99B52'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.0;
+      [[-8.5, -5.5], [8.5, -5.5], [-8.5, 5.5], [8.5, 5.5]].forEach(([cx, cy]) => {
+        ctx.beginPath(); ctx.arc(tb.x + cx, tb.y + cy, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(tb.x, tb.y, 8.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#E8B872'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.fillStyle = '#8C5225';
+      [[-2.8,-2],[2.8,-2],[0,2.6]].forEach(([dx,dy]) => {
+        ctx.beginPath(); ctx.arc(tb.x + dx, tb.y + dy, 1.2, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+    ctx.restore();
+
+    // Behind-Counter Staff drawn BEFORE front counters so they stand authentically behind them!
+    sim.staff.filter(s => s.id !== 'server').forEach(s => {
       drawChibi(ctx, s.x, s.y, {
         scale: s.scale,
-        walking: moving,
+        walking: false,
         phase: s.walkPhase,
         shirt: s.shirt,
         apron: s.apron,
@@ -4048,41 +4447,190 @@
       });
     });
 
+    // Curved Bright-Yellow Tiled Sunny Side Counter & Pink Piggy Griddle (drawn in front of Chef!)
+    ctx.save();
+    ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(294, 96);
+    ctx.lineTo(350, 96);
+    ctx.quadraticCurveTo(356, 114, 338, 116);
+    ctx.lineTo(294, 116);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Pink piggy griddle top
+    ctx.fillStyle = '#F4A5BA'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.roundRect(310, 99, 28, 13, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.ellipse(324, 105.5, 9.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Blue Fluted L-Shaped Playtown Check-In Counter + POS Monitor (drawn in front of Play Host!)
+    ctx.save();
+    ctx.fillStyle = '#4B79A6'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(416, 94); ctx.lineTo(450, 94); ctx.lineTo(450, 116); ctx.lineTo(416, 116); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F6EBC6';
+    ctx.fillRect(418, 96, 30, 10);
+    ctx.fillStyle = '#1F242D';
+    ctx.fillRect(422, 98, 8, 6); // POS screen
+    ctx.restore();
+
+    // Crisp Architectural Zone Labels positioned clear of staff heads, tables, and beveled walls
+    ctx.font = '700 9.5px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    const labelBadge = (tx, ty, txt, bgCol, txtCol) => {
+      const tw = ctx.measureText(txt).width + 10;
+      ctx.fillStyle = bgCol;
+      ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - 7.5, tw, 14, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(31,36,45,0.28)'; ctx.lineWidth = 0.9; ctx.stroke();
+      ctx.fillStyle = txtCol;
+      ctx.fillText(txt, tx, ty + 2.5);
+    };
+    labelBadge(104, 72, 'CAFÉ DINING', 'rgba(255,253,247,0.88)', '#1F242D');
+    labelBadge(194, 78, 'PICK YOUR SIP', 'rgba(86,124,162,0.92)', '#FFFDF7');
+    labelBadge(322, 134, 'SUNNY SIDE', 'rgba(247,202,68,0.94)', '#1F242D');
+    labelBadge(385, 152, 'SQUISHY', 'rgba(244,165,186,0.94)', '#1F242D');
+    labelBadge(592, 124, 'PLAYTOWN', 'rgba(255,253,247,0.92)', '#1F242D');
+    labelBadge(574, 168, "PARENTS' LOUNGE", 'rgba(255,253,247,0.94)', '#DE4D33');
+    labelBadge(858, 228, 'BALL PIT', 'rgba(255,253,247,0.92)', '#1D4ED8');
+    ctx.textAlign = 'left';
+
+    ctx.restore(); // End clipped unit interior
+
+    // 6. Crisp Architectural Outer Walls, Barn Doors, Wooden Lattice Fence, Striped Awning & Curved Glass Wall!
+    ctx.save();
+    traceUnitFootprint(ctx);
+    ctx.lineWidth = 4.2; ctx.strokeStyle = '#3D668E'; ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = '#1F242D'; ctx.stroke();
+
+    // Panoramic Glass Mullions along the 26.52m curved Parents' Lounge / Playtown frontage
+    ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(422, 168);
+    ctx.quadraticCurveTo(623, 220, 824, 336);
+    ctx.stroke();
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+    for (let i = 1; i <= 11; i++) {
+      const gx = 438 + i * 34;
+      const gy = storefrontY(gx);
+      ctx.beginPath(); ctx.moveTo(gx, gy - 3); ctx.lineTo(gx, gy + 3); ctx.stroke();
+    }
+
+    // Wooden Lattice Fence along Café Dining angled frontage (6.12m) with open entry gap
+    ctx.strokeStyle = '#C78D4E'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(68, 224); ctx.lineTo(104, 210);
+    ctx.moveTo(134, 198); ctx.lineTo(164, 186);
+    ctx.stroke();
+
+    // Pick Your Sip Exterior Red & White Striped Awning + 3 Illuminated Takeaway Cubbies (storefront.jpg!)
+    ctx.save();
+    ctx.translate(166, 174);
+    ctx.rotate(-0.14);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#DE4D33' : '#FFFDF7';
+      ctx.fillRect(i * 6.8, 0, 6.8, 9.5);
+    }
+    ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
+    ctx.strokeRect(0, 0, 54.4, 9.5);
+    // 3 glowing cubby pickup bays beneath the awning
+    [7, 22.5, 38].forEach((cx, idx) => {
+      ctx.fillStyle = idx === 1 ? '#FDE68A' : '#FEF3C7';
+      ctx.fillRect(cx, 10.5, 10, 4.5);
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.9;
+      ctx.strokeRect(cx, 10.5, 10, 4.5);
+    });
+    ctx.restore();
+
+    // Barn-Door Storefront Archway Posts & Blue Barn Door Trim (Café / Sunny Side / Squishy entries)
+    [224, 286, 356, 414].forEach(px => {
+      const py = storefrontY(px);
+      ctx.fillStyle = '#3D668E'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.1;
+      ctx.fillRect(px - 6, py - 4, 12, 8); ctx.strokeRect(px - 6, py - 4, 12, 8);
+      ctx.fillStyle = '#DE4D33';
+      ctx.fillRect(px - 2.5, py - 5, 5, 10); ctx.strokeRect(px - 2.5, py - 5, 5, 10);
+    });
+
+    // Subtle red directional entrance arrows (just like official Slide 17 floorplan!)
+    const drawEntryArrow = (ax, ay, rot) => {
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(rot);
+      ctx.fillStyle = '#DE4D33';
+      ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(5, 3); ctx.lineTo(2, 3); ctx.lineTo(2, 7); ctx.lineTo(-2, 7); ctx.lineTo(-2, 3); ctx.lineTo(-5, 3); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawEntryArrow(119, 206, -0.35); // Café Dining entry
+    drawEntryArrow(256, 176, 0);     // Café Bar entry
+    drawEntryArrow(324, 170, 0);     // Sunny Side Squishy Show entry
+    drawEntryArrow(385, 169, 0);     // Souvenir Shop entry
+    drawEntryArrow(446, 146, 1.35);  // Playgate entry into Playtown
+    ctx.restore();
+
+    // 7. Sizzling Animated Pancake Flip Over the Curved Yellow Counter
     if (sim.chefFlipTimer > 0) {
       const p = 1 - sim.chefFlipTimer / 36;
-      const arcY = Math.sin(p * Math.PI) * 34;
-      ctx.save(); ctx.translate(392, 168 - arcY); ctx.rotate(p * Math.PI * 2);
-      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.ellipse(0, 0, 10, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const arcY = Math.sin(p * Math.PI) * 32;
+      ctx.save(); ctx.translate(324, 104 - arcY); ctx.rotate(p * Math.PI * 2);
+      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
-    // Depth-Sorted Chibi Guests & Kids
-    const sorted = [...sim.agents].sort((a, b) => a.y - b.y);
-    sorted.forEach(a => {
-      const isMoving = a.socialPause <= 0 && (a.state === 'walking' || a.state === 'leaving' || a.state === 'browsing');
-      drawChibi(ctx, a.x, a.y, {
-        scale: 0.96, walking: isMoving, phase: a.walkPhase,
-        skin: a.skin, hair: a.hair, shirt: a.shirt,
-        nurse: a.role === 'nurse', backpack: a.role === 'student',
-        carried: a.carried, team: a.team, mood: a.mood,
-        talking: a.talkTimer > 0, waving: a.waveTimer > 0,
-        hopping: a.hopTimer > 0, facing: a.facing
+    // 8. Depth-Sorted Roaming Café Server + All Chibi Guests & Kids
+    const server = getStaffById('server');
+    const drawables = [];
+    if (server) {
+      drawables.push({
+        y: server.y,
+        draw: () => drawChibi(ctx, server.x, server.y, {
+          scale: server.scale,
+          walking: server.serveWait <= 0,
+          phase: server.walkPhase,
+          shirt: server.shirt,
+          apron: server.apron,
+          hair: server.hair,
+          skin: server.skin,
+          talking: server.talkTimer > 0,
+          waving: server.waveTimer > 0,
+          facing: server.facing
+        })
+      });
+    }
+
+    sim.agents.forEach(a => {
+      const isMoving = a.socialPause <= 0 && (a.state === 'walking' || a.state === 'exiting' || a.state === 'leaving' || a.state === 'browsing');
+      drawables.push({
+        y: a.y,
+        draw: () => drawChibi(ctx, a.x, a.y, {
+          scale: 0.84, walking: isMoving, phase: a.walkPhase,
+          skin: a.skin, hair: a.hair, shirt: a.shirt,
+          nurse: a.role === 'nurse', backpack: a.role === 'student',
+          carried: a.carried, team: a.team, mood: a.mood,
+          talking: a.talkTimer > 0, waving: a.waveTimer > 0,
+          hopping: a.hopTimer > 0, facing: a.facing
+        })
       });
       if (a.hasKid) {
         const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
         const ky = a.state === 'playing' ? a.kidPlayY : a.y + a.kidOffsetY;
-        drawChibi(ctx, kx, ky, {
-          scale: 0.72, walking: isMoving || a.state === 'playing', phase: a.walkPhase * 1.35 + 1,
-          skin: a.skin, hair: a.hair, shirt: a.kidShirt, hat: a.kidHat,
-          carried: a.carried === 'box' ? 'box' : null,
-          talking: a.kidTalkTimer > 0, hopping: a.kidHopTimer > 0,
-          waving: a.kidTalkTimer > 12, facing: a.kidFacing
+        drawables.push({
+          y: ky,
+          draw: () => drawChibi(ctx, kx, ky, {
+            scale: 0.64, walking: isMoving || a.state === 'playing', phase: a.walkPhase * 1.35 + 1,
+            skin: a.skin, hair: a.hair, shirt: a.kidShirt, hat: a.kidHat,
+            carried: a.carried === 'box' ? 'box' : null,
+            talking: a.kidTalkTimer > 0, hopping: a.kidHopTimer > 0,
+            waving: a.kidTalkTimer > 12, facing: a.kidFacing
+          })
         });
       }
     });
 
-    // Social Reaction Sparks between interacting characters
+    drawables.sort((a, b) => a.y - b.y);
+    drawables.forEach(d => d.draw());
+
+    // 9. Social Reaction Sparks between interacting characters
     sim.sparks.forEach(sp => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
@@ -4092,7 +4640,7 @@
       ctx.restore();
     });
 
-    // Floating Sales Popups
+    // 10. Floating Sales Popups
     sim.popups.forEach(p => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -4102,7 +4650,7 @@
       ctx.restore();
     });
 
-    // Crisp Anti-Overlap Comic Speech Bubbles
+    // 11. Crisp Anti-Overlap Comic Speech Bubbles
     drawSpeechBubbles(ctx);
   }
 
