@@ -791,53 +791,11 @@
 
       <!-- Illustrated Concept Comic (Moved to Overview) -->
       <div id="comic-card" class="game-card overflow-hidden" style="scroll-margin-top:112px;">
-        <div class="px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2.5" style="background:#567CA2;color:#FFFDF7;">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="assets/oink-badge.png" alt="Oink" class="w-8 h-8 sm:w-9 sm:h-9 aspect-square object-contain shrink-0" />
-            <div class="min-w-0">
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">📖 Illustrated Concept Comic</div>
-              <h2 class="text-sm sm:text-lg font-bold leading-tight truncate">How One Toy Counter Cooks Up Four Shows a Year</h2>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 shrink-0 tts-skip">
-            <div class="inline-flex rounded-xl border-2 border-[#1F242D] overflow-hidden bg-[#FFFDF7]">
-              <button id="comic-view-single" type="button" onclick="setComicView('single')"
-                class="w-9 h-9 flex items-center justify-center cursor-pointer transition-colors" style="background:#F7CA44;color:#1F242D;"
-                title="Single Page View" aria-label="Single Page View">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="3.5" width="14" height="17" rx="2.5"></rect>
-                  <line x1="8.5" y1="8.5" x2="15.5" y2="8.5"></line>
-                  <line x1="8.5" y1="12.5" x2="15.5" y2="12.5"></line>
-                  <line x1="8.5" y1="16.5" x2="12.5" y2="16.5"></line>
-                </svg>
-              </button>
-              <button id="comic-view-scroll" type="button" onclick="setComicView('scroll')"
-                class="w-9 h-9 flex items-center justify-center cursor-pointer border-l-2 border-[#1F242D] transition-colors" style="background:#FFFDF7;color:#1F242D;"
-                title="All Pages Scroll View" aria-label="All Pages Scroll View">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="6.5" rx="1.8"></rect>
-                  <rect x="4" y="13.5" width="16" height="6.5" rx="1.8"></rect>
-                </svg>
-              </button>
-            </div>
-            <button id="comic-auto-btn" type="button" onclick="toggleComicAuto()"
-              class="game-btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#F4A5BA;color:#1F242D;"
-              title="Auto-Flip Pages" aria-label="Auto-Flip Pages">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="7,5 19,12 7,19"></polygon>
-              </svg>
-            </button>
-            <button type="button" onclick="openCurrentComicLightbox()"
-              class="game-btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#FFFDF7;color:#1F242D;"
-              title="Full Screen Reader" aria-label="Full Screen Reader">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 9V4h5"></path>
-                <path d="M20 9V4h-5"></path>
-                <path d="M4 15v5h5"></path>
-                <path d="M20 15v5h-5"></path>
-              </svg>
-            </button>
+        <div class="px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex items-center gap-2.5" style="background:#567CA2;color:#FFFDF7;">
+          <img src="assets/oink-badge.png" alt="Oink" class="w-8 h-8 sm:w-9 sm:h-9 aspect-square object-contain shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold tracking-wider" style="color:#F7CA44;">(Comics)</div>
+            <h2 class="text-sm sm:text-lg font-bold leading-snug break-words">How One Toy Counter Cooks Up Four Shows a Year</h2>
           </div>
         </div>
 
