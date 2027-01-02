@@ -3024,7 +3024,7 @@
     { x: 244, y: 74 }, { x: 268, y: 74 } // High-top bar stools beside Café arch
   ];
   const LOUNGE_SEATS = [
-    { x: 496, y: 174 }, { x: 544, y: 188 }, { x: 592, y: 204 }, { x: 640, y: 224 }, { x: 686, y: 245 }
+    { x: 496, y: 177 }, { x: 544, y: 189 }, { x: 592, y: 205 }, { x: 640, y: 225 }, { x: 686, y: 249 }
   ];
   const PLAYTOWN_SPOTS = [
     { x: 626, y: 100, r: 16 }, // Sweet Pet Hospital / Taffy Garage
@@ -3310,18 +3310,20 @@
     sim.bubbles = [];
     sim.pendingReplies = [];
     sim.sparks = [];
-    for (let i = 0; i < 16; i++) spawnAgent(true);
+    for (let i = 0; i < 18; i++) spawnAgent(true);
 
-    // Pre-populate real Unit 081-087 zones on frame 1 for instant visual clarity
+    // Pre-populate real Unit 081-087 zones on frame 1 for instant visual clarity across every attraction
     const preSlots = [
-      { intent: 'brunch', state: 'queued', x: 324, y: 132, hasKid: true, role: 'family' },
-      { intent: 'brunch', state: 'queued', x: 306, y: 146, hasKid: true, role: 'cinema' },
-      { intent: 'playtown', state: 'playing', x: 536, y: 192, hasKid: true, role: 'family', kidPlayX: 678, kidPlayY: 144, kidHomeX: 678, kidHomeY: 144, kidHat: 'oink' },
-      { intent: 'playtown', state: 'playing', x: 636, y: 236, hasKid: true, role: 'family', kidPlayX: 744, kidPlayY: 176, kidHomeX: 752, kidHomeY: 178, kidHat: 'moo' },
-      { intent: 'playtown', state: 'playing', x: 682, y: 264, hasKid: true, role: 'cinema', kidPlayX: 866, kidPlayY: 238, kidHomeX: 866, kidHomeY: 242, kidHat: 'oink' },
-      { intent: 'cafe', state: 'dining', x: 82, y: 102, hasKid: false, role: 'family', carried: 'cup' },
-      { intent: 'cafe', state: 'dining', x: 134, y: 152, hasKid: false, role: 'nurse', carried: 'cup' },
-      { intent: 'sip', state: 'walking', x: 194, y: 214, hasKid: false, role: 'student' }
+      { intent: 'brunch', state: 'queued', x: 324, y: 132, hasKid: true, role: 'family', exitDoorX: 324, exitDoorY: 196 },
+      { intent: 'brunch', state: 'queued', x: 306, y: 146, hasKid: true, role: 'cinema', exitDoorX: 324, exitDoorY: 196 },
+      { intent: 'playtown', state: 'playing', x: 496, y: 177, hasKid: true, role: 'family', kidPlayX: 626, kidPlayY: 100, kidHomeX: 626, kidHomeY: 100, kidHat: 'oink', exitDoorX: 434, exitDoorY: 176 },
+      { intent: 'playtown', state: 'playing', x: 544, y: 189, hasKid: true, role: 'family', kidPlayX: 678, kidPlayY: 144, kidHomeX: 678, kidHomeY: 144, kidHat: 'moo', exitDoorX: 434, exitDoorY: 176 },
+      { intent: 'playtown', state: 'playing', x: 592, y: 205, hasKid: true, role: 'cinema', kidPlayX: 746, kidPlayY: 176, kidHomeX: 752, kidHomeY: 178, kidHat: 'oink', exitDoorX: 434, exitDoorY: 176 },
+      { intent: 'playtown', state: 'playing', x: 640, y: 225, hasKid: true, role: 'family', kidPlayX: 792, kidPlayY: 284, kidHomeX: 792, kidHomeY: 286, kidHat: 'moo', exitDoorX: 434, exitDoorY: 176 },
+      { intent: 'playtown', state: 'playing', x: 686, y: 249, hasKid: true, role: 'cinema', kidPlayX: 856, kidPlayY: 236, kidHomeX: 856, kidHomeY: 236, kidHat: 'oink', exitDoorX: 434, exitDoorY: 176 },
+      { intent: 'cafe', state: 'dining', x: 82, y: 102, hasKid: false, role: 'family', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
+      { intent: 'cafe', state: 'dining', x: 134, y: 152, hasKid: false, role: 'nurse', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
+      { intent: 'sip', state: 'walking', x: 194, y: 224, hasKid: false, role: 'student', exitDoorX: 192, exitDoorY: 212 }
     ];
     preSlots.forEach((slot, idx) => {
       const a = sim.agents[idx];
@@ -3333,13 +3335,14 @@
       a.hasKid = slot.hasKid;
       a.role = slot.role;
       if (slot.carried) a.carried = slot.carried;
+      if (slot.exitDoorX) { a.exitDoorX = slot.exitDoorX; a.exitDoorY = slot.exitDoorY; }
       if (slot.kidPlayX) {
         a.kidPlayX = slot.kidPlayX; a.kidPlayY = slot.kidPlayY;
         a.kidHomeX = slot.kidHomeX; a.kidHomeY = slot.kidHomeY;
       }
       if (slot.kidHat) a.kidHat = slot.kidHat;
-      if (slot.state === 'playing') a.timer = 220 + idx * 18;
-      if (slot.state === 'dining') a.timer = 180 + idx * 20;
+      if (slot.state === 'playing') a.timer = 380 + idx * 28;
+      if (slot.state === 'dining') a.timer = 240 + idx * 22;
     });
 
     // Two immediate two-way conversations (Chef <-> Kid at Yellow Counter & Kids playing in Playtown)
@@ -3349,7 +3352,7 @@
       const l1 = SIM_DIALOGUES.chefKid[0];
       queueDialogue({ type: 'staff', obj: chef }, l1[0], { type: 'agent', obj: queuedFam, isKid: true }, l1[1], { force: true, delay: 48, spark: '🥞' });
     }
-    const playA = sim.agents[2], playB = sim.agents[3];
+    const playA = sim.agents[3], playB = sim.agents[4];
     if (playA && playB) {
       const l2 = SIM_DIALOGUES.kidToKid[3];
       queueDialogue({ type: 'agent', obj: playA, isKid: true }, l2[0], { type: 'agent', obj: playB, isKid: true }, l2[1], { force: true, delay: 56, spark: '✨' });
@@ -3399,7 +3402,7 @@
       else role = 'student';
     }
 
-    const laneOffset = 22 + Math.random() * 28;
+    const laneOffset = 24 + Math.random() * 48;
     const fromLeft = role === 'cinema' ? (Math.random() < 0.68) : (Math.random() < 0.5);
     const startX = randomX
       ? (40 + Math.random() * 760)
@@ -3628,7 +3631,7 @@
         if (Math.abs(a.x - doorX) > 26) {
           const dir = doorX > a.x ? 1 : -1;
           a.x += dir * speed;
-          const laneY = Math.min(410, storefrontY(a.x) + Math.min(34, a.laneOffset || 26));
+          const laneY = Math.min(410, storefrontY(a.x) + Math.min(62, a.laneOffset || 34));
           a.y += (laneY - a.y) * 0.18;
           a.walkPhase += 0.24;
         } else {
@@ -3681,7 +3684,7 @@
               walkConcourseTo(a, a.exitDoorX, a.exitDoorY, 1.42, () => { a.stage = 1; });
             } else {
               moveToward(a, a.tx, a.ty, 1.3, () => {
-                a.state = 'dining'; a.timer = 175; a.carried = 'cup';
+                a.state = 'dining'; a.timer = 210; a.carried = 'cup';
                 sim.cash += 260;
                 recordLiveTeamOrder(a.team, 1, true);
               });
@@ -3706,7 +3709,7 @@
               });
             } else {
               moveToward(a, a.tx, a.ty, 1.35, () => {
-                a.state = 'playing'; a.timer = 240; a.mood = 'happy';
+                a.state = 'playing'; a.timer = 400; a.mood = 'happy';
                 sim.cash += 450;
               });
             }
@@ -4477,18 +4480,21 @@
     ctx.restore();
 
     // Crisp Architectural Zone Labels positioned clear of staff heads, tables, and beveled walls
-    ctx.font = '700 9.5px Fredoka, sans-serif';
     ctx.textAlign = 'center';
-    const labelBadge = (tx, ty, txt, bgCol, txtCol) => {
-      const tw = ctx.measureText(txt).width + 10;
+    const labelBadge = (tx, ty, txt, bgCol, txtCol, fSize) => {
+      const sz = fSize || 9.5;
+      ctx.font = `700 ${sz}px Fredoka, sans-serif`;
+      const tw = ctx.measureText(txt).width + (fSize ? 6 : 10);
+      const bh = fSize ? 12.5 : 14;
       ctx.fillStyle = bgCol;
-      ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - 7.5, tw, 14, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - bh / 2, tw, bh, 4.5); ctx.fill();
       ctx.strokeStyle = 'rgba(31,36,45,0.28)'; ctx.lineWidth = 0.9; ctx.stroke();
       ctx.fillStyle = txtCol;
-      ctx.fillText(txt, tx, ty + 2.5);
+      ctx.fillText(txt, tx, ty + sz * 0.32);
     };
     labelBadge(104, 72, 'CAFÉ DINING', 'rgba(255,253,247,0.88)', '#1F242D');
-    labelBadge(194, 78, 'PICK YOUR SIP', 'rgba(86,124,162,0.92)', '#FFFDF7');
+    labelBadge(194, 79, 'PICK YOUR SIP', 'rgba(86,124,162,0.94)', '#FFFDF7', 7.3);
+    labelBadge(256, 98, 'CAFÉ BAR', 'rgba(255,253,247,0.88)', '#1F242D', 8.2);
     labelBadge(322, 134, 'SUNNY SIDE', 'rgba(247,202,68,0.94)', '#1F242D');
     labelBadge(385, 152, 'SQUISHY', 'rgba(244,165,186,0.94)', '#1F242D');
     labelBadge(592, 124, 'PLAYTOWN', 'rgba(255,253,247,0.92)', '#1F242D');
