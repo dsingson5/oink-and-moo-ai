@@ -800,22 +800,23 @@
         </div>
 
         <!-- SINGLE-PAGE INTERACTIVE COMIC READER -->
-        <div id="comic-single-view" class="p-4 sm:p-5 space-y-4">
+        <div id="comic-single-view" class="p-3 sm:p-5 space-y-3">
 
-          <!-- Story Beat Caption & Progress Bar -->
-          <div class="max-w-5xl mx-auto flex flex-wrap items-center gap-2 game-subcard px-3.5 py-2.5">
-            <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
-            <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
-          </div>
-
-          <!-- Strict 16:9 Unstretched Comic Stage -->
+          <!-- Strict 16:9 Unstretched Comic Stage (with Bottom Watermark Page Number & Title) -->
           <div class="max-w-5xl mx-auto relative">
             <div id="comic-stage-frame"
-                 class="rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#FFFDF7] select-none"
+                 class="relative rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#FFFDF7] select-none"
                  style="box-shadow:0 6px 0 #1F242D;">
               <button type="button" onclick="handleComicStageTap()" class="relative block w-full cursor-zoom-in group" title="Tap for full-screen swipeable reader">
                 <img id="comic-stage-img" src="assets/comic/comic-01.jpg" alt="Comic Page 1 — How One Toy Counter Cooks Up Four Shows a Year" class="img-natural" />
               </button>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 sm:px-3.5 pt-4 pb-1 sm:pb-1.5 flex items-center gap-1.5 sm:gap-2"
+                   style="background:linear-gradient(to top, rgba(31,36,45,0.72) 0%, rgba(31,36,45,0.30) 60%, rgba(31,36,45,0) 100%);">
+                <span id="comic-page-pill" class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold font-mono text-white shrink-0 leading-none border border-white/25"
+                      style="background:rgba(222,77,51,0.86);opacity:0.95;">Page 1 / 12</span>
+                <span id="comic-page-title" class="text-[11px] sm:text-xs font-bold font-display leading-tight"
+                      style="color:rgba(255,253,247,0.95);text-shadow:0 1px 2px rgba(0,0,0,0.72);">Walk-In Magnet</span>
+              </div>
             </div>
 
             <!-- Floating Edge Navigation Buttons (Desktop/Tablet) -->
@@ -6669,18 +6670,18 @@
     if (!list) return;
     list.innerHTML = COMIC_PAGES.map(item => `
       <article class="rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[var(--content)]" style="box-shadow:0 4px 0 #1F242D;">
-        <div class="px-3.5 py-2 border-b-2 border-[#1F242D] flex items-center justify-between gap-2 bg-[var(--bg-subtle)] text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="game-pill px-2 py-0.5 font-mono font-bold text-white shrink-0" style="background:#DE4D33;">Page ${item.page} / 12</span>
-            <span class="font-bold font-display text-sm truncate">${item.title}</span>
+        <div class="relative">
+          <button type="button" onclick="openComicFullscreen(${item.page})" class="block w-full cursor-zoom-in" title="Tap for full-screen swipeable reader">
+            <img src="${item.src}" alt="Page ${item.page} — ${item.title}" class="img-natural" loading="lazy" />
+          </button>
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 sm:px-3.5 pt-4 pb-1 sm:pb-1.5 flex items-center gap-1.5 sm:gap-2"
+               style="background:linear-gradient(to top, rgba(31,36,45,0.72) 0%, rgba(31,36,45,0.30) 60%, rgba(31,36,45,0) 100%);">
+            <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold font-mono text-white shrink-0 leading-none border border-white/25"
+                  style="background:rgba(222,77,51,0.86);opacity:0.95;">Page ${item.page} / 12</span>
+            <span class="text-[11px] sm:text-xs font-bold font-display leading-tight"
+                  style="color:rgba(255,253,247,0.95);text-shadow:0 1px 2px rgba(0,0,0,0.72);">${item.title}</span>
           </div>
-          <button type="button" onclick="openComicFullscreen(${item.page})"
-            title="Full Screen" aria-label="Open Page ${item.page} Full Screen"
-            class="game-btn w-8 h-8 rounded-lg flex items-center justify-center bg-[#FFFDF7] shrink-0" style="color:#1F242D;">${COMIC_FS_SVG}</button>
         </div>
-        <button type="button" onclick="openComicFullscreen(${item.page})" class="block w-full cursor-zoom-in" title="Tap for full-screen swipeable reader">
-          <img src="${item.src}" alt="Page ${item.page} — ${item.title}" class="img-natural" loading="lazy" />
-        </button>
         <div class="px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)]">${item.caption}</div>
       </article>
     `).join('');
