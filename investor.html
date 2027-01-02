@@ -478,6 +478,92 @@
     .anim-inline-curl-next { transform-origin: left center; animation: inlineCurlNext 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
     .anim-inline-curl-prev { transform-origin: right center; animation: inlineCurlPrev 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
+    /* Centered-Logo Responsive Header Layout (Zero Duplicate IDs) */
+    .hdr-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas:
+        "battle logo toggles"
+        "nav    nav  audio";
+      align-items: center;
+      gap: 6px 8px;
+    }
+    .hdr-left { grid-area: battle; justify-self: start; }
+    .hdr-logo { grid-area: logo; justify-self: center; }
+    .hdr-toggles { grid-area: toggles; justify-self: end; }
+    .hdr-nav { grid-area: nav; justify-self: start; width: 100%; }
+    .hdr-audio { grid-area: audio; justify-self: end; }
+    .hdr-right-group { display: contents; }
+    .hdr-sec { display: none; }
+    @media (min-width: 768px) {
+      .hdr-grid {
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-areas:
+          "battle logo right"
+          "nav    nav  sec";
+        gap: 8px 12px;
+      }
+      .hdr-right-group {
+        grid-area: right;
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .hdr-audio, .hdr-toggles { grid-area: auto; }
+      .hdr-nav { width: auto; }
+      .hdr-sec { display: flex; grid-area: sec; justify-self: end; }
+    }
+
+    /* Stackable & Swipeable Card Decks */
+    .card-stack-wrap {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .card-stack-deck {
+      position: relative;
+      width: 100%;
+      padding-bottom: 18px; /* visual room for peeking cards underneath */
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    .card-stack-deck:active {
+      cursor: grabbing;
+    }
+    .card-stack-deck:focus-visible {
+      outline: 2.5px solid #DE4D33;
+      outline-offset: 6px;
+      border-radius: 18px;
+    }
+    .stack-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      transform-origin: 50% 85%;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.25s ease;
+      will-change: transform, opacity;
+      -webkit-user-drag: none;
+    }
+    .stack-card.is-dragging {
+      transition: none !important;
+      cursor: grabbing;
+    }
+    .stack-card img {
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .stack-card[data-depth="0"] {
+      pointer-events: auto;
+    }
+    .stack-card:not([data-depth="0"]) {
+      pointer-events: none;
+    }
+    .stack-card-dot {
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+
     input[type="range"] { height: 8px; border-radius: 999px; cursor: pointer; }
   </style>
 </head>
@@ -488,24 +574,9 @@
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40" style="background-color:#567CA2;">
     <div class="max-w-7xl mx-auto px-2 sm:px-5 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
-      <div class="flex items-center justify-between gap-1 sm:gap-2">
-        <!-- Official Cropped Logo (Tap for Full-Screen Logo Showcase) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-          <button id="hdr-logo-btn" type="button" onclick="openLogoFullscreen()"
-                  class="cursor-pointer shrink-0 transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none rounded-lg"
-                  title="Tap to view Oink & Moo logo full screen" aria-label="View Oink & Moo logo full screen">
-            <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
-                 class="h-[20px] sm:h-11 md:h-12 w-auto object-contain block drop-shadow-sm select-none" />
-          </button>
-          <div class="hidden lg:block min-w-0">
-            <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
-            <div class="text-[11px] font-medium truncate" style="color:#E2EEF9;">Robinsons Manila • L4 Midtown (Unit 081–087, 363.78 m²)</div>
-          </div>
-        </div>
-
-        <!-- Mobile-First Investor HUD Controls -->
-        <div class="flex items-center gap-0.5 sm:gap-1.5 min-w-0">
-          <!-- Live Moving Oink vs Moo Battle Pill (Always Visible — Tap to Jump to Live Game!) -->
+      <div class="hdr-grid">
+        <!-- LEFT: Live Moving Oink vs Moo Battle Pill (+ Target Pill on 2xl Desktop) -->
+        <div class="hdr-left flex items-center gap-2 min-w-0">
           <div id="hdr-battle-pill" onclick="jumpToLiveGame()" class="game-pill flex items-center gap-0.5 sm:gap-1.5 px-1 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs shrink-0 cursor-pointer" style="background:#FFFDF7;color:#1F242D;" title="Live Team Oink vs Team Moo battle — tap to jump down to the live game!">
             <span class="hidden sm:inline-block w-2 h-2 rounded-full live-dot shrink-0" style="background:#16A34A;" aria-hidden="true"></span>
             <button id="hdr-oink-btn" type="button" onclick="event.stopPropagation(); voteTeam('oink', event, true)" title="Tap to cheer Team Oink & jump to game!"
@@ -513,7 +584,7 @@
               <img src="assets/oink-badge.png" alt="Team Oink" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
               <span class="font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
             </button>
-            <div class="w-3.5 sm:w-12 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
+            <div class="w-3 sm:w-10 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
               <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
               <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
             </div>
@@ -523,72 +594,84 @@
               <img src="assets/moo-badge.png" alt="Team Moo" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
             </button>
           </div>
-
-          <!-- Active Scenario Monthly Target Pill (Wide Desktop) -->
           <button type="button" onclick="switchTab('mod3')" class="game-pill hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Jump to Financial Projections">
             <span class="font-semibold text-[#546072]">Target:</span>
             <span id="hdr-rev" class="font-bold font-mono tabular-nums">₱3,457,930</span>
             <span id="hdr-scen-badge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#F7CA44;color:#1F242D;">Conservative</span>
           </button>
+        </div>
 
-          <!-- Smooth Voice Read-Aloud Button (Word-by-Word Highlighting) -->
-          <button id="tts-hdr-btn" type="button" onclick="toggleTTS()"
-            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
-            style="background:#DE4D33;" title="Read this pitch aloud with word-by-word highlighting">
-            <span id="tts-hdr-icon" class="hidden sm:inline">🔊</span>
-            <span id="tts-hdr-label">Listen</span>
-          </button>
-
-          <!-- Investor Pitch Deck Podcast Button (Inside the Oink & Moo Pitch Deck, 21:38) -->
-          <button id="podcast-hdr-btn" type="button" onclick="togglePodcast()" aria-pressed="false"
-            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
-            style="background:#15803D;" title="Play Inside the Oink and Moo Pitch Deck podcast (21:38)">
-            <span id="podcast-hdr-icon" class="hidden sm:inline">🎙️</span>
-            <span id="podcast-hdr-label">Podcast</span>
-          </button>
-
-          <!-- Background Music Toggle (Funny Pig.mp3) -->
-          <button id="bgm-toggle-btn" type="button" onclick="toggleBgm()" aria-pressed="true"
-            class="game-btn px-1 sm:px-2 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0"
-            style="background:#F4A5BA;color:#1F242D;" title="Turn Funny Pig background music ON or OFF">
-            <span class="sm:hidden">🎵</span><span class="hidden sm:inline">🎵 Music: ON</span>
-          </button>
-
-          <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
-            class="game-btn px-1 sm:px-2 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
-            <span class="sm:hidden">🔔</span><span class="hidden sm:inline">SFX: ON</span>
-          </button>
-          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
-            class="game-btn px-1 sm:px-2 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
-            <span class="sm:hidden">🌙</span><span class="hidden sm:inline">🌙 Night</span>
+        <!-- CENTER: Official Cropped Logo (Tap for Full-Screen Logo Showcase) -->
+        <div class="hdr-logo flex flex-col items-center justify-center">
+          <button id="hdr-logo-btn" type="button" onclick="openLogoFullscreen()"
+                  class="cursor-pointer shrink-0 transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none rounded-lg"
+                  title="Tap to view Oink & Moo logo full screen" aria-label="View Oink & Moo logo full screen">
+            <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
+                 class="h-[34px] sm:h-11 md:h-12 w-auto object-contain block drop-shadow-sm select-none" />
           </button>
         </div>
-      </div>
 
-      <!-- 5 Icon-Only Investor Navigation Buttons (Zero Horizontal Scroll) -->
-      <div class="mt-2 flex items-center justify-between gap-2 pb-0.5">
-        <nav class="grid grid-cols-5 sm:inline-flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto" role="tablist" aria-label="Investor Deck Sections">
+        <!-- RIGHT: Audio Actions + Music / SFX / Theme Toggles -->
+        <div class="hdr-right-group">
+          <div class="hdr-audio flex items-center gap-1 sm:gap-1.5">
+            <!-- Smooth Voice Read-Aloud Button (Word-by-Word Highlighting) -->
+            <button id="tts-hdr-btn" type="button" onclick="toggleTTS()"
+              class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
+              style="background:#DE4D33;" title="Read this pitch aloud with word-by-word highlighting">
+              <span id="tts-hdr-icon" class="hidden sm:inline">🔊</span>
+              <span id="tts-hdr-label">Listen</span>
+            </button>
+
+            <!-- Investor Pitch Deck Podcast Button (Inside the Oink & Moo Pitch Deck, 21:38) -->
+            <button id="podcast-hdr-btn" type="button" onclick="togglePodcast()" aria-pressed="false"
+              class="game-btn px-2 sm:px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
+              style="background:#15803D;" title="Play Inside the Oink and Moo Pitch Deck podcast (21:38)">
+              <span id="podcast-hdr-icon" class="hidden sm:inline">🎙️</span>
+              <span id="podcast-hdr-label">Podcast</span>
+            </button>
+          </div>
+
+          <div class="hdr-toggles flex items-center gap-1 sm:gap-1.5">
+            <!-- Background Music Toggle (Funny Pig.mp3) -->
+            <button id="bgm-toggle-btn" type="button" onclick="toggleBgm()" aria-pressed="true"
+              class="game-btn px-1.5 xl:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0"
+              style="background:#F4A5BA;color:#1F242D;" title="Turn Funny Pig background music ON or OFF">
+              <span class="xl:hidden">🎵</span><span class="hidden xl:inline">🎵 Music: ON</span>
+            </button>
+            <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()"
+              class="game-btn px-1.5 xl:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#F7CA44;color:#1F242D;" title="Toggle UI sound effects">
+              <span class="xl:hidden">🔔</span><span class="hidden xl:inline">SFX: ON</span>
+            </button>
+            <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
+              class="game-btn px-1.5 xl:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;" title="Switch Day/Night theme">
+              <span class="xl:hidden">🌙</span><span class="hidden xl:inline">🌙 Night</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Icon-Only Investor Navigation Buttons (Zero Horizontal Scroll) -->
+        <nav class="hdr-nav grid grid-cols-5 md:inline-flex items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Investor Deck Sections">
           <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1', { scrollTop: true })"
-            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            class="tab-btn game-btn h-8 md:h-9 md:w-11 rounded-xl flex items-center justify-center"
             title="Overview, Concept Film & Live Store" aria-label="Overview, Concept Film and Live Store">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="14" rx="3"></rect>
               <polygon points="10,8.2 15.6,11 10,13.8" fill="currentColor" stroke="none"></polygon>
               <path d="M8 21h8"></path>
             </svg>
           </button>
           <button id="tab-btn-2" role="tab" aria-selected="false" onclick="switchTab('mod2', { scrollTop: true })"
-            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            class="tab-btn game-btn h-8 md:h-9 md:w-11 rounded-xl flex items-center justify-center"
             title="Robinsons Manila Site & Store Zones" aria-label="Robinsons Manila Site and Store Zones">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 21s-6-5.3-6-10.5a6 6 0 1 1 12 0C18 15.7 12 21 12 21z"></path>
               <circle cx="12" cy="10.5" r="2.3"></circle>
             </svg>
           </button>
           <button id="tab-btn-3" role="tab" aria-selected="false" onclick="switchTab('mod3', { scrollTop: true })"
-            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            class="tab-btn game-btn h-8 md:h-9 md:w-11 rounded-xl flex items-center justify-center"
             title="Financial Projections & 2027 Roadmap" aria-label="Financial Projections and 2027 Roadmap">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 20h16"></path>
               <rect x="5.5" y="13" width="3.2" height="7" rx="0.9" fill="currentColor" stroke="none"></rect>
               <rect x="10.4" y="9" width="3.2" height="11" rx="0.9" fill="currentColor" stroke="none"></rect>
@@ -596,9 +679,9 @@
             </svg>
           </button>
           <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4', { scrollTop: true })"
-            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            class="tab-btn game-btn h-8 md:h-9 md:w-11 rounded-xl flex items-center justify-center"
             title="Interactive Guest Demos" aria-label="Interactive Guest Demos">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2.5" y="6.5" width="19" height="11" rx="5.5"></rect>
               <path d="M8 10v4M6 12h4"></path>
               <circle cx="15.2" cy="10.7" r="1.15" fill="currentColor" stroke="none"></circle>
@@ -606,15 +689,16 @@
             </svg>
           </button>
           <button id="tab-btn-5" role="tab" aria-selected="false" onclick="switchTab('mod5', { scrollTop: true })"
-            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            class="tab-btn game-btn h-8 md:h-9 md:w-11 rounded-xl flex items-center justify-center"
             title="Illustrated Story Comic" aria-label="Illustrated Story Comic">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2.5 5.5A3.5 3.5 0 0 1 6 4h5v15H6a3.5 3.5 0 0 0-3.5 1.5V5.5z"></path>
               <path d="M21.5 5.5A3.5 3.5 0 0 0 18 4h-5v15h5a3.5 3.5 0 0 1 3.5 1.5V5.5z"></path>
             </svg>
           </button>
         </nav>
-        <div id="hdr-active-section" class="hidden sm:flex items-center gap-2 text-xs font-bold font-display px-3 py-1.5 rounded-full border-2 border-[#1F242D] shrink-0" style="background:#FFFDF7;color:#1F242D;">
+
+        <div id="hdr-active-section" class="hdr-sec items-center gap-2 text-xs font-bold font-display px-3 py-1.5 rounded-full border-2 border-[#1F242D] shrink-0" style="background:#FFFDF7;color:#1F242D;">
           <span class="w-2 h-2 rounded-full shrink-0" style="background:#DE4D33;"></span>
           <span id="hdr-active-section-label">Overview &amp; Live Store</span>
         </div>
@@ -633,56 +717,23 @@
       <!-- TOP HERO + PLAYABLE 5:47 HD CONCEPT VIDEO (MOBILE-FIRST!) -->
       <div id="hero-video-card" class="game-card overflow-hidden">
         <!-- Mobile-First Cinema Ribbon at the Very Top -->
-        <div class="px-3.5 sm:px-5 py-2.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2" style="background:#DE4D33;color:#FFFDF7;">
-          <div class="flex items-center gap-2 min-w-0">
-            <img src="assets/oink-badge.png" alt="Oink" class="w-7 h-7 aspect-square object-contain shrink-0" />
-            <div class="min-w-0">
-              <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F7CA44;">🎬 Concept Film • 5:47 HD</div>
-              <div class="text-xs sm:text-sm font-bold font-display truncate">Oink &amp; Moo: The Blueprint of Experiential Retail</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleVideoPiP()"
-              class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-bold" style="background:#567CA2;color:#FFFDF7;">
-              PiP
-            </button>
-            <a href="assets/blueprint-video.mp4" download="Oink_and_Moo_The_Blueprint_of_Experiential_Retail.mp4"
-               class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1" style="background:#F7CA44;color:#1F242D;">
-              Download
-            </a>
+        <div class="px-3.5 sm:px-5 py-2.5 border-b-2 border-[#1F242D] flex items-center gap-2" style="background:#DE4D33;color:#FFFDF7;">
+          <img src="assets/oink-badge.png" alt="Oink" class="w-7 h-7 aspect-square object-contain shrink-0" />
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F7CA44;">🎬 Concept Film • 5:47 HD</div>
+            <div class="text-xs sm:text-sm font-bold font-display truncate">Oink &amp; Moo: The Blueprint of Experiential Retail</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <!-- VIDEO COLUMN: FIRST ON MOBILE (AT THE VERY TOP!), HERO FOCAL POINT ON DESKTOP -->
-          <div class="order-1 lg:order-2 lg:col-span-7 bg-[#1F242D] border-b-2 lg:border-b-0 lg:border-l-2 border-[#1F242D] flex flex-col justify-between">
+          <div class="order-1 lg:order-2 lg:col-span-7 bg-[#1F242D] border-b-2 lg:border-b-0 lg:border-l-2 border-[#1F242D] flex items-center justify-center">
             <div class="w-full bg-[#1F242D]">
               <video id="blueprint-video" controls playsinline preload="metadata" poster="assets/video-poster.jpg?v=2"
                      class="w-full h-auto block" style="aspect-ratio:1080/604;">
                 <source src="assets/blueprint-video.mp4?v=2" type="video/mp4" />
-                Your browser does not support embedded MP4 playback. You can download the video using the button above.
+                Your browser does not support embedded MP4 playback.
               </video>
-            </div>
-            <!-- Compact Speed + Chapter Jump Strip (Touch-Scrollable on Mobile, Wrapped on Desktop) -->
-            <div class="p-2.5 sm:p-3 space-y-2 border-t-2 border-[#1F242D] bg-[var(--bg-subtle)] tts-skip">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-1.5 text-[11px]">
-                  <span class="font-bold text-[var(--muted-foreground)]">Speed:</span>
-                  <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#DE4D33;color:#FFFFFF;">1x</button>
-                  <button type="button" onclick="setVideoSpeed(1.25)" data-vspeed="1.25" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.25x</button>
-                  <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">1.5x</button>
-                  <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vspeed-btn game-btn px-2 py-0.5 rounded-lg font-bold font-mono" style="background:#FFFDF7;color:#1F242D;">2x</button>
-                </div>
-                <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Tap a chapter to jump:</span>
-              </div>
-              <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5 text-[11px]">
-                <button type="button" onclick="seekBlueprintVideo(0)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">0:00</span> Hook</button>
-                <button type="button" onclick="seekBlueprintVideo(45)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">0:45</span> 363 m² Park</button>
-                <button type="button" onclick="seekBlueprintVideo(75)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">1:15</span> Robinsons Site</button>
-                <button type="button" onclick="seekBlueprintVideo(135)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">2:15</span> Squishy Show</button>
-                <button type="button" onclick="seekBlueprintVideo(200)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">3:20</span> Floor Plan</button>
-                <button type="button" onclick="seekBlueprintVideo(270)" class="shrink-0 px-2.5 py-1 rounded-full border-2 border-[#1F242D] bg-[var(--content)] font-bold cursor-pointer hover:brightness-95"><span class="font-mono text-[var(--primary)]">4:30</span> Quarterly Counter</button>
-              </div>
             </div>
           </div>
 
@@ -727,50 +778,62 @@
         </div>
       </div>
 
-      <!-- 4 Core Revenue Pillars -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="game-card p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">Top Driver</span>
-            <span class="text-xs font-mono font-bold">₱1.0M–₱1.5M/mo</span>
+      <!-- 4 Core Revenue Pillars — Stackable & Swipeable Deck -->
+      <div class="card-stack-wrap max-w-xl mx-auto w-full" data-stack="pillars">
+        <div id="stack-pillars" class="card-stack-deck" tabindex="0" role="region" aria-label="Core revenue pillars swipeable cards">
+          <div class="stack-card game-card p-4 space-y-1.5" data-depth="0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">Top Driver</span>
+              <span class="text-xs font-mono font-bold">₱1.0M–₱1.5M/mo</span>
+            </div>
+            <h3 class="text-base font-bold">Sunny Side Brunch &amp; Shop</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Walk-in squishy &amp; slime theater with zero Playtown ticket required — swapping themes every quarter.
+            </p>
           </div>
-          <h3 class="text-base font-bold">Sunny Side Brunch &amp; Shop</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Walk-in squishy &amp; slime theater with zero Playtown ticket required — swapping themes every quarter.
-          </p>
-        </div>
 
-        <div class="game-card p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F7CA44;color:#1F242D;">High-Margin F&amp;B</span>
-            <span class="text-xs font-mono font-bold">₱528k–₱1.34M/mo</span>
+          <div class="stack-card game-card p-4 space-y-1.5" data-depth="1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F7CA44;color:#1F242D;">High-Margin F&amp;B</span>
+              <span class="text-xs font-mono font-bold">₱528k–₱1.34M/mo</span>
+            </div>
+            <h3 class="text-base font-bold">Pick Your Sip &amp; Café</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Mall-facing takeaway cubbies with viral Team Oink &amp; Team Moo balloon cup handles, plus cozy café dining.
+            </p>
           </div>
-          <h3 class="text-base font-bold">Pick Your Sip &amp; Café</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Mall-facing takeaway cubbies with viral Team Oink &amp; Team Moo balloon cup handles, plus cozy café dining.
-          </p>
-        </div>
 
-        <div class="game-card p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">High-Ticket</span>
-            <span class="text-xs font-mono font-bold">₱500k–₱1.0M/mo</span>
+          <div class="stack-card game-card p-4 space-y-1.5" data-depth="2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">High-Ticket</span>
+              <span class="text-xs font-mono font-bold">₱500k–₱1.0M/mo</span>
+            </div>
+            <h3 class="text-base font-bold">Birthdays &amp; Events</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Turnkey party packages pairing Playtown access, café catering trays, and take-home squishy favors.
+            </p>
           </div>
-          <h3 class="text-base font-bold">Birthdays &amp; Events</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Turnkey party packages pairing Playtown access, café catering trays, and take-home squishy favors.
-          </p>
-        </div>
 
-        <div class="game-card p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#567CA2;">Repeat Anchor</span>
-            <span class="text-xs font-mono font-bold">₱302k–₱1.21M/mo</span>
+          <div class="stack-card game-card p-4 space-y-1.5" data-depth="3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#567CA2;">Repeat Anchor</span>
+              <span class="text-xs font-mono font-bold">₱302k–₱1.21M/mo</span>
+            </div>
+            <h3 class="text-base font-bold">Playtown &amp; Parents’ Lounge</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Five pretend shops, rides, carousel &amp; giant ball pit — all in clear view of the curved Parents’ Lounge.
+            </p>
           </div>
-          <h3 class="text-base font-bold">Playtown &amp; Parents’ Lounge</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Five pretend shops, rides, carousel &amp; giant ball pit — all in clear view of the curved Parents’ Lounge.
-          </p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 tts-skip">
+          <button type="button" onclick="stepCardStack('pillars', -1)" aria-label="Previous revenue pillar"
+            class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:#FFFDF7;color:#1F242D;">←</button>
+          <div class="flex items-center gap-2">
+            <div id="dots-pillars" class="flex items-center gap-1.5"></div>
+            <span id="cnt-pillars" class="text-[11px] font-mono font-bold text-[var(--muted-foreground)]">1/4</span>
+          </div>
+          <button type="button" onclick="stepCardStack('pillars', 1)" aria-label="Next revenue pillar"
+            class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white" style="background:#DE4D33;">→</button>
         </div>
       </div>
 
@@ -779,10 +842,7 @@
         <div class="tile-yellow-bar px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5" style="color:#1F242D;">
           <div class="flex items-center gap-2.5">
             <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
-            <div>
-              <h2 class="text-sm sm:text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
-              <p class="text-xs font-medium opacity-85">Watch guests dine, sip, play, and flip pancakes live — tap any pulsing <strong>i</strong> pin to inspect real interior photos.</p>
-            </div>
+            <h2 class="text-sm sm:text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 tts-skip">
             <select id="sim-time-mode" onchange="changeSimMode(this.value)"
@@ -918,18 +978,39 @@
                 With <strong>1,000+ shops, restaurants, and services</strong>, direct residential access from two adjacent condominium towers, and immediate proximity to major Manila universities and hospitals, the site enjoys balanced 7-day foot traffic — not just weekend spikes.
               </p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div class="game-subcard p-3 space-y-1">
-                <div class="font-bold font-display text-sm" style="color:#DE4D33;">Nearby Residents</div>
-                <p class="text-[var(--muted-foreground)] leading-relaxed">Families at <strong>Robinsons Place Residences</strong> and <strong>Adriatico Residences</strong> reach Playtown directly from home.</p>
+            <div class="card-stack-wrap w-full" data-stack="catchment">
+              <div id="stack-catchment" class="card-stack-deck" tabindex="0" role="region" aria-label="Robinsons Manila catchment swipeable cards">
+                <div class="stack-card game-subcard p-3.5 space-y-1.5 border-[#1F242D]" style="background:var(--card);box-shadow:0 3px 0 var(--border);" data-depth="0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">Nearby Residents</span>
+                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">Direct Condo Access</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Families at <strong>Robinsons Place Residences</strong> and <strong>Adriatico Residences</strong> reach Playtown directly from home.</p>
+                </div>
+                <div class="stack-card game-subcard p-3.5 space-y-1.5 border-[#1F242D]" style="background:var(--card);box-shadow:0 3px 0 var(--border);" data-depth="1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#567CA2;">Students &amp; Staff</span>
+                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">Daily Weekday Flow</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Daily coffee, matcha &amp; squishy shoppers from <strong>UP Manila</strong>, <strong>St. Paul University Manila</strong>, and <strong>Philippine General Hospital</strong>.</p>
+                </div>
+                <div class="stack-card game-subcard p-3.5 space-y-1.5 border-[#1F242D]" style="background:var(--card);box-shadow:0 3px 0 var(--border);" data-depth="2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#15803D;">Local Families</span>
+                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">Repeat Visits</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Parents from <strong>Ermita &amp; Malate</strong> pair errands with play sessions; quarterly toy kitchen refreshes drive repeat visits.</p>
+                </div>
               </div>
-              <div class="game-subcard p-3 space-y-1">
-                <div class="font-bold font-display text-sm" style="color:#567CA2;">Students &amp; Staff</div>
-                <p class="text-[var(--muted-foreground)] leading-relaxed">Daily coffee, matcha &amp; squishy shoppers from <strong>UP Manila</strong>, <strong>St. Paul University Manila</strong>, and <strong>Philippine General Hospital</strong>.</p>
-              </div>
-              <div class="game-subcard p-3 space-y-1">
-                <div class="font-bold font-display text-sm" style="color:#15803D;">Local Families</div>
-                <p class="text-[var(--muted-foreground)] leading-relaxed">Parents from <strong>Ermita &amp; Malate</strong> pair errands with play sessions; quarterly toy kitchen refreshes drive repeat visits.</p>
+              <div class="flex items-center justify-between gap-2 pt-2 tts-skip">
+                <button type="button" onclick="stepCardStack('catchment', -1)" aria-label="Previous catchment group"
+                  class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:#FFFDF7;color:#1F242D;">←</button>
+                <div class="flex items-center gap-2">
+                  <div id="dots-catchment" class="flex items-center gap-1.5"></div>
+                  <span id="cnt-catchment" class="text-[11px] font-mono font-bold text-[var(--muted-foreground)]">1/3</span>
+                </div>
+                <button type="button" onclick="stepCardStack('catchment', 1)" aria-label="Next catchment group"
+                  class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white" style="background:#DE4D33;">→</button>
               </div>
             </div>
           </div>
@@ -965,43 +1046,52 @@
         </div>
       </div>
 
-      <!-- 6 Store Zones Concept Gallery (100% Unstretched Native Aspect Ratios!) -->
+      <!-- 6 Store Zones Concept Gallery — Stackable & Swipeable Deck (100% Unstretched Native Aspect Ratios!) -->
       <div class="game-card p-4 space-y-3">
-        <div>
-          <h3 class="text-base font-bold">Architectural Interior Renders — All 6 Store Zones</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">Tap any zone render to open the full-size viewer and step across all six spaces.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold">Architectural Interior Renders — All 6 Store Zones</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Swipe cards left or right, or tap the front render to zoom full size.</p>
+          </div>
+          <span id="render-stack-badge" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono bg-[#F7CA44]" style="color:#1F242D;">1 / 6</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <button type="button" onclick="openZonePhotoModal('storefront', 'Pick Your Sip &amp; Storefront')"
-            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-            <img src="assets/storefront.jpg?v=2" alt="Storefront and Pick Your Sip" class="img-natural" />
-            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Storefront &amp; Pick Your Sip</span><span class="text-[var(--muted-foreground)]">Slide 2</span></div>
-          </button>
-          <button type="button" onclick="openZonePhotoModal('brunch', 'Sunny Side Brunch &amp; Squishy Shop')"
-            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-            <img src="assets/sunny-brunch.jpg?v=2" alt="Sunny Side Brunch and Squishy Shop" class="img-natural" />
-            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Sunny Side Brunch &amp; Shop</span><span class="text-[var(--muted-foreground)]">Slide 4</span></div>
-          </button>
-          <button type="button" onclick="openZonePhotoModal('checkin', 'Playtown Check-In &amp; Lockers')"
-            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-            <img src="assets/playtown-checkin.jpg?v=2" alt="Playtown Check-In and Lockers" class="img-natural" />
-            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Playtown Check-In &amp; Lockers</span><span class="text-[var(--muted-foreground)]">Slide 9</span></div>
-          </button>
-          <button type="button" onclick="openZonePhotoModal('playtown', 'Pretend Shops, Cactus Ride &amp; Ball Pit')"
-            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-            <img src="assets/playtown-shops.jpg?v=2" alt="Playtown Pretend Shops" class="img-natural" />
-            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Pretend Shops &amp; Cactus Ride</span><span class="text-[var(--muted-foreground)]">Slide 10</span></div>
-          </button>
-          <button type="button" onclick="openZonePhotoModal('lounge', 'Curved Parents’ Lounge &amp; Carousel')"
-            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-            <img src="assets/parents-lounge.jpg?v=2" alt="Parents Lounge and Cookie Carousel" class="img-natural" />
-            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Parents’ Lounge &amp; Carousel</span><span class="text-[var(--muted-foreground)]">Slide 11</span></div>
-          </button>
-          <button type="button" onclick="openZonePhotoModal('cafe', 'Café Dining &amp; Cow-Print Walls')"
-            class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-            <img src="assets/cafe-dining.jpg?v=2" alt="Café Dining Area" class="img-natural" />
-            <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Café Dining &amp; Cow-Print Walls</span><span class="text-[var(--muted-foreground)]">Slide 12</span></div>
-          </button>
+        <div class="card-stack-wrap max-w-2xl mx-auto w-full" data-stack="renders">
+          <div id="stack-renders" class="card-stack-deck" tabindex="0" role="region" aria-label="Architectural interior renders swipeable cards">
+            <div class="stack-card game-subcard overflow-hidden text-left border-[#1F242D] cursor-pointer" style="background:var(--card);box-shadow:0 4px 0 var(--border);" data-depth="0" data-zone-id="storefront" data-zone-focus="Pick Your Sip &amp; Storefront">
+              <img src="assets/storefront.jpg?v=2" alt="Storefront and Pick Your Sip" class="img-natural" />
+              <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Storefront &amp; Pick Your Sip</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#567CA2] text-white">Slide 2</span></div>
+            </div>
+            <div class="stack-card game-subcard overflow-hidden text-left border-[#1F242D] cursor-pointer" style="background:var(--card);box-shadow:0 4px 0 var(--border);" data-depth="1" data-zone-id="brunch" data-zone-focus="Sunny Side Brunch &amp; Squishy Shop">
+              <img src="assets/sunny-brunch.jpg?v=2" alt="Sunny Side Brunch and Squishy Shop" class="img-natural" />
+              <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Sunny Side Brunch &amp; Shop</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#F7CA44]" style="color:#1F242D;">Slide 4</span></div>
+            </div>
+            <div class="stack-card game-subcard overflow-hidden text-left border-[#1F242D] cursor-pointer" style="background:var(--card);box-shadow:0 4px 0 var(--border);" data-depth="2" data-zone-id="checkin" data-zone-focus="Playtown Check-In &amp; Lockers">
+              <img src="assets/playtown-checkin.jpg?v=2" alt="Playtown Check-In and Lockers" class="img-natural" />
+              <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Playtown Check-In &amp; Lockers</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#3D668E] text-white">Slide 9</span></div>
+            </div>
+            <div class="stack-card game-subcard overflow-hidden text-left border-[#1F242D] cursor-pointer" style="background:var(--card);box-shadow:0 4px 0 var(--border);" data-depth="3" data-zone-id="playtown" data-zone-focus="Pretend Shops, Cactus Ride &amp; Ball Pit">
+              <img src="assets/playtown-shops.jpg?v=2" alt="Playtown Pretend Shops" class="img-natural" />
+              <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Pretend Shops &amp; Cactus Ride</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#15803D] text-white">Slide 10</span></div>
+            </div>
+            <div class="stack-card game-subcard overflow-hidden text-left border-[#1F242D] cursor-pointer" style="background:var(--card);box-shadow:0 4px 0 var(--border);" data-depth="4" data-zone-id="lounge" data-zone-focus="Curved Parents’ Lounge &amp; Carousel">
+              <img src="assets/parents-lounge.jpg?v=2" alt="Parents Lounge and Cookie Carousel" class="img-natural" />
+              <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Parents’ Lounge &amp; Carousel</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#DE4D33] text-white">Slide 11</span></div>
+            </div>
+            <div class="stack-card game-subcard overflow-hidden text-left border-[#1F242D] cursor-pointer" style="background:var(--card);box-shadow:0 4px 0 var(--border);" data-depth="5" data-zone-id="cafe" data-zone-focus="Café Dining &amp; Cow-Print Walls">
+              <img src="assets/cafe-dining.jpg?v=2" alt="Café Dining Area" class="img-natural" />
+              <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Café Dining &amp; Cow-Print Walls</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#F4A5BA]" style="color:#1F242D;">Slide 12</span></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2.5 tts-skip">
+            <button type="button" onclick="stepCardStack('renders', -1)" aria-label="Previous interior render"
+              class="game-btn w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style="background:#FFFDF7;color:#1F242D;">←</button>
+            <div class="flex items-center gap-2">
+              <div id="dots-renders" class="flex items-center gap-1.5"></div>
+              <span id="cnt-renders" class="text-[11px] font-mono font-bold text-[var(--muted-foreground)]">1/6</span>
+            </div>
+            <button type="button" onclick="stepCardStack('renders', 1)" aria-label="Next interior render"
+              class="game-btn w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white" style="background:#DE4D33;">→</button>
+          </div>
         </div>
       </div>
 
@@ -1559,33 +1649,52 @@
 
       <!-- Comic Book Marquee Header -->
       <div class="game-card overflow-hidden">
-        <div class="px-4 py-3.5 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-3" style="background:#567CA2;color:#FFFDF7;">
-          <div class="flex items-center gap-3">
-            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">📖 Illustrated Concept Comic • 12 Pages</div>
-              <h2 class="text-base sm:text-lg font-bold leading-tight">How One Toy Counter Cooks Up Four Shows a Year</h2>
+        <div class="px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2.5" style="background:#567CA2;color:#FFFDF7;">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="assets/oink-badge.png" alt="Oink" class="w-8 h-8 sm:w-9 sm:h-9 aspect-square object-contain shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">📖 Illustrated Concept Comic</div>
+              <h2 class="text-sm sm:text-lg font-bold leading-tight truncate">How One Toy Counter Cooks Up Four Shows a Year</h2>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 shrink-0 tts-skip">
             <div class="inline-flex rounded-xl border-2 border-[#1F242D] overflow-hidden bg-[#FFFDF7]">
               <button id="comic-view-single" type="button" onclick="setComicView('single')"
-                class="px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors" style="background:#F7CA44;color:#1F242D;">
-                Single Page
+                class="w-9 h-9 flex items-center justify-center cursor-pointer transition-colors" style="background:#F7CA44;color:#1F242D;"
+                title="Single Page View" aria-label="Single Page View">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="3.5" width="14" height="17" rx="2.5"></rect>
+                  <line x1="8.5" y1="8.5" x2="15.5" y2="8.5"></line>
+                  <line x1="8.5" y1="12.5" x2="15.5" y2="12.5"></line>
+                  <line x1="8.5" y1="16.5" x2="12.5" y2="16.5"></line>
+                </svg>
               </button>
               <button id="comic-view-scroll" type="button" onclick="setComicView('scroll')"
-                class="px-3 py-1.5 text-xs font-bold cursor-pointer border-l-2 border-[#1F242D] transition-colors" style="background:#FFFDF7;color:#1F242D;">
-                All 12 Pages
+                class="w-9 h-9 flex items-center justify-center cursor-pointer border-l-2 border-[#1F242D] transition-colors" style="background:#FFFDF7;color:#1F242D;"
+                title="All Pages Scroll View" aria-label="All Pages Scroll View">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="6.5" rx="1.8"></rect>
+                  <rect x="4" y="13.5" width="16" height="6.5" rx="1.8"></rect>
+                </svg>
               </button>
             </div>
             <button id="comic-auto-btn" type="button" onclick="toggleComicAuto()"
-              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
-              ▶ Auto-Flip
+              class="game-btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#F4A5BA;color:#1F242D;"
+              title="Auto-Flip Pages" aria-label="Auto-Flip Pages">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="7,5 19,12 7,19"></polygon>
+              </svg>
             </button>
             <button type="button" onclick="openCurrentComicLightbox()"
-              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
-              Full Screen ⛶
+              class="game-btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#FFFDF7;color:#1F242D;"
+              title="Full Screen Reader" aria-label="Full Screen Reader">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 9V4h5"></path>
+                <path d="M20 9V4h-5"></path>
+                <path d="M4 15v5h5"></path>
+                <path d="M20 15v5h-5"></path>
+              </svg>
             </button>
           </div>
         </div>
@@ -1594,12 +1703,9 @@
         <div id="comic-single-view" class="p-4 sm:p-5 space-y-4">
 
           <!-- Story Beat Caption & Progress Bar -->
-          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5 game-subcard px-3.5 py-2.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
-              <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
-            </div>
-            <span class="tts-skip text-xs text-[var(--muted-foreground)] font-medium">Tap page for Fit-Tall full screen • Swipe up/down to turn pages</span>
+          <div class="max-w-5xl mx-auto flex flex-wrap items-center gap-2 game-subcard px-3.5 py-2.5">
+            <span id="comic-page-pill" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono text-white" style="background:#DE4D33;">Page 1 / 12</span>
+            <span id="comic-page-title" class="text-sm font-bold font-display">Walk-In Magnet</span>
           </div>
 
           <!-- Strict 16:9 Unstretched Comic Stage -->
@@ -1645,13 +1751,10 @@
             </div>
           </div>
 
-          <!-- 12-Page Clickable Visual Filmstrip (Exact 16:9 Unstretched Thumbnails) -->
-          <div class="max-w-5xl mx-auto space-y-2 pt-1">
-            <div class="flex items-center justify-between text-xs px-0.5">
-              <span class="font-bold font-display text-sm">Jump to Any Page (1–12)</span>
-              <span class="text-[var(--muted-foreground)]">Featuring Mia, Elena &amp; Chef Nico</span>
-            </div>
-            <div id="comic-thumb-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+          <!-- Compact Numbered Page Jumper (1–12) -->
+          <div class="max-w-5xl mx-auto space-y-1.5 pt-0.5 tts-skip">
+            <div class="text-xs font-bold font-display px-0.5 text-[var(--muted-foreground)]">Jump to Page</div>
+            <div id="comic-thumb-grid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
           </div>
         </div>
 
@@ -2907,6 +3010,11 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     if (modId === 'mod1') resizeFloorplanCanvas();
+    if (modId === 'mod1' || modId === 'mod2') {
+      if (typeof syncAllCardStacks === 'function') {
+        requestAnimationFrame(() => syncAllCardStacks());
+      }
+    }
     if (modId !== 'mod1') {
       const vid = document.getElementById('blueprint-video');
       if (vid && !vid.paused && document.pictureInPictureElement !== vid) vid.pause();
@@ -6462,19 +6570,19 @@
       caption: '"Coming Next Quarter" teasers turn first-time mall walk-ins into four-times-a-year family regulars — powering consistent year-round crowds.' }
   ];
 
+  const COMIC_PLAY_SVG = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"></polygon></svg>';
+  const COMIC_PAUSE_SVG = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1"></rect></svg>';
+  const COMIC_FS_SVG = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>';
+
   function renderComicThumbs() {
     const grid = document.getElementById('comic-thumb-grid');
     if (!grid) return;
     grid.innerHTML = COMIC_PAGES.map(item => `
       <button type="button" onclick="setComicPage(${item.page})" data-cpage="${item.page}"
-        class="comic-thumb rounded-xl overflow-hidden border-2 border-[#1F242D] bg-[var(--content)] text-left cursor-pointer transition-transform hover:-translate-y-0.5">
-        <div class="relative">
-          <img src="${item.src}" alt="Page ${item.page}: ${item.title}" class="img-natural" loading="lazy" />
-          <span class="comic-thumb-num absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold border border-[#1F242D]" style="background:#FFFDF7;color:#1F242D;">
-            ${String(item.page).padStart(2, '0')}
-          </span>
-        </div>
-        <div class="px-2 py-1.5 text-[11px] font-bold truncate">${item.title}</div>
+        title="Page ${item.page}: ${item.title}" aria-label="Jump to Page ${item.page}: ${item.title}"
+        class="comic-thumb game-btn h-9 rounded-xl font-mono text-xs font-bold flex items-center justify-center cursor-pointer"
+        style="background:#FFFDF7;color:#1F242D;">
+        ${item.page}
       </button>
     `).join('');
   }
@@ -6484,13 +6592,14 @@
     if (!list) return;
     list.innerHTML = COMIC_PAGES.map(item => `
       <article class="rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[var(--content)]" style="box-shadow:0 4px 0 #1F242D;">
-        <div class="px-3.5 py-2 border-b-2 border-[#1F242D] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-subtle)] text-xs">
-          <div class="flex items-center gap-2">
-            <span class="game-pill px-2 py-0.5 font-mono font-bold text-white" style="background:#DE4D33;">Page ${item.page} / 12</span>
-            <span class="font-bold font-display text-sm">${item.title}</span>
+        <div class="px-3.5 py-2 border-b-2 border-[#1F242D] flex items-center justify-between gap-2 bg-[var(--bg-subtle)] text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="game-pill px-2 py-0.5 font-mono font-bold text-white shrink-0" style="background:#DE4D33;">Page ${item.page} / 12</span>
+            <span class="font-bold font-display text-sm truncate">${item.title}</span>
           </div>
           <button type="button" onclick="openComicFullscreen(${item.page})"
-            class="game-btn px-2.5 py-1 rounded-lg font-bold bg-[#FFFDF7]" style="color:#1F242D;">Full Screen ⛶</button>
+            title="Full Screen" aria-label="Open Page ${item.page} Full Screen"
+            class="game-btn w-8 h-8 rounded-lg flex items-center justify-center bg-[#FFFDF7] shrink-0" style="color:#1F242D;">${COMIC_FS_SVG}</button>
         </div>
         <button type="button" onclick="openComicFullscreen(${item.page})" class="block w-full cursor-zoom-in" title="Tap for full-screen swipeable reader">
           <img src="${item.src}" alt="Page ${item.page} — ${item.title}" class="img-natural" loading="lazy" />
@@ -6541,13 +6650,11 @@
 
     document.querySelectorAll('.comic-thumb').forEach(b => {
       const act = parseInt(b.dataset.cpage, 10) === clamped;
-      b.style.borderColor = act ? '#DE4D33' : '#1F242D';
-      b.style.boxShadow = act ? '0 0 0 3px #F7CA44' : 'none';
-      const badge = b.querySelector('.comic-thumb-num');
-      if (badge) {
-        badge.style.background = act ? '#DE4D33' : '#FFFDF7';
-        badge.style.color = act ? '#FFFFFF' : '#1F242D';
-      }
+      b.style.background = act ? '#DE4D33' : '#FFFDF7';
+      b.style.color = act ? '#FFFFFF' : '#1F242D';
+      b.style.borderColor = '#1F242D';
+      b.style.boxShadow = act ? '0 0 0 2.5px #F7CA44, 0 2px 0 #1F242D' : '0 2px 0 #1F242D';
+      b.setAttribute('aria-current', act ? 'page' : 'false');
     });
 
     // Preload neighbors for zero-flash physical page turns
@@ -6578,8 +6685,8 @@
     const isSingle = mode === 'single';
     if (singleEl) singleEl.classList.toggle('hidden', !isSingle);
     if (scrollEl) scrollEl.classList.toggle('hidden', isSingle);
-    if (btnSingle) { btnSingle.style.background = isSingle ? '#F7CA44' : '#FFFDF7'; }
-    if (btnScroll) { btnScroll.style.background = !isSingle ? '#F7CA44' : '#FFFDF7'; }
+    if (btnSingle) { btnSingle.style.background = isSingle ? '#F7CA44' : '#FFFDF7'; btnSingle.setAttribute('aria-pressed', isSingle ? 'true' : 'false'); }
+    if (btnScroll) { btnScroll.style.background = !isSingle ? '#F7CA44' : '#FFFDF7'; btnScroll.setAttribute('aria-pressed', !isSingle ? 'true' : 'false'); }
     if (!isSingle) stopComicAuto();
   }
 
@@ -6590,7 +6697,9 @@
     }
     const btn = document.getElementById('comic-auto-btn');
     if (btn) {
-      btn.textContent = '▶ Auto-Flip';
+      btn.innerHTML = COMIC_PLAY_SVG;
+      btn.title = 'Auto-Flip Pages';
+      btn.setAttribute('aria-label', 'Auto-Flip Pages');
       btn.style.background = '#F4A5BA';
       btn.style.color = '#1F242D';
     }
@@ -6605,7 +6714,9 @@
     setComicView('single', false);
     const btn = document.getElementById('comic-auto-btn');
     if (btn) {
-      btn.textContent = '⏸ Stop Auto-Flip';
+      btn.innerHTML = COMIC_PAUSE_SVG;
+      btn.title = 'Stop Auto-Flip';
+      btn.setAttribute('aria-label', 'Stop Auto-Flip');
       btn.style.background = '#DE4D33';
       btn.style.color = '#FFFFFF';
     }
@@ -8252,8 +8363,210 @@
       stopTTSAudioElement(false);
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     });
-    window.addEventListener('resize', resizeFloorplanCanvas);
+    window.addEventListener('resize', () => {
+      resizeFloorplanCanvas();
+      syncAllCardStacks();
+    });
     window.addEventListener('themechange', () => resizeFloorplanCanvas());
+    initCardStacks();
+  }
+
+  // ============================================================================
+  // STACKABLE & SWIPEABLE CARD DECKS (PILLARS, CATCHMENT & INTERIOR RENDERS)
+  // ============================================================================
+  const CARD_STACK_IDS = ['pillars', 'catchment', 'renders'];
+  const cardStackState = { pillars: 0, catchment: 0, renders: 0 };
+
+  function syncCardStackHeight(id) {
+    const deck = document.getElementById('stack-' + id);
+    if (!deck) return;
+    const cards = Array.from(deck.querySelectorAll('.stack-card'));
+    if (!cards.length) return;
+    let maxH = 0;
+    cards.forEach(c => {
+      const h = c.offsetHeight;
+      if (h > maxH) maxH = h;
+    });
+    if (maxH > 0) {
+      deck.style.height = (maxH + 18) + 'px';
+    }
+  }
+
+  function syncAllCardStacks() {
+    CARD_STACK_IDS.forEach(id => {
+      syncCardStackHeight(id);
+      renderCardStack(id);
+    });
+  }
+
+  function renderCardStack(id) {
+    const deck = document.getElementById('stack-' + id);
+    if (!deck) return;
+    const cards = Array.from(deck.querySelectorAll('.stack-card'));
+    const n = cards.length;
+    if (!n) return;
+    const activeIdx = ((cardStackState[id] % n) + n) % n;
+    cardStackState[id] = activeIdx;
+
+    cards.forEach((card, i) => {
+      const depth = (i - activeIdx + n) % n;
+      card.dataset.depth = String(depth);
+      card.classList.remove('is-dragging');
+      if (depth === 0) {
+        card.style.zIndex = '30';
+        card.style.opacity = '1';
+        card.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+        card.setAttribute('aria-hidden', 'false');
+      } else if (depth === 1) {
+        card.style.zIndex = '20';
+        card.style.opacity = '0.96';
+        card.style.transform = 'translate3d(0px, 9px, 0) scale(0.955) rotate(-1.1deg)';
+        card.setAttribute('aria-hidden', 'true');
+      } else if (depth === 2) {
+        card.style.zIndex = '10';
+        card.style.opacity = '0.88';
+        card.style.transform = 'translate3d(0px, 17px, 0) scale(0.91) rotate(1.1deg)';
+        card.setAttribute('aria-hidden', 'true');
+      } else {
+        card.style.zIndex = '1';
+        card.style.opacity = '0';
+        card.style.transform = 'translate3d(0px, 22px, 0) scale(0.87) rotate(0deg)';
+        card.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    const dotsWrap = document.getElementById('dots-' + id);
+    if (dotsWrap) {
+      dotsWrap.innerHTML = cards.map((_, idx) => {
+        const act = idx === activeIdx;
+        return `<button type="button" onclick="goCardStack('${id}', ${idx})" aria-label="Go to card ${idx + 1} of ${n}"
+          class="stack-card-dot h-2 rounded-full cursor-pointer border border-[#1F242D]/25"
+          style="width:${act ? '20px' : '8px'};background:${act ? '#DE4D33' : 'rgba(31,36,45,0.22)'};"></button>`;
+      }).join('');
+    }
+    const cntEl = document.getElementById('cnt-' + id);
+    if (cntEl) cntEl.textContent = `${activeIdx + 1}/${n}`;
+    if (id === 'renders') {
+      const badge = document.getElementById('render-stack-badge');
+      if (badge) badge.textContent = `${activeIdx + 1} / ${n}`;
+    }
+    syncCardStackHeight(id);
+  }
+
+  function stepCardStack(id, delta) {
+    const deck = document.getElementById('stack-' + id);
+    if (!deck) return;
+    const n = deck.querySelectorAll('.stack-card').length;
+    if (!n) return;
+    cardStackState[id] = (cardStackState[id] + delta + n) % n;
+    playSFX('page');
+    renderCardStack(id);
+  }
+
+  function goCardStack(id, idx) {
+    const deck = document.getElementById('stack-' + id);
+    if (!deck) return;
+    const n = deck.querySelectorAll('.stack-card').length;
+    if (!n) return;
+    cardStackState[id] = ((idx % n) + n) % n;
+    playSFX('pop');
+    renderCardStack(id);
+  }
+
+  function initCardStacks() {
+    CARD_STACK_IDS.forEach(id => {
+      const deck = document.getElementById('stack-' + id);
+      if (!deck) return;
+      renderCardStack(id);
+
+      // Re-measure when images inside the stack load
+      deck.querySelectorAll('img').forEach(img => {
+        if (!img.complete) {
+          img.addEventListener('load', () => syncCardStackHeight(id), { once: true });
+        }
+      });
+
+      // Keyboard Left / Right support when focused
+      deck.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepCardStack(id, 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stepCardStack(id, -1); }
+        else if ((e.key === 'Enter' || e.key === ' ') && id === 'renders') {
+          const front = deck.querySelector('.stack-card[data-depth="0"]');
+          if (front && front.dataset.zoneId) {
+            e.preventDefault();
+            openZonePhotoModal(front.dataset.zoneId, front.dataset.zoneFocus || '');
+          }
+        }
+      });
+
+      // Tactile touch & mouse horizontal drag/swipe
+      let drag = null;
+      const finishDrag = (e) => {
+        if (!drag || (e && drag.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+        const d = drag;
+        drag = null;
+        if (d.front) d.front.classList.remove('is-dragging');
+        const elapsed = Date.now() - d.startAt;
+        if (d.moved && (Math.abs(d.dx) > 56 || (Math.abs(d.dx) > 28 && elapsed < 260))) {
+          stepCardStack(id, d.dx < 0 ? 1 : -1);
+          return;
+        }
+        renderCardStack(id);
+        if (!d.moved && id === 'renders' && d.front && d.front.dataset.zoneId) {
+          openZonePhotoModal(d.front.dataset.zoneId, d.front.dataset.zoneFocus || '');
+        }
+      };
+
+      deck.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const front = deck.querySelector('.stack-card[data-depth="0"]');
+        if (!front) return;
+        drag = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          dx: 0,
+          dy: 0,
+          axis: null,
+          moved: false,
+          startAt: Date.now(),
+          front
+        };
+      });
+
+      deck.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        drag.dx = e.clientX - drag.startX;
+        drag.dy = e.clientY - drag.startY;
+        if (!drag.axis) {
+          if (Math.abs(drag.dx) < 8 && Math.abs(drag.dy) < 8) return;
+          drag.axis = Math.abs(drag.dx) >= Math.abs(drag.dy) ? 'x' : 'y';
+          if (drag.axis === 'x') {
+            drag.moved = true;
+            drag.front.classList.add('is-dragging');
+            try { deck.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        }
+        if (drag.axis === 'x') {
+          e.preventDefault();
+          const rot = Math.max(-14, Math.min(14, drag.dx * 0.045));
+          const lift = Math.min(14, Math.abs(drag.dx) * 0.05);
+          const fade = Math.max(0.55, 1 - Math.abs(drag.dx) / 380);
+          drag.front.style.transform = `translate3d(${drag.dx}px, ${lift}px, 0) rotate(${rot}deg)`;
+          drag.front.style.opacity = String(fade);
+          const next = deck.querySelector('.stack-card[data-depth="1"]');
+          if (next) {
+            const p = Math.min(1, Math.abs(drag.dx) / 140);
+            const sc = 0.955 + p * 0.045;
+            const ny = 9 - p * 9;
+            next.style.transform = `translate3d(0px, ${ny}px, 0) scale(${sc}) rotate(${(-1.1 * (1 - p)).toFixed(2)}deg)`;
+          }
+        }
+      });
+
+      deck.addEventListener('pointerup', finishDrag);
+      deck.addEventListener('pointercancel', finishDrag);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
