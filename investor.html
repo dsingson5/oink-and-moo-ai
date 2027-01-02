@@ -807,14 +807,27 @@
         </div>
       </div>
 
-      <!-- LIVE ANIMATED STOREFRONT & GUEST FLOW VISUALIZER (1:1 UNSTRETCHED!) -->
+      <!-- LIVE ANIMATED STOREFRONT & GUEST FLOW VISUALIZER (9:16 ZOOMED-IN!) -->
       <div id="live-game-card" class="game-card overflow-hidden transition-shadow duration-300" style="scroll-margin-top:112px;">
-        <div class="tile-yellow-bar px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5" style="color:#1F242D;">
-          <div class="flex items-center gap-2.5">
-            <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
-            <h2 class="text-sm sm:text-base font-bold leading-tight">Live Store Experience Walkthrough</h2>
+        <div class="tile-yellow-bar px-3.5 sm:px-4 py-3 border-b-2 border-[#1F242D] flex flex-col gap-2.5" style="color:#1F242D;">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
+              <h2 class="text-sm sm:text-base font-bold leading-tight truncate">Live Store Experience Walkthrough</h2>
+            </div>
+            <button id="sim-people-btn" type="button" onclick="toggleSimPeople()" aria-pressed="false"
+              class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shrink-0 tts-skip"
+              style="background:#FFFDF7;color:#1F242D;">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.2"></circle>
+                <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"></path>
+                <circle cx="17" cy="9.2" r="2.4"></circle>
+                <path d="M16 14.3c2.4.3 4.5 1.9 4.5 4.7"></path>
+              </svg>
+              <span id="sim-people-label">People: OFF</span>
+            </button>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 tts-skip">
+          <div id="sim-controls-group" class="hidden flex flex-wrap items-center gap-1.5 sm:gap-2 tts-skip">
             <select id="sim-time-mode" onchange="changeSimMode(this.value)"
               class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 border-[#1F242D] bg-[#FFFDF7] text-[#1F242D] cursor-pointer">
               <option value="cinema">Sat 3:15 PM — Cinema 6 &amp; 7 Movie Rush</option>
@@ -834,8 +847,8 @@
         </div>
 
         <div class="p-2.5 sm:p-4 space-y-3">
-          <!-- IN-GAME LIVE TEAM OINK VS TEAM MOO PERCENTAGE BATTLE BAR -->
-          <div class="game-subcard px-3 py-2 flex items-center justify-between gap-2 sm:gap-3 tts-skip">
+          <!-- IN-GAME LIVE TEAM OINK VS TEAM MOO PERCENTAGE BATTLE BAR (Shown when People ON) -->
+          <div id="sim-battle-bar" class="hidden game-subcard px-3 py-2 flex items-center justify-between gap-2 sm:gap-3 tts-skip">
             <button id="game-oink-btn" type="button" onclick="voteTeam('oink', event, false)" title="Tap to cheer Team Oink!"
               class="badge-wiggle flex items-center gap-1.5 cursor-pointer shrink-0 focus:outline-none">
               <img src="assets/oink-badge.png" alt="Team Oink" class="w-6 h-6 sm:w-7 sm:h-7 aspect-square object-contain" />
@@ -866,16 +879,25 @@
             </button>
           </div>
 
-          <div class="sm:hidden flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--content)] text-[var(--foreground)] tts-skip">
-            <span>👆 Swipe floorplan left/right</span>
-            <span style="color:#DE4D33;">Tap any ⓘ pin for photos</span>
-          </div>
-          <div id="canvas-shell" class="w-full overflow-x-auto rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE]">
-            <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:560px;"></canvas>
+          <!-- 9:16 Zoomed-In Pannable Floorplan Viewport -->
+          <div class="w-full sm:max-w-[360px] mx-auto space-y-2">
+            <div id="canvas-shell" class="w-full overflow-x-auto overflow-y-hidden rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE] no-scrollbar" style="aspect-ratio:9/16;box-shadow:0 4px 0 #1F242D;">
+              <canvas id="floorplan-canvas" class="block cursor-pointer"></canvas>
+            </div>
+            <div class="flex items-center justify-between gap-2 tts-skip">
+              <button type="button" onclick="panFloorplan(-1)" aria-label="Pan floorplan left"
+                class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;">←</button>
+              <div class="flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted-foreground)] text-center min-w-0">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full font-display font-bold text-[10px] border border-[#1F242D] shrink-0" style="background:#F7CA44;color:#1F242D;">i</span>
+                <span id="sim-tip-text" class="truncate">Swipe map • Tap <strong>i</strong> for photos</span>
+              </div>
+              <button type="button" onclick="panFloorplan(1)" aria-label="Pan floorplan right"
+                class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" style="background:#DE4D33;">→</button>
+            </div>
           </div>
 
-          <!-- Clean Activity Counters -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <!-- Clean Activity Counters (Shown when People ON) -->
+          <div id="sim-stats-grid" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
             <div class="game-subcard p-2.5">
               <div class="text-[var(--muted-foreground)] font-semibold">Walk-In Brunch Boxes</div>
               <div id="sim-brunch-cnt" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">0 packed</div>
@@ -895,13 +917,6 @@
             <div class="game-subcard p-2.5 col-span-2 sm:col-span-1">
               <div class="text-[var(--muted-foreground)] font-semibold">Live Sample Sales</div>
               <div id="sim-cash" class="text-sm sm:text-base font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">₱0</div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--muted-foreground)] tts-skip">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full font-display font-bold text-[11px] border-2 border-[#1F242D] shrink-0" style="background:#F7CA44;color:#1F242D;">i</span>
-              <span>Tap any pulsing <strong>i</strong> pin on the map to inspect its real interior photo, tap the <strong>Yellow Griddle</strong> to flip pancakes, or tap promenade guests to chat.</span>
             </div>
           </div>
         </div>
@@ -2130,6 +2145,7 @@
     liveCupWindow: Array.from({ length: 40 }, (_, i) => (i % 2 === 0 || i === 39 ? 'oink' : 'moo')),
     scenario: 'conservative',
     simMode: 'cinema',
+    simPeopleEnabled: false,
     simPaused: false,
     selectedDrink: { cubby: '02', name: 'Cloud Matcha', price: 185 },
     selectedCupTeam: 'oink',
@@ -3499,14 +3515,86 @@
     sim.popups.push({ x, y, text, color, life: 58, maxLife: 58 });
   }
 
+  let floorplanDragActive = false;
+  let floorplanDragged = false;
+
+  function panFloorplan(dir) {
+    const shell = document.getElementById('canvas-shell');
+    if (!shell) return;
+    playSFX('pop');
+    const step = Math.round(shell.clientWidth * 0.72);
+    shell.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
+
+  function syncSimPeopleUI() {
+    const on = !!state.simPeopleEnabled;
+    const btn = document.getElementById('sim-people-btn');
+    const lbl = document.getElementById('sim-people-label');
+    const controls = document.getElementById('sim-controls-group');
+    const battle = document.getElementById('sim-battle-bar');
+    const stats = document.getElementById('sim-stats-grid');
+    const tip = document.getElementById('sim-tip-text');
+    const pauseBtn = document.getElementById('sim-pause-btn');
+
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.style.background = on ? '#15803D' : '#FFFDF7';
+      btn.style.color = on ? '#FFFFFF' : '#1F242D';
+    }
+    if (lbl) lbl.textContent = on ? 'People: ON' : 'People: OFF';
+    if (controls) controls.classList.toggle('hidden', !on);
+    if (battle) battle.classList.toggle('hidden', !on);
+    if (stats) stats.classList.toggle('hidden', !on);
+    if (pauseBtn) pauseBtn.textContent = state.simPaused ? 'Resume' : 'Pause';
+    if (tip) {
+      tip.innerHTML = on
+        ? 'Swipe map • Tap <strong>i</strong>, griddle, or guests'
+        : 'Swipe map • Tap <strong>i</strong> for photos';
+    }
+  }
+
+  function toggleSimPeople() {
+    playSFX('pop');
+    state.simPeopleEnabled = !state.simPeopleEnabled;
+    if (state.simPeopleEnabled) {
+      state.simPaused = false;
+      if (!sim.agents.length) seedOpeningScene();
+    } else {
+      sim.agents = [];
+      sim.popups = [];
+      sim.bubbles = [];
+      sim.pendingReplies = [];
+      sim.sparks = [];
+      sim.chefFlipTimer = 0;
+      sim.playgateOpen = 0;
+      sim.posFlash = 0;
+      sim.espressoSteam = 0;
+      sim.brunchServed = 0;
+      sim.sipServed = 0;
+      sim.cash = 0;
+      const bEl = document.getElementById('sim-brunch-cnt'); if (bEl) bEl.textContent = '0 packed';
+      const sEl = document.getElementById('sim-sip-cnt'); if (sEl) sEl.textContent = '0 served';
+      const pEl = document.getElementById('sim-play-cnt'); if (pEl) pEl.textContent = '0 playing';
+      const cEl = document.getElementById('sim-cafe-cnt'); if (cEl) cEl.textContent = '0 seated';
+      const kEl = document.getElementById('sim-cash'); if (kEl) kEl.textContent = '₱0';
+    }
+    syncSimPeopleUI();
+    resizeFloorplanCanvas();
+    const canvas = document.getElementById('floorplan-canvas');
+    if (canvas) drawFloorplan(canvas);
+  }
+
   function resizeFloorplanCanvas() {
     const canvas = document.getElementById('floorplan-canvas');
     const shell = document.getElementById('canvas-shell');
     if (!canvas || !shell) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const cssW = Math.max(560, shell.clientWidth - 4);
-    const scale = cssW / VW;
-    const cssH = Math.round(VH * scale);
+    const shellW = Math.max(220, shell.clientWidth || 320);
+    const shellH = Math.max(360, shell.clientHeight || Math.round(shellW * 16 / 9));
+    // Zoomed-in exact vertical fit inside the 9:16 portrait frame (zero stretching!)
+    const scale = shellH / VH;
+    const cssW = Math.round(VW * scale);
+    const cssH = shellH;
     canvas.style.width = cssW + 'px';
     canvas.style.height = cssH + 'px';
     canvas.width = Math.round(cssW * dpr);
@@ -3514,8 +3602,9 @@
     canvas.dataset.scale = scale;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    if (!shell.dataset.centered && cssW > shell.clientWidth) {
-      shell.scrollLeft = Math.round((cssW - shell.clientWidth) * 0.34);
+    if (!shell.dataset.centered && cssW > shellW) {
+      // Frame the flagship core (Pick Your Sip, Café Bar & Sunny Side Brunch) first!
+      shell.scrollLeft = Math.round((cssW - shellW) * 0.24);
       shell.dataset.centered = '1';
     }
   }
@@ -3853,6 +3942,10 @@
   }
 
   function handleCanvasClick(evt) {
+    if (floorplanDragged) {
+      floorplanDragged = false;
+      return;
+    }
     const canvas = document.getElementById('floorplan-canvas');
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -3867,14 +3960,14 @@
       return;
     }
 
-    // 2. Direct tap on the Yellow Griddle / Chef flips a pancake right inside the live game!
-    if (x >= 292 && x <= 354 && y >= 62 && y <= 118) {
+    // 2. Direct tap on the Yellow Griddle / Chef flips a pancake (when people enabled)!
+    if (state.simPeopleEnabled && x >= 292 && x <= 354 && y >= 62 && y <= 118) {
       triggerChefFlipShow(evt.clientX, evt.clientY);
       return;
     }
 
-    // 3. Cinema 6 & 7 top marquee bar or bottom Crowd Wave button
-    if ((y <= 38 && x >= 340 && x <= 860) || (y >= 384 && x >= 230 && x <= 620)) {
+    // 3. Cinema 6 & 7 top marquee bar or bottom Crowd Wave button (when people enabled)
+    if (state.simPeopleEnabled && ((y <= 38 && x >= 340 && x <= 860) || (y >= 384 && x >= 230 && x <= 620))) {
       triggerCinemaWave();
       return;
     }
@@ -3886,8 +3979,10 @@
       return;
     }
 
-    // 5. Clicking promenade guests & kids triggers live speech bubbles
-    triggerCharacterChatAt(x, y, evt);
+    // 5. Clicking promenade guests & kids triggers live speech bubbles (when people enabled)
+    if (state.simPeopleEnabled) {
+      triggerCharacterChatAt(x, y, evt);
+    }
   }
 
   function assignKidActivity(a, forcedType, seatSlot) {
@@ -4096,17 +4191,20 @@
 
   function changeSimMode(mode) {
     state.simMode = mode;
+    if (!state.simPeopleEnabled) return;
     sim.agents = []; sim.popups = []; sim.bubbles = []; sim.pendingReplies = []; sim.sparks = [];
     sim.brunchServed = 0; sim.sipServed = 0; sim.cash = 0;
     seedOpeningScene();
   }
 
   function toggleSimPause() {
+    if (!state.simPeopleEnabled) return;
     state.simPaused = !state.simPaused;
     document.getElementById('sim-pause-btn').textContent = state.simPaused ? 'Resume' : 'Pause';
   }
 
   function triggerCinemaWave() {
+    if (!state.simPeopleEnabled) return;
     playSFX('pop');
     sim.chefFlipTimer = 44;
     let firstFam = null;
@@ -4425,6 +4523,12 @@
   function stepFloorplan() {
     const canvas = document.getElementById('floorplan-canvas');
     if (!canvas || state.activeTab !== 'mod1') return;
+
+    if (!state.simPeopleEnabled) {
+      sim.frame++;
+      drawFloorplan(canvas);
+      return;
+    }
 
     if (!state.simPaused) {
       sim.frame++;
@@ -5174,12 +5278,14 @@
     ctx.font = '700 9px Fredoka, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('ESCALATOR ▲', 762, 424);
 
-    // Clickable Cinema Crowd Wave Pill cleanly set in lower atrium edge
-    ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(268, 394, 246, 28, 9); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FFFDF7'; ctx.font = '700 11.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🎬 TAP FOR CINEMA 6 & 7 CROWD WAVE', 391, 412);
-    ctx.textAlign = 'left';
+    // Clickable Cinema Crowd Wave Pill cleanly set in lower atrium edge (shown when people enabled)
+    if (state.simPeopleEnabled) {
+      ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(268, 394, 246, 28, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFDF7'; ctx.font = '700 11.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🎬 TAP FOR CINEMA 6 & 7 CROWD WAVE', 391, 412);
+      ctx.textAlign = 'left';
+    }
 
     // 4. Unit 081-087 Architectural Shadow
     ctx.save();
@@ -5572,26 +5678,28 @@
     ctx.restore();
 
     // Behind-Counter Staff drawn BEFORE front counters so they stand authentically behind them!
-    sim.staff.filter(s => s.id !== 'server').forEach(s => {
-      const isBaristaMoving = s.id === 'barista' && (s.jobState === 'to_espresso' || s.jobState === 'to_cubby');
-      drawChibi(ctx, s.x, s.y, {
-        scale: s.scale,
-        walking: isBaristaMoving || s.id === 'shopper',
-        phase: s.walkPhase,
-        shirt: s.shirt,
-        apron: s.apron,
-        hair: s.hair,
-        skin: s.skin,
-        chefHat: !!s.chefHat,
-        spatula: !!s.spatula,
-        flipping: s.id === 'chef' && sim.chefFlipTimer > 0,
-        carried: s.carried || null,
-        team: s.team || 'oink',
-        talking: s.talkTimer > 0,
-        waving: s.waveTimer > 0,
-        facing: s.facing
+    if (state.simPeopleEnabled) {
+      sim.staff.filter(s => s.id !== 'server').forEach(s => {
+        const isBaristaMoving = s.id === 'barista' && (s.jobState === 'to_espresso' || s.jobState === 'to_cubby');
+        drawChibi(ctx, s.x, s.y, {
+          scale: s.scale,
+          walking: isBaristaMoving || s.id === 'shopper',
+          phase: s.walkPhase,
+          shirt: s.shirt,
+          apron: s.apron,
+          hair: s.hair,
+          skin: s.skin,
+          chefHat: !!s.chefHat,
+          spatula: !!s.spatula,
+          flipping: s.id === 'chef' && sim.chefFlipTimer > 0,
+          carried: s.carried || null,
+          team: s.team || 'oink',
+          talking: s.talkTimer > 0,
+          waving: s.waveTimer > 0,
+          facing: s.facing
+        });
       });
-    });
+    }
 
     // Curved Bright-Yellow Tiled Sunny Side Counter & Pink Piggy Griddle (drawn in front of Chef!)
     ctx.save();
@@ -5758,7 +5866,7 @@
     }
 
     // 8. Depth-Sorted Roaming Café Server + All Interactive Chibi Guests & Kids
-    const server = getStaffById('server');
+    const server = state.simPeopleEnabled ? getStaffById('server') : null;
     const drawables = [];
     if (server) {
       drawables.push({
@@ -5938,7 +6046,7 @@
     }
 
     // 11. Crisp Anti-Overlap Comic Speech Bubbles
-    drawSpeechBubbles(ctx);
+    if (state.simPeopleEnabled) drawSpeechBubbles(ctx);
   }
 
   // ============================================================================
@@ -8290,11 +8398,36 @@
     }
 
     const canvas = document.getElementById('floorplan-canvas');
+    const shell = document.getElementById('canvas-shell');
     canvas.addEventListener('click', handleCanvasClick);
     canvas.addEventListener('mousemove', handleCanvasMove);
     canvas.addEventListener('mouseleave', handleCanvasLeave);
+    if (shell) {
+      let dragStartX = 0;
+      let dragStartScroll = 0;
+      shell.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        floorplanDragActive = true;
+        floorplanDragged = false;
+        dragStartX = e.clientX;
+        dragStartScroll = shell.scrollLeft;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!floorplanDragActive) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 7) floorplanDragged = true;
+        if (floorplanDragged) shell.scrollLeft = dragStartScroll - dx;
+      });
+      window.addEventListener('pointerup', () => {
+        floorplanDragActive = false;
+      });
+      window.addEventListener('pointercancel', () => {
+        floorplanDragActive = false;
+      });
+    }
+    syncSimPeopleUI();
     resizeFloorplanCanvas();
-    seedOpeningScene();
+    if (state.simPeopleEnabled) seedOpeningScene();
     (function loop() { stepFloorplan(); requestAnimationFrame(loop); })();
 
     const zpmStage = document.getElementById('zpm-stage');
@@ -8311,9 +8444,9 @@
       }, { passive: true });
     }
 
-    // Keep the top Oink vs Moo live battle moving gently across all tabs too
+    // Keep the top Oink vs Moo live battle moving gently across all tabs when People are ON
     setInterval(() => {
-      if (!state.simPaused && state.activeTab !== 'mod1') {
+      if (state.simPeopleEnabled && !state.simPaused && state.activeTab !== 'mod1') {
         recordLiveTeamOrder(null, 1, true);
       }
     }, 2400);
