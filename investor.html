@@ -817,10 +817,23 @@
 
           <div class="sm:hidden flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--content)] text-[var(--foreground)] tts-skip">
             <span>👆 Swipe floorplan left/right</span>
-            <span style="color:#DE4D33;">Tap Staff, Kids &amp; Counter!</span>
+            <span style="color:#DE4D33;">Tap any area for its photo!</span>
           </div>
           <div id="canvas-shell" class="w-full overflow-x-auto rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE]">
             <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:560px;"></canvas>
+          </div>
+
+          <!-- Quick Zone Photo Strip (Mirrors Clickable Areas on the Floorplan!) -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 px-1 tts-skip">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] shrink-0">Tap Area Photos:</span>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full">
+              <button type="button" onclick="openZonePhotoModal('cafe', 'Café Dining Area')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Café Dining</button>
+              <button type="button" onclick="openZonePhotoModal('storefront', 'Pick Your Sip &amp; Café Bar')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Pick Your Sip</button>
+              <button type="button" onclick="openZonePhotoModal('brunch', 'Sunny Side Brunch &amp; Squishy Shop')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Sunny Side</button>
+              <button type="button" onclick="openZonePhotoModal('checkin', 'Playtown Check-In &amp; Lockers')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Check-In</button>
+              <button type="button" onclick="openZonePhotoModal('playtown', 'Pretend Shops, Cactus Ride &amp; Ball Pit')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Playtown &amp; Ball Pit</button>
+              <button type="button" onclick="openZonePhotoModal('lounge', 'Curved Parents’ Lounge &amp; Carousel')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Parents’ Lounge</button>
+            </div>
           </div>
 
           <!-- Clean Activity Counters -->
@@ -856,7 +869,7 @@
               <span>👩‍🍳 Store Staff</span>
               <span>💬 Live Chats</span>
             </div>
-            <span class="hidden sm:inline font-medium">Tip: Click the <strong>Yellow Counter</strong> to flip, or click any <strong>staff or guest</strong> to chat!</span>
+            <span class="hidden sm:inline font-medium">Tip: Click <strong>any store area</strong> for its real render photo, click the <strong>Yellow Griddle</strong> to flip, or click <strong>promenade guests</strong> to chat!</span>
           </div>
         </div>
       </div>
@@ -1760,6 +1773,61 @@
       </div>
       <div class="p-3 bg-[var(--bg-subtle)] flex justify-center">
         <img id="lb-img" src="" alt="Full concept render" class="max-h-[76vh] w-auto h-auto max-w-full object-contain rounded-lg border-2 border-[#1F242D]" />
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE FLOORPLAN ZONE PHOTO MODAL (UNSTRETCHED RENDERS + 6-ZONE SWITCHER) -->
+  <div id="zone-photo-modal" onclick="closeZonePhotoModal()"
+       role="dialog" aria-modal="true" aria-labelledby="zpm-title"
+       class="fixed inset-0 hidden bg-black/80 backdrop-blur-sm p-2.5 sm:p-5 flex items-center justify-center tts-skip"
+       style="z-index:95;">
+    <div class="game-card max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden anim-pop" onclick="event.stopPropagation()">
+      <!-- Dynamic Zone-Colored Header -->
+      <div id="zpm-header" class="px-3.5 sm:px-4 py-2.5 border-b-2 border-[#1F242D] flex items-center justify-between gap-2 shrink-0" style="background:#567CA2;color:#FFFDF7;">
+        <div class="min-w-0 flex items-center gap-2 flex-wrap">
+          <span id="zpm-title" class="text-sm sm:text-base font-bold font-display leading-tight">Café Dining</span>
+          <span id="zpm-slide-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#1F242D]/40 bg-white/90 text-[#1F242D] shrink-0">Slide 12</span>
+          <span id="zpm-focus-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#1F242D]/35 bg-[#F7CA44] text-[#1F242D] shrink-0"></span>
+        </div>
+        <button type="button" onclick="closeZonePhotoModal()"
+                class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7] shrink-0" style="color:#1F242D;">
+          Close ✕
+        </button>
+      </div>
+
+      <!-- Unstretched Native Aspect-Ratio Photo Stage (Swipe Left/Right to Browse Zones!) -->
+      <div id="zpm-stage" class="p-2.5 sm:p-4 bg-[var(--bg-subtle)] flex items-center justify-center overflow-hidden min-h-0 flex-1">
+        <img id="zpm-img" src="" alt="Store zone architectural render"
+             class="max-h-[52vh] sm:max-h-[58vh] w-auto h-auto max-w-full object-contain rounded-xl border-2 border-[#1F242D] bg-[#FFFDF7] transition-opacity duration-200" />
+      </div>
+
+      <!-- Description, Prev/Next, 6-Zone Switcher & Quick Actions -->
+      <div class="px-3.5 sm:px-4 py-3 border-t-2 border-[#1F242D] bg-[var(--card)] space-y-2.5 shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p id="zpm-desc" class="text-xs text-[var(--muted-foreground)] leading-snug"></p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="stepZonePhotoModal(-1)" class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7] text-[#1F242D]">‹ Prev</button>
+            <span id="zpm-counter" class="text-xs font-mono font-bold tabular-nums px-1.5 text-[var(--foreground)]">1 / 6</span>
+            <button type="button" onclick="stepZonePhotoModal(1)" class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7] text-[#1F242D]">Next ›</button>
+          </div>
+        </div>
+
+        <div id="zpm-zone-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <span class="text-[11px] font-medium text-[var(--muted-foreground)] hidden sm:inline">Swipe photo or use ← / → keys to tour all 6 store zones.</span>
+          <div class="flex items-center gap-1.5 ml-auto">
+            <button id="zpm-flip-btn" type="button" onclick="triggerFlipFromZoneModal()"
+                    class="hidden game-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#F7CA44] text-[#1F242D]">
+              Flip Pancake 🥞
+            </button>
+            <button type="button" onclick="closeZonePhotoModal(); switchTab('mod2')"
+                    class="game-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#567CA2] text-white">
+              All 6 Renders
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -3414,31 +3482,267 @@
     return false;
   }
 
+  // ============================================================================
+  // CLICKABLE FLOORPLAN ZONE PHOTO GALLERY (EXACT ARCHITECTURAL INTERIOR RENDERS)
+  // ============================================================================
+  const ZONE_PHOTO_GALLERY = [
+    {
+      id: 'cafe',
+      shortLabel: 'Café Dining',
+      title: 'Café Dining & Cow-Print Walls',
+      slide: 'Slide 12',
+      src: 'assets/cafe-dining.jpg?v=2',
+      bg: '#DE4D33',
+      fg: '#FFFDF7',
+      desc: 'Warm oak tables, round Swiss-cheese chairs, angled tufted barn-blue banquette, cowhide accent walls, red wainscoting, and full table service.'
+    },
+    {
+      id: 'storefront',
+      shortLabel: 'Pick Your Sip',
+      title: 'Storefront, Café Bar & Pick Your Sip',
+      slide: 'Slide 2',
+      src: 'assets/storefront.jpg?v=2',
+      bg: '#567CA2',
+      fg: '#FFFDF7',
+      desc: 'Red-and-white striped awning takeaway cubby wall, self-order kiosk, espresso bar, high-top counter stools, and barn-blue storefront on L4 Midtown.'
+    },
+    {
+      id: 'brunch',
+      shortLabel: 'Sunny Side',
+      title: 'Sunny Side Brunch & Squishy Shop',
+      slide: 'Slide 4',
+      src: 'assets/sunny-brunch.jpg?v=2',
+      bg: '#F7CA44',
+      fg: '#1F242D',
+      desc: 'Curved yellow-tiled interactive counter with pink piggy griddle flips, glowing plush wall shelves, and central souvenir island display rack.'
+    },
+    {
+      id: 'checkin',
+      shortLabel: 'Check-In',
+      title: 'Playtown Check-In Counter & Lockers',
+      slide: 'Slide 9',
+      src: 'assets/playtown-checkin.jpg?v=2',
+      bg: '#4B79A6',
+      fg: '#FFFDF7',
+      desc: 'Blue fluted L-shaped check-in desk, POS wristband station, swinging wooden Playgate, red-and-yellow checkered lockers, shoe bench, and Barn Playhouse.'
+    },
+    {
+      id: 'playtown',
+      shortLabel: 'Playtown',
+      title: 'Pretend Shops, Cactus Ride & Ball Pit',
+      slide: 'Slide 10',
+      src: 'assets/playtown-shops.jpg?v=2',
+      bg: '#22C55E',
+      fg: '#FFFDF7',
+      desc: 'All 5 pretend play shops (Vet, Garage, General Store, Barn Builder, Salon), wooden slide, spinning green Cactus Ride, and beveled ocean-blue Ball Pit.'
+    },
+    {
+      id: 'lounge',
+      shortLabel: 'Parents’ Lounge',
+      title: 'Curved Parents’ Lounge & Cookie Carousel',
+      slide: 'Slide 11',
+      src: 'assets/parents-lounge.jpg?v=2',
+      bg: '#DE4D33',
+      fg: '#FFFDF7',
+      desc: 'Sweeping 26.52 m panoramic glass frontage, pastel-sprinkle floor, 5 round cookie tables with full sightlines, and the spinning Cookie Carousel arena.'
+    }
+  ];
+
+  const zoneModalState = { open: false, index: 0, focus: '' };
+
+  function renderZoneModalPills() {
+    const wrap = document.getElementById('zpm-zone-pills');
+    if (!wrap) return;
+    wrap.innerHTML = ZONE_PHOTO_GALLERY.map((z, idx) => {
+      const active = idx === zoneModalState.index;
+      const cls = active
+        ? 'game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 border-[#1F242D]'
+        : 'game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] opacity-80 hover:opacity-100';
+      const style = active ? `background:${z.bg};color:${z.fg};` : '';
+      return `<button type="button" onclick="openZonePhotoModal('${z.id}')" class="${cls}" style="${style}">${z.shortLabel}</button>`;
+    }).join('');
+  }
+
+  function applyZonePhotoModal() {
+    const z = ZONE_PHOTO_GALLERY[zoneModalState.index] || ZONE_PHOTO_GALLERY[0];
+    const hdr = document.getElementById('zpm-header');
+    const title = document.getElementById('zpm-title');
+    const slideBadge = document.getElementById('zpm-slide-badge');
+    const focusBadge = document.getElementById('zpm-focus-badge');
+    const img = document.getElementById('zpm-img');
+    const desc = document.getElementById('zpm-desc');
+    const counter = document.getElementById('zpm-counter');
+    const flipBtn = document.getElementById('zpm-flip-btn');
+
+    if (hdr) { hdr.style.background = z.bg; hdr.style.color = z.fg; }
+    if (title) title.textContent = z.title;
+    if (slideBadge) slideBadge.textContent = z.slide;
+    if (focusBadge) {
+      if (zoneModalState.focus && zoneModalState.focus !== z.title) {
+        focusBadge.textContent = zoneModalState.focus;
+        focusBadge.classList.remove('hidden');
+      } else {
+        focusBadge.classList.add('hidden');
+      }
+    }
+    if (img) {
+      img.style.opacity = '0.35';
+      img.src = z.src;
+      img.alt = z.title;
+      requestAnimationFrame(() => { img.style.opacity = '1'; });
+    }
+    if (desc) desc.textContent = z.desc;
+    if (counter) counter.textContent = `${zoneModalState.index + 1} / ${ZONE_PHOTO_GALLERY.length}`;
+    if (flipBtn) flipBtn.classList.toggle('hidden', z.id !== 'brunch');
+    renderZoneModalPills();
+  }
+
+  function openZonePhotoModal(zoneId, focusLabel) {
+    const idx = Math.max(0, ZONE_PHOTO_GALLERY.findIndex(z => z.id === zoneId));
+    zoneModalState.index = idx;
+    zoneModalState.focus = focusLabel || '';
+    zoneModalState.open = true;
+    playSFX('pop');
+    const modal = document.getElementById('zone-photo-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    applyZonePhotoModal();
+  }
+
+  function closeZonePhotoModal() {
+    zoneModalState.open = false;
+    const modal = document.getElementById('zone-photo-modal');
+    if (modal) modal.classList.add('hidden');
+    if (!comicFS.open && !kitchenFS.open) document.body.style.overflow = '';
+  }
+
+  function stepZonePhotoModal(dir) {
+    const n = ZONE_PHOTO_GALLERY.length;
+    zoneModalState.index = (zoneModalState.index + dir + n) % n;
+    zoneModalState.focus = '';
+    playSFX('page');
+    applyZonePhotoModal();
+  }
+
+  function triggerChefFlipShow(clientX, clientY) {
+    sim.chefFlipTimer = 42;
+    playSFX('flip');
+    addSimPopup(324, 90, 'PANCAKE FLIP! ✨', '#DE4D33');
+    recordLiveTeamOrder(pickLiveOrderTeam(), 1, true);
+    if (clientX && clientY) burstConfetti(clientX, clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
+    const chef = getStaffById('chef');
+    const frontQ = sim.agents.find(a => !a.dead && (a.state === 'queued' || (a.intent === 'brunch' && a.y < 195)));
+    if (chef) {
+      const line = pickRand(SIM_DIALOGUES.chefKid);
+      const replyRef = frontQ ? { type: 'agent', obj: frontQ, isKid: !!frontQ.hasKid } : null;
+      queueDialogue({ type: 'staff', obj: chef }, line[0], replyRef, replyRef ? line[1] : null, { force: true, delay: 44, spark: '🥞' });
+    }
+  }
+
+  function triggerFlipFromZoneModal() {
+    closeZonePhotoModal();
+    triggerChefFlipShow(0, 0);
+  }
+
+  // Exact curved oak divider wall Y between Playtown boulevard and Parents' Lounge
+  function loungeDividerY(x) {
+    const t = Math.max(0, Math.min(1, (x - 448) / (718 - 448)));
+    const omt = 1 - t;
+    return omt * omt * 152 + 2 * omt * t * 174 + t * t * 240;
+  }
+
+  function isInsideUnitFootprint(x, y) {
+    if (y < 46) return false;
+    if (x >= 32 && x <= 796) {
+      const leftWallX = 32 + ((y - 46) / (224 - 46)) * 36;
+      if (x < leftWallX) return false;
+      return y <= storefrontY(x) + 4;
+    }
+    if (x > 796 && x <= 928) {
+      if (y < 174) return false;
+      const rightBevelY = 174 + ((928 - x) / (928 - 824)) * (336 - 174);
+      return y <= rightBevelY + 3;
+    }
+    return false;
+  }
+
+  function getFloorplanZoneAt(x, y) {
+    // Pick Your Sip exterior striped awning & takeaway cubby strip
+    if (x >= 162 && x <= 228 && y >= 166 && y <= 202) {
+      return { id: 'storefront', focus: 'Pick Your Sip Takeaway Wall', box: [164, 46, 224, 196] };
+    }
+    if (!isInsideUnitFootprint(x, y)) return null;
+
+    if (x >= 796 && y >= 174) {
+      return { id: 'playtown', focus: 'Giant Ball Pit & Toddler Slide', box: [804, 174, 926, 330] };
+    }
+    if (x < 164) {
+      return { id: 'cafe', focus: 'Café Dining Area', box: [34, 46, 164, 224] };
+    }
+    if (x < 288) {
+      return { id: 'storefront', focus: x < 224 ? 'Pick Your Sip & Espresso Bar' : 'Café Bar & High-Top Stools', box: [164, 46, 288, 186] };
+    }
+    if (x < 414) {
+      return { id: 'brunch', focus: x < 356 ? 'Sunny Side Brunch Counter' : 'Squishy Shop', box: [288, 46, 414, 170] };
+    }
+    if (x < 562 && y < loungeDividerY(x)) {
+      const sub = x < 458 ? 'Playtown Check-In & Playgate' : (x < 512 ? 'Checkered Lockers & Shoe Bench' : 'Wooden Barn Playhouse');
+      return { id: 'checkin', focus: sub, box: [414, 46, 562, 160] };
+    }
+    if (x >= 422 && x <= 724 && y >= loungeDividerY(x)) {
+      return { id: 'lounge', focus: 'Curved Parents’ Lounge', box: [422, 152, 722, 294] };
+    }
+    if (Math.hypot(x - 754, y - 178) <= 44) {
+      return { id: 'lounge', focus: 'Cookie Carousel Arena', box: [710, 134, 798, 222] };
+    }
+    const playFocus = (x >= 746 && y >= 248) ? 'Toddler Lawn & Ride-On Cars' : 'Pretend Shops, Slide & Cactus Ride';
+    return { id: 'playtown', focus: playFocus, box: [562, 46, 820, 326] };
+  }
+
+  function handleCanvasMove(evt) {
+    const canvas = document.getElementById('floorplan-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const scale = parseFloat(canvas.dataset.scale) || 1;
+    const x = (evt.clientX - rect.left) / scale;
+    const y = (evt.clientY - rect.top) / scale;
+    sim.hoverZone = getFloorplanZoneAt(x, y);
+  }
+
+  function handleCanvasLeave() {
+    sim.hoverZone = null;
+  }
+
   function handleCanvasClick(evt) {
     const canvas = document.getElementById('floorplan-canvas');
     const rect = canvas.getBoundingClientRect();
     const scale = parseFloat(canvas.dataset.scale) || 1;
     const x = (evt.clientX - rect.left) / scale;
     const y = (evt.clientY - rect.top) / scale;
-    // Curved Yellow Sunny Side Brunch Counter & Chef
-    if (x >= 286 && x <= 358 && y >= 50 && y <= 168) {
-      sim.chefFlipTimer = 42;
-      playSFX('flip');
-      addSimPopup(324, 90, 'PANCAKE FLIP! ✨', '#DE4D33');
-      recordLiveTeamOrder(pickLiveOrderTeam(), 1, true);
-      burstConfetti(evt.clientX, evt.clientY, ['#F7CA44', '#F4A5BA', '#DE4D33']);
-      const chef = getStaffById('chef');
-      const frontQ = sim.agents.find(a => !a.dead && (a.state === 'queued' || (a.intent === 'brunch' && a.y < 195)));
-      if (chef) {
-        const line = pickRand(SIM_DIALOGUES.chefKid);
-        const replyRef = frontQ ? { type: 'agent', obj: frontQ, isKid: !!frontQ.hasKid } : null;
-        queueDialogue({ type: 'staff', obj: chef }, line[0], replyRef, replyRef ? line[1] : null, { force: true, delay: 44, spark: '🥞' });
-      }
-    } else if ((y <= 38 && x >= 340 && x <= 860) || (y >= 384 && x >= 230 && x <= 620)) {
-      triggerCinemaWave();
-    } else {
-      triggerCharacterChatAt(x, y, evt);
+
+    // 1. Direct tap on the Yellow Griddle / Chef flips a pancake right inside the live game!
+    if (x >= 292 && x <= 354 && y >= 62 && y <= 118) {
+      triggerChefFlipShow(evt.clientX, evt.clientY);
+      return;
     }
+
+    // 2. Cinema 6 & 7 top marquee bar or bottom Crowd Wave button
+    if ((y <= 38 && x >= 340 && x <= 860) || (y >= 384 && x >= 230 && x <= 620)) {
+      triggerCinemaWave();
+      return;
+    }
+
+    // 3. Clicking any store area opens its Architectural Interior Render photo modal!
+    const zoneHit = getFloorplanZoneAt(x, y);
+    if (zoneHit) {
+      openZonePhotoModal(zoneHit.id, zoneHit.focus);
+      return;
+    }
+
+    // 4. Clicking promenade guests & kids triggers live speech bubbles
+    triggerCharacterChatAt(x, y, evt);
   }
 
   function assignKidActivity(a, forcedType, seatSlot) {
@@ -5181,30 +5485,74 @@
     ctx.fillRect(422, 98, 8, 6); // POS screen
     ctx.restore();
 
-    // Crisp Architectural Zone Labels positioned clear of staff heads, tables, and beveled walls
+    // Crisp Interactive Architectural Zone Labels (with subtle vector camera icon = click to inspect render!)
     ctx.textAlign = 'center';
-    const labelBadge = (tx, ty, txt, bgCol, txtCol, fSize) => {
+    const labelBadge = (tx, ty, txt, bgCol, txtCol, fSize, zId) => {
       const sz = fSize || 9.5;
       ctx.font = `700 ${sz}px Fredoka, sans-serif`;
-      const tw = ctx.measureText(txt).width + (fSize ? 6 : 10);
-      const bh = fSize ? 12.5 : 14;
-      ctx.fillStyle = bgCol;
+      const isHov = sim.hoverZone && zId && sim.hoverZone.id === zId;
+      const camW = 9;
+      const tw = ctx.measureText(txt).width + (fSize ? 6 : 10) + camW;
+      const bh = fSize ? 13 : 14.5;
+      ctx.fillStyle = isHov ? '#F7CA44' : bgCol;
       ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - bh / 2, tw, bh, 4.5); ctx.fill();
-      ctx.strokeStyle = 'rgba(31,36,45,0.28)'; ctx.lineWidth = 0.9; ctx.stroke();
-      ctx.fillStyle = txtCol;
-      ctx.fillText(txt, tx, ty + sz * 0.32);
+      ctx.strokeStyle = isHov ? '#1F242D' : 'rgba(31,36,45,0.34)';
+      ctx.lineWidth = isHov ? 1.5 : 0.9;
+      ctx.stroke();
+
+      // Tiny crisp vector camera icon on left of label text
+      const camX = tx - tw / 2 + 4.5;
+      const camY = ty - 2.4;
+      ctx.fillStyle = isHov ? '#1F242D' : txtCol;
+      ctx.fillRect(camX, camY + 1, 6.2, 4.2);
+      ctx.fillRect(camX + 1.6, camY, 2.8, 1.3);
+      ctx.fillStyle = isHov ? '#F7CA44' : bgCol;
+      ctx.beginPath(); ctx.arc(camX + 3.1, camY + 3.1, 1.25, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = isHov ? '#1F242D' : txtCol;
+      ctx.fillText(txt, tx + camW / 2 - 1, ty + sz * 0.32);
     };
-    labelBadge(104, 72, 'CAFÉ DINING', 'rgba(255,253,247,0.88)', '#1F242D');
-    labelBadge(194, 79, 'PICK YOUR SIP', 'rgba(86,124,162,0.94)', '#FFFDF7', 7.3);
-    labelBadge(256, 98, 'CAFÉ BAR', 'rgba(255,253,247,0.88)', '#1F242D', 8.2);
-    labelBadge(322, 134, 'SUNNY SIDE', 'rgba(247,202,68,0.94)', '#1F242D');
-    labelBadge(385, 152, 'SQUISHY', 'rgba(244,165,186,0.94)', '#1F242D');
-    labelBadge(592, 124, 'PLAYTOWN', 'rgba(255,253,247,0.92)', '#1F242D');
-    labelBadge(574, 168, "PARENTS' LOUNGE", 'rgba(255,253,247,0.94)', '#DE4D33');
-    labelBadge(858, 228, 'BALL PIT', 'rgba(255,253,247,0.92)', '#1D4ED8');
+
+    // Subtle translucent hover tint on the active floorplan room
+    if (sim.hoverZone && sim.hoverZone.box) {
+      const [hx0, hy0, hx1, hy1] = sim.hoverZone.box;
+      ctx.save();
+      ctx.fillStyle = 'rgba(247, 202, 68, 0.20)';
+      ctx.strokeStyle = '#DE4D33';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.roundRect(hx0 + 2, hy0 + 2, hx1 - hx0 - 4, hy1 - hy0 - 4, 8); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    labelBadge(104, 72, 'CAFÉ DINING', 'rgba(255,253,247,0.92)', '#1F242D', 9.0, 'cafe');
+    labelBadge(194, 80, 'PICK YOUR SIP', 'rgba(86,124,162,0.95)', '#FFFDF7', 6.5, 'storefront');
+    labelBadge(256, 98, 'CAFÉ BAR', 'rgba(255,253,247,0.92)', '#1F242D', 7.8, 'storefront');
+    labelBadge(322, 134, 'SUNNY SIDE', 'rgba(247,202,68,0.95)', '#1F242D', 8.5, 'brunch');
+    labelBadge(385, 152, 'SQUISHY', 'rgba(244,165,186,0.95)', '#1F242D', 8.5, 'brunch');
+    labelBadge(484, 122, 'CHECK-IN', 'rgba(75,121,166,0.95)', '#FFFDF7', 7.4, 'checkin');
+    labelBadge(592, 124, 'PLAYTOWN', 'rgba(255,253,247,0.94)', '#1F242D', 8.8, 'playtown');
+    labelBadge(574, 168, "PARENTS' LOUNGE", 'rgba(255,253,247,0.95)', '#DE4D33', 8.8, 'lounge');
+    labelBadge(842, 210, 'BALL PIT', 'rgba(255,253,247,0.94)', '#1D4ED8', 8.2, 'playtown');
     ctx.textAlign = 'left';
 
     ctx.restore(); // End clipped unit interior
+
+    // Crisp Desktop Hover Tooltip Banner ("Click to inspect photo: ...")
+    if (sim.hoverZone) {
+      const tipTxt = `View Photo: ${sim.hoverZone.focus}`;
+      ctx.save();
+      ctx.font = '700 11px Fredoka, sans-serif';
+      const tw = ctx.measureText(tipTxt).width + 20;
+      const tx = Math.max(12, Math.min(VW - tw - 12, (sim.hoverZone.box[0] + sim.hoverZone.box[2]) / 2 - tw / 2));
+      const ty = Math.max(48, sim.hoverZone.box[1] - 24);
+      ctx.fillStyle = '#1F242D';
+      ctx.beginPath(); ctx.roundRect(tx, ty, tw, 20, 6); ctx.fill();
+      ctx.fillStyle = '#F7CA44';
+      ctx.textAlign = 'center';
+      ctx.fillText(tipTxt, tx + tw / 2, ty + 13.5);
+      ctx.restore();
+    }
 
     // 6. Crisp Architectural Outer Walls, Barn Doors, Wooden Lattice Fence, Striped Awning & Curved Glass Wall!
     ctx.save();
@@ -6591,6 +6939,12 @@
         if (e.key === 'Escape') { e.preventDefault(); closeKitchenFullscreen(); }
         return;
       }
+      if (zoneModalState.open) {
+        if (e.key === 'Escape') { e.preventDefault(); closeZonePhotoModal(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); stepZonePhotoModal(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stepZonePhotoModal(-1); }
+        return;
+      }
       if (comicFS.open) {
         if (e.key === 'Escape') { e.preventDefault(); closeComicFullscreen(); }
         else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); hideComicSwipeHint(); stepComicFullscreen(1); }
@@ -7746,9 +8100,25 @@
 
     const canvas = document.getElementById('floorplan-canvas');
     canvas.addEventListener('click', handleCanvasClick);
+    canvas.addEventListener('mousemove', handleCanvasMove);
+    canvas.addEventListener('mouseleave', handleCanvasLeave);
     resizeFloorplanCanvas();
     seedOpeningScene();
     (function loop() { stepFloorplan(); requestAnimationFrame(loop); })();
+
+    const zpmStage = document.getElementById('zpm-stage');
+    if (zpmStage) {
+      let zStartX = null;
+      zpmStage.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) zStartX = e.touches[0].clientX;
+      }, { passive: true });
+      zpmStage.addEventListener('touchend', (e) => {
+        if (zStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - zStartX;
+        zStartX = null;
+        if (Math.abs(dx) > 42) stepZonePhotoModal(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
 
     // Keep the top Oink vs Moo live battle moving gently across all tabs too
     setInterval(() => {
