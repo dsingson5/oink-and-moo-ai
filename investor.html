@@ -564,6 +564,61 @@
       transition: width 0.22s ease, background-color 0.22s ease;
     }
 
+    /* Desktop / Tablet (>= 768px): Unstack all card decks into clean grids & use landscape floorplan ratio */
+    @media (min-width: 768px) {
+      .card-stack-wrap {
+        max-width: none !important;
+        user-select: auto;
+        -webkit-user-select: auto;
+      }
+      .card-stack-deck {
+        display: grid;
+        height: auto !important;
+        padding-bottom: 0 !important;
+        gap: 12px;
+        touch-action: auto;
+        cursor: default;
+      }
+      #stack-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #stack-catchment {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      #stack-renders {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .stack-card {
+        position: static !important;
+        transform: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      #stack-renders .stack-card:hover {
+        transform: translateY(-2px) !important;
+      }
+      .stack-nav,
+      #render-stack-badge {
+        display: none !important;
+      }
+      #canvas-frame-wrap {
+        max-width: none !important;
+      }
+      #canvas-shell {
+        aspect-ratio: 960 / 440 !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      #stack-pillars {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      #stack-renders {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     input[type="range"] { height: 8px; border-radius: 999px; cursor: pointer; }
   </style>
 </head>
@@ -879,20 +934,20 @@
             </button>
           </div>
 
-          <!-- 9:16 Zoomed-In Pannable Floorplan Viewport -->
-          <div class="w-full sm:max-w-[360px] mx-auto space-y-2">
+          <!-- 9:16 Zoomed-In on Mobile • Full Native Landscape Ratio on Desktop -->
+          <div id="canvas-frame-wrap" class="w-full sm:max-w-[360px] mx-auto space-y-2">
             <div id="canvas-shell" class="w-full overflow-x-auto overflow-y-hidden rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE] no-scrollbar" style="aspect-ratio:9/16;box-shadow:0 4px 0 #1F242D;">
               <canvas id="floorplan-canvas" class="block cursor-pointer"></canvas>
             </div>
-            <div class="flex items-center justify-between gap-2 tts-skip">
+            <div class="flex items-center justify-between md:justify-center gap-2 tts-skip">
               <button type="button" onclick="panFloorplan(-1)" aria-label="Pan floorplan left"
-                class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;">←</button>
+                class="md:hidden game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style="background:#FFFDF7;color:#1F242D;">←</button>
               <div class="flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted-foreground)] text-center min-w-0">
                 <span class="inline-flex items-center justify-center w-4 h-4 rounded-full font-display font-bold text-[10px] border border-[#1F242D] shrink-0" style="background:#F7CA44;color:#1F242D;">i</span>
                 <span id="sim-tip-text" class="truncate">Swipe map • Tap <strong>i</strong> for photos</span>
               </div>
               <button type="button" onclick="panFloorplan(1)" aria-label="Pan floorplan right"
-                class="game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" style="background:#DE4D33;">→</button>
+                class="md:hidden game-btn w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" style="background:#DE4D33;">→</button>
             </div>
           </div>
 
@@ -1036,7 +1091,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold">Architectural Interior Renders — All 6 Store Zones</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Swipe cards left or right, or tap the front render to zoom full size.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><span class="md:hidden">Swipe cards left or right, or tap the front render to zoom full size.</span><span class="hidden md:inline">Click any store zone render to inspect full size and browse all six spaces.</span></p>
           </div>
           <span id="render-stack-badge" class="game-pill px-2.5 py-0.5 text-xs font-bold font-mono bg-[#F7CA44]" style="color:#1F242D;">1 / 6</span>
         </div>
@@ -1067,7 +1122,7 @@
               <div class="px-3.5 py-2.5 text-xs font-bold flex items-center justify-between border-t-2 border-[#1F242D]"><span>Café Dining &amp; Cow-Print Walls</span><span class="game-pill px-2 py-0.5 text-[10px] bg-[#F4A5BA]" style="color:#1F242D;">Café</span></div>
             </div>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-2.5 tts-skip">
+          <div class="stack-nav flex items-center justify-between gap-2 pt-2.5 tts-skip">
             <button type="button" onclick="stepCardStack('renders', -1)" aria-label="Previous interior render"
               class="game-btn w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style="background:#FFFDF7;color:#1F242D;">←</button>
             <div class="flex items-center gap-2">
@@ -3526,8 +3581,13 @@
     shell.scrollBy({ left: dir * step, behavior: 'smooth' });
   }
 
+  function isDesktopLayout() {
+    return (typeof window !== 'undefined' && typeof window.innerWidth === 'number') ? window.innerWidth >= 768 : true;
+  }
+
   function syncSimPeopleUI() {
     const on = !!state.simPeopleEnabled;
+    const desk = isDesktopLayout();
     const btn = document.getElementById('sim-people-btn');
     const lbl = document.getElementById('sim-people-label');
     const controls = document.getElementById('sim-controls-group');
@@ -3547,9 +3607,15 @@
     if (stats) stats.classList.toggle('hidden', !on);
     if (pauseBtn) pauseBtn.textContent = state.simPaused ? 'Resume' : 'Pause';
     if (tip) {
-      tip.innerHTML = on
-        ? 'Swipe map • Tap <strong>i</strong>, griddle, or guests'
-        : 'Swipe map • Tap <strong>i</strong> for photos';
+      if (desk) {
+        tip.innerHTML = on
+          ? 'Click any pulsing <strong>i</strong> pin for photos, the <strong>Yellow Griddle</strong> to flip, or guests to chat'
+          : 'Click any pulsing <strong>i</strong> pin on the map to inspect its real interior photo';
+      } else {
+        tip.innerHTML = on
+          ? 'Swipe map • Tap <strong>i</strong>, griddle, or guests'
+          : 'Swipe map • Tap <strong>i</strong> for photos';
+      }
     }
   }
 
@@ -3589,12 +3655,31 @@
     const shell = document.getElementById('canvas-shell');
     if (!canvas || !shell) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const shellW = Math.max(220, shell.clientWidth || 320);
-    const shellH = Math.max(360, shell.clientHeight || Math.round(shellW * 16 / 9));
-    // Zoomed-in exact vertical fit inside the 9:16 portrait frame (zero stretching!)
-    const scale = shellH / VH;
-    const cssW = Math.round(VW * scale);
-    const cssH = shellH;
+    const desk = isDesktopLayout();
+    let scale, cssW, cssH;
+
+    if (desk) {
+      // Desktop: full landscape blueprint ratio (960:440), zero horizontal scroll, zero stretching!
+      const shellW = Math.max(320, shell.clientWidth || 960);
+      scale = shellW / VW;
+      cssW = shellW;
+      cssH = Math.round(VH * scale);
+      shell.scrollLeft = 0;
+      delete shell.dataset.centered;
+    } else {
+      // Mobile: zoomed-in exact vertical fit inside the 9:16 portrait frame (zero stretching!)
+      const shellW = Math.max(220, shell.clientWidth || 320);
+      const shellH = Math.max(360, shell.clientHeight || Math.round(shellW * 16 / 9));
+      scale = shellH / VH;
+      cssW = Math.round(VW * scale);
+      cssH = shellH;
+      if (!shell.dataset.centered && cssW > shellW) {
+        // Frame the flagship core (Pick Your Sip, Café Bar & Sunny Side Brunch) first!
+        shell.scrollLeft = Math.round((cssW - shellW) * 0.24);
+        shell.dataset.centered = '1';
+      }
+    }
+
     canvas.style.width = cssW + 'px';
     canvas.style.height = cssH + 'px';
     canvas.width = Math.round(cssW * dpr);
@@ -3602,11 +3687,6 @@
     canvas.dataset.scale = scale;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    if (!shell.dataset.centered && cssW > shellW) {
-      // Frame the flagship core (Pick Your Sip, Café Bar & Sunny Side Brunch) first!
-      shell.scrollLeft = Math.round((cssW - shellW) * 0.24);
-      shell.dataset.centered = '1';
-    }
   }
 
   function triggerCharacterChatAt(x, y, evt) {
@@ -8406,7 +8486,7 @@
       let dragStartX = 0;
       let dragStartScroll = 0;
       shell.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (isDesktopLayout() || e.pointerType !== 'mouse' || e.button !== 0) return;
         floorplanDragActive = true;
         floorplanDragged = false;
         dragStartX = e.clientX;
@@ -8467,6 +8547,7 @@
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     });
     window.addEventListener('resize', () => {
+      syncSimPeopleUI();
       resizeFloorplanCanvas();
       syncAllCardStacks();
     });
@@ -8483,6 +8564,10 @@
   function syncCardStackHeight(id) {
     const deck = document.getElementById('stack-' + id);
     if (!deck) return;
+    if (isDesktopLayout()) {
+      deck.style.height = '';
+      return;
+    }
     const cards = Array.from(deck.querySelectorAll('.stack-card'));
     if (!cards.length) return;
     let maxH = 0;
@@ -8508,6 +8593,20 @@
     const cards = Array.from(deck.querySelectorAll('.stack-card'));
     const n = cards.length;
     if (!n) return;
+
+    if (isDesktopLayout()) {
+      deck.style.height = '';
+      cards.forEach((card, i) => {
+        card.dataset.depth = String(i);
+        card.classList.remove('is-dragging');
+        card.style.zIndex = '';
+        card.style.opacity = '';
+        card.style.transform = '';
+        card.setAttribute('aria-hidden', 'false');
+      });
+      return;
+    }
+
     const activeIdx = ((cardStackState[id] % n) + n) % n;
     cardStackState[id] = activeIdx;
 
@@ -8557,6 +8656,7 @@
   }
 
   function stepCardStack(id, delta) {
+    if (isDesktopLayout()) return;
     const deck = document.getElementById('stack-' + id);
     if (!deck) return;
     const n = deck.querySelectorAll('.stack-card').length;
@@ -8567,6 +8667,7 @@
   }
 
   function goCardStack(id, idx) {
+    if (isDesktopLayout()) return;
     const deck = document.getElementById('stack-' + id);
     if (!deck) return;
     const n = deck.querySelectorAll('.stack-card').length;
@@ -8589,8 +8690,20 @@
         }
       });
 
-      // Keyboard Left / Right support when focused
+      // Desktop direct click handler on all 6 interior render cards
+      if (id === 'renders') {
+        deck.addEventListener('click', (e) => {
+          if (!isDesktopLayout()) return;
+          const card = e.target.closest('.stack-card');
+          if (card && card.dataset.zoneId) {
+            openZonePhotoModal(card.dataset.zoneId, card.dataset.zoneFocus || '');
+          }
+        });
+      }
+
+      // Keyboard Left / Right support when focused (mobile stack mode)
       deck.addEventListener('keydown', (e) => {
+        if (isDesktopLayout()) return;
         if (e.key === 'ArrowRight') { e.preventDefault(); stepCardStack(id, 1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); stepCardStack(id, -1); }
         else if ((e.key === 'Enter' || e.key === ' ') && id === 'renders') {
@@ -8602,7 +8715,7 @@
         }
       });
 
-      // Tactile touch & mouse horizontal drag/swipe
+      // Tactile touch & mouse horizontal drag/swipe (mobile stack mode)
       let drag = null;
       const finishDrag = (e) => {
         if (!drag || (e && drag.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
@@ -8621,6 +8734,7 @@
       };
 
       deck.addEventListener('pointerdown', (e) => {
+        if (isDesktopLayout()) return;
         if (e.button !== undefined && e.button !== 0) return;
         const front = deck.querySelector('.stack-card[data-depth="0"]');
         if (!front) return;
