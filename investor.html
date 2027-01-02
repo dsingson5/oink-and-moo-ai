@@ -565,29 +565,60 @@
         </div>
       </div>
 
-      <!-- 5 Mobile-First Scrollable Investor Navigation Tabs -->
-      <nav class="mt-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 snap-x" role="tablist" aria-label="Investor Deck Sections">
-        <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1')"
-          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          1. Overview &amp; Video
-        </button>
-        <button id="tab-btn-2" role="tab" aria-selected="false" onclick="switchTab('mod2')"
-          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          2. Site &amp; Zones
-        </button>
-        <button id="tab-btn-3" role="tab" aria-selected="false" onclick="switchTab('mod3')"
-          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          3. Financials &amp; 2027
-        </button>
-        <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4')"
-          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          4. Interactive Demos
-        </button>
-        <button id="tab-btn-5" role="tab" aria-selected="false" onclick="switchTab('mod5')"
-          class="tab-btn game-btn snap-start whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold font-display">
-          5. Story Comic (12)
-        </button>
-      </nav>
+      <!-- 5 Icon-Only Investor Navigation Buttons (Zero Horizontal Scroll) -->
+      <div class="mt-2 flex items-center justify-between gap-2 pb-0.5">
+        <nav class="grid grid-cols-5 sm:inline-flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto" role="tablist" aria-label="Investor Deck Sections">
+          <button id="tab-btn-1" role="tab" aria-selected="true" onclick="switchTab('mod1', { scrollTop: true })"
+            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            title="Overview, Concept Film & Live Store" aria-label="Overview, Concept Film and Live Store">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="14" rx="3"></rect>
+              <polygon points="10,8.2 15.6,11 10,13.8" fill="currentColor" stroke="none"></polygon>
+              <path d="M8 21h8"></path>
+            </svg>
+          </button>
+          <button id="tab-btn-2" role="tab" aria-selected="false" onclick="switchTab('mod2', { scrollTop: true })"
+            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            title="Robinsons Manila Site & Store Zones" aria-label="Robinsons Manila Site and Store Zones">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s-6-5.3-6-10.5a6 6 0 1 1 12 0C18 15.7 12 21 12 21z"></path>
+              <circle cx="12" cy="10.5" r="2.3"></circle>
+            </svg>
+          </button>
+          <button id="tab-btn-3" role="tab" aria-selected="false" onclick="switchTab('mod3', { scrollTop: true })"
+            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            title="Financial Projections & 2027 Roadmap" aria-label="Financial Projections and 2027 Roadmap">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20h16"></path>
+              <rect x="5.5" y="13" width="3.2" height="7" rx="0.9" fill="currentColor" stroke="none"></rect>
+              <rect x="10.4" y="9" width="3.2" height="11" rx="0.9" fill="currentColor" stroke="none"></rect>
+              <rect x="15.3" y="4.5" width="3.2" height="15.5" rx="0.9" fill="currentColor" stroke="none"></rect>
+            </svg>
+          </button>
+          <button id="tab-btn-4" role="tab" aria-selected="false" onclick="switchTab('mod4', { scrollTop: true })"
+            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            title="Interactive Guest Demos" aria-label="Interactive Guest Demos">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="6.5" width="19" height="11" rx="5.5"></rect>
+              <path d="M8 10v4M6 12h4"></path>
+              <circle cx="15.2" cy="10.7" r="1.15" fill="currentColor" stroke="none"></circle>
+              <circle cx="17.6" cy="13.1" r="1.15" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </button>
+          <button id="tab-btn-5" role="tab" aria-selected="false" onclick="switchTab('mod5', { scrollTop: true })"
+            class="tab-btn game-btn h-9 sm:w-11 rounded-xl flex items-center justify-center"
+            title="Illustrated Story Comic" aria-label="Illustrated Story Comic">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 5.5A3.5 3.5 0 0 1 6 4h5v15H6a3.5 3.5 0 0 0-3.5 1.5V5.5z"></path>
+              <path d="M21.5 5.5A3.5 3.5 0 0 0 18 4h-5v15h5a3.5 3.5 0 0 1 3.5 1.5V5.5z"></path>
+            </svg>
+          </button>
+        </nav>
+        <div id="hdr-active-section" class="hidden sm:flex items-center gap-2 text-xs font-bold font-display px-3 py-1.5 rounded-full border-2 border-[#1F242D] shrink-0" style="background:#FFFDF7;color:#1F242D;">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:#DE4D33;"></span>
+          <span id="hdr-active-section-label">Overview &amp; Live Store</span>
+        </div>
+      </div>
     </div>
     <div class="diner-stripe"></div>
   </header>
@@ -687,15 +718,9 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 tts-skip">
-              <button id="tts-hero-btn" type="button" onclick="toggleTTS()" class="game-btn sm:col-span-2 px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2" style="background:#F7CA44;color:#1F242D;">
-                <span>🎙️</span><span id="tts-hero-label">Listen &amp; Follow Word-by-Word</span>
-              </button>
-              <button type="button" onclick="switchTab('mod3')" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
-                Financial Model →
-              </button>
-              <button type="button" onclick="openComicTab(1)" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
-                📖 12-Page Comic
+            <div class="pt-1 tts-skip">
+              <button type="button" onclick="jumpToLiveGame()" class="game-btn w-full px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 text-white" style="background:#DE4D33;">
+                Explore Live Store Walkthrough ↓
               </button>
             </div>
           </div>
@@ -704,47 +729,47 @@
 
       <!-- 4 Core Revenue Pillars -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="game-card p-4 space-y-2">
+        <div class="game-card p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">#1 Driver</span>
+            <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">Top Driver</span>
             <span class="text-xs font-mono font-bold">₱1.0M–₱1.5M/mo</span>
           </div>
           <h3 class="text-base font-bold">Sunny Side Brunch &amp; Shop</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Walk-ins order squishies &amp; slime <strong>without a Playtown ticket</strong>. Kids flip pancakes with a chef, ring the bell, and get a takeout box. Swaps themes every quarter.
+            Walk-in squishy &amp; slime theater with zero Playtown ticket required — swapping themes every quarter.
           </p>
         </div>
 
-        <div class="game-card p-4 space-y-2">
+        <div class="game-card p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F7CA44;color:#1F242D;">High-Margin F&amp;B</span>
             <span class="text-xs font-mono font-bold">₱528k–₱1.34M/mo</span>
           </div>
           <h3 class="text-base font-bold">Pick Your Sip &amp; Café</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Mall-facing self-order kiosk + 3 takeaway cubbies (Coffee, Matcha, Sweet Sips) with viral <strong>Team Oink &amp; Team Moo</strong> balloon cup handles, plus full cow-print dining.
+            Mall-facing takeaway cubbies with viral Team Oink &amp; Team Moo balloon cup handles, plus cozy café dining.
           </p>
         </div>
 
-        <div class="game-card p-4 space-y-2">
+        <div class="game-card p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">High-Ticket</span>
             <span class="text-xs font-mono font-bold">₱500k–₱1.0M/mo</span>
           </div>
           <h3 class="text-base font-bold">Birthdays &amp; Events</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Turnkey themed birthday celebrations pairing Playtown access, Café dining trays, and custom Sunny Side Brunch squishy-flipping party favors for every young guest.
+            Turnkey party packages pairing Playtown access, café catering trays, and take-home squishy favors.
           </p>
         </div>
 
-        <div class="game-card p-4 space-y-2">
+        <div class="game-card p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="game-pill px-2.5 py-0.5 text-xs font-bold text-white" style="background:#567CA2;">Repeat Anchor</span>
             <span class="text-xs font-mono font-bold">₱302k–₱1.21M/mo</span>
           </div>
           <h3 class="text-base font-bold">Playtown &amp; Parents’ Lounge</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            5 pretend shops (Vet, Garage, General Store, Barn Builder, Salon), Cactus Ride, Slide, Cookie Carousel &amp; Ball Pit — with full sightlines from the curved Parents’ Lounge.
+            Five pretend shops, rides, carousel &amp; giant ball pit — all in clear view of the curved Parents’ Lounge.
           </p>
         </div>
       </div>
@@ -756,7 +781,7 @@
             <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
             <div>
               <h2 class="text-sm sm:text-base font-bold leading-tight">Live Store Experience Walkthrough — Unit 081–087 (47m Frontage)</h2>
-              <p class="text-xs font-medium opacity-85">Watch cinema crowds, condo families, UPM students &amp; PGH staff order live — and watch the Oink &amp; Moo % battle swing in real time!</p>
+              <p class="text-xs font-medium opacity-85">Watch guests dine, sip, play, and flip pancakes live — tap any pulsing <strong>i</strong> pin to inspect real interior photos.</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 tts-skip">
@@ -770,10 +795,6 @@
             <button type="button" onclick="triggerCinemaWave()"
               class="game-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
               Cinema Wave (+18)
-            </button>
-            <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg', 'Official Unit 081–087 Floor Plan & Storefront Elevation (Slide 17)')"
-              class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF7] text-[#1F242D]">
-              Floor Plan
             </button>
             <button id="sim-pause-btn" type="button" onclick="toggleSimPause()"
               class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#567CA2] text-white">
@@ -817,23 +838,10 @@
 
           <div class="sm:hidden flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--content)] text-[var(--foreground)] tts-skip">
             <span>👆 Swipe floorplan left/right</span>
-            <span style="color:#DE4D33;">Tap any area for its photo!</span>
+            <span style="color:#DE4D33;">Tap any ⓘ pin for photos</span>
           </div>
           <div id="canvas-shell" class="w-full overflow-x-auto rounded-2xl border-2 border-[#1F242D] bg-[#EFE3BE]">
             <canvas id="floorplan-canvas" class="block cursor-pointer" style="min-width:560px;"></canvas>
-          </div>
-
-          <!-- Quick Zone Photo Strip (Mirrors Clickable Areas on the Floorplan!) -->
-          <div class="flex flex-wrap items-center justify-between gap-1.5 px-1 tts-skip">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] shrink-0">Tap Area Photos:</span>
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full">
-              <button type="button" onclick="openZonePhotoModal('cafe', 'Café Dining Area')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Café Dining</button>
-              <button type="button" onclick="openZonePhotoModal('storefront', 'Pick Your Sip &amp; Café Bar')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Pick Your Sip</button>
-              <button type="button" onclick="openZonePhotoModal('brunch', 'Sunny Side Brunch &amp; Squishy Shop')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Sunny Side</button>
-              <button type="button" onclick="openZonePhotoModal('checkin', 'Playtown Check-In &amp; Lockers')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Check-In</button>
-              <button type="button" onclick="openZonePhotoModal('playtown', 'Pretend Shops, Cactus Ride &amp; Ball Pit')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Playtown &amp; Ball Pit</button>
-              <button type="button" onclick="openZonePhotoModal('lounge', 'Curved Parents’ Lounge &amp; Carousel')" class="game-pill px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 bg-[#FFFDF7] text-[#1F242D] hover:bg-[#F7CA44]">Parents’ Lounge</button>
-            </div>
           </div>
 
           <!-- Clean Activity Counters -->
@@ -861,65 +869,33 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--muted-foreground)] tts-skip">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span class="font-bold text-[var(--foreground)]">Guests Shown:</span>
-              <span>👨‍👧 Families</span>
-              <span>🎬 Cinema Crowd</span>
-              <span>🩺 PGH &amp; 🎒 UPM</span>
-              <span>👩‍🍳 Store Staff</span>
-              <span>💬 Live Chats</span>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full font-display font-bold text-[11px] border-2 border-[#1F242D] shrink-0" style="background:#F7CA44;color:#1F242D;">i</span>
+              <span>Tap any pulsing <strong>i</strong> pin on the map to inspect its real interior photo, tap the <strong>Yellow Griddle</strong> to flip pancakes, or tap promenade guests to chat.</span>
             </div>
-            <span class="hidden sm:inline font-medium">Tip: Click <strong>any store area</strong> for its real render photo, click the <strong>Yellow Griddle</strong> to flip, or click <strong>promenade guests</strong> to chat!</span>
           </div>
         </div>
       </div>
 
-      <!-- FEATURED VISUAL SHOWCASE: FLAGSHIP STOREFRONT + 12-PAGE STORY COMIC -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="game-card overflow-hidden flex flex-col">
-          <button type="button" onclick="openLightbox('assets/storefront.jpg?v=2','Oink & Moo Storefront & Pick Your Sip — Robinsons Manila (Slide 2)')" class="relative group cursor-pointer text-left block overflow-hidden border-b-2 border-[#1F242D]">
-            <img src="assets/storefront.jpg?v=2" alt="Oink & Moo Storefront and Pick Your Sip" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
-            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">47.05m Frontage ↗</span>
-          </button>
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
-            <div class="space-y-2">
-              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#567CA2] text-white">ROBINSONS MANILA • L4 MIDTOWN</span>
-              <h3 class="text-lg font-bold leading-snug">High-Visibility Curved Storefront Beside Cinemas 6 &amp; 7</h3>
-              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                Designed to convert mall foot traffic at first glance: open-access Pick Your Sip takeaway cubbies, barn-wood framing, and clear window sightlines directly into Sunny Side Brunch and Playtown.
-              </p>
-            </div>
-            <div class="tts-skip">
-              <button type="button" onclick="switchTab('mod2')" class="game-btn px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:#567CA2;">
-                Explore Site &amp; All 6 Zones →
-              </button>
-            </div>
+      <!-- GUIDED JOURNEY NAVIGATION (OVERVIEW → SITE & ZONES) -->
+      <div class="game-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tts-skip">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span class="w-6 h-2 rounded-full" style="background:#DE4D33;"></span>
+            <button type="button" onclick="switchTab('mod2', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Site & Store Zones"></button>
+            <button type="button" onclick="switchTab('mod3', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Financials & 2027"></button>
+            <button type="button" onclick="switchTab('mod4', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Interactive Demos"></button>
+            <button type="button" onclick="switchTab('mod5', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Story Comic"></button>
+          </div>
+          <div class="text-xs min-w-0">
+            <div class="font-bold font-display text-sm text-[var(--foreground)]">Up Next: Site &amp; Store Zones</div>
+            <div class="text-[var(--muted-foreground)] truncate">Robinsons Manila catchment, official plans &amp; all 6 interior renders</div>
           </div>
         </div>
-
-        <div class="game-card overflow-hidden flex flex-col">
-          <button type="button" onclick="openComicTab(1)" class="relative group cursor-pointer text-left block overflow-hidden border-b-2 border-[#1F242D]">
-            <img src="assets/comic/comic-01.jpg" alt="How One Toy Counter Cooks Up Four Shows a Year — Page 1" class="img-natural transition-transform duration-300 group-hover:scale-[1.03]" />
-            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors flex items-center justify-center">
-              <div class="game-btn px-4 py-2 rounded-full text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">📖 Read Comic</div>
-            </div>
-            <span class="game-pill absolute bottom-2.5 right-2.5 px-2.5 py-0.5 text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">12 PAGES</span>
-          </button>
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
-            <div class="space-y-2">
-              <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold bg-[#F4A5BA]" style="color:#1F242D;">📖 ILLUSTRATED STORY • 12 PAGES</span>
-              <h3 class="text-lg font-bold leading-snug">How One Toy Counter Cooks Up Four Shows a Year</h3>
-              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                Follow 7-year-old Mia, Mom Elena, and Chef Nico to see how Sunny Side Brunch turns walk-in traffic into interactive toy theater — and why one fixed counter powers four seasonal refreshes a year.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 tts-skip">
-              <button type="button" onclick="openComicTab(1)" class="game-btn px-4 py-2 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
-                📖 Open 12-Page Comic Reader →
-              </button>
-            </div>
-          </div>
-        </div>
+        <button type="button" onclick="switchTab('mod2', { scrollTop: true })"
+          class="game-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white shrink-0 inline-flex items-center justify-center gap-1.5" style="background:#567CA2;">
+          Continue to Site &amp; Zones →
+        </button>
       </div>
     </section>
 
@@ -944,15 +920,15 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div class="game-subcard p-3 space-y-1">
-                <div class="font-bold font-display text-sm" style="color:#DE4D33;">1. Nearby Residents</div>
+                <div class="font-bold font-display text-sm" style="color:#DE4D33;">Nearby Residents</div>
                 <p class="text-[var(--muted-foreground)] leading-relaxed">Families at <strong>Robinsons Place Residences</strong> and <strong>Adriatico Residences</strong> reach Playtown directly from home.</p>
               </div>
               <div class="game-subcard p-3 space-y-1">
-                <div class="font-bold font-display text-sm" style="color:#567CA2;">2. Students &amp; Staff</div>
+                <div class="font-bold font-display text-sm" style="color:#567CA2;">Students &amp; Staff</div>
                 <p class="text-[var(--muted-foreground)] leading-relaxed">Daily coffee, matcha &amp; squishy shoppers from <strong>UP Manila</strong>, <strong>St. Paul University Manila</strong>, and <strong>Philippine General Hospital</strong>.</p>
               </div>
               <div class="game-subcard p-3 space-y-1">
-                <div class="font-bold font-display text-sm" style="color:#15803D;">3. Local Families</div>
+                <div class="font-bold font-display text-sm" style="color:#15803D;">Local Families</div>
                 <p class="text-[var(--muted-foreground)] leading-relaxed">Parents from <strong>Ermita &amp; Malate</strong> pair errands with play sessions; quarterly toy kitchen refreshes drive repeat visits.</p>
               </div>
             </div>
@@ -963,79 +939,95 @@
       <!-- Official Location Plan & Floor Plan Side-by-Side (Slides 16 & 17 — Unstretched!) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="game-card overflow-hidden flex flex-col justify-between">
-          <div class="px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="background:#567CA2;color:#FFFDF7;">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">Slide 16 • Official Robinsons Land Plan</div>
-              <h3 class="text-base font-bold">Unit 081–087 Faces Cinemas 6 &amp; 7</h3>
-            </div>
-            <button type="button" onclick="openLightbox('assets/location-plan.jpg','Robinsons Land Corporation Location Plan — Unit 081–087 (363.78 m²)')"
-              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Zoom ↗</button>
+          <div class="px-4 py-3 border-b-2 border-[#1F242D]" style="background:#567CA2;color:#FFFDF7;">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:#F7CA44;">Slide 16 • Official Robinsons Land Plan</div>
+            <h3 class="text-base font-bold">Unit 081–087 Faces Cinemas 6 &amp; 7</h3>
           </div>
-          <button type="button" onclick="openLightbox('assets/location-plan.jpg','Robinsons Land Corporation Location Plan — Unit 081–087 (363.78 m²)')" class="block w-full cursor-pointer bg-white">
+          <button type="button" onclick="openLightbox('assets/location-plan.jpg','Robinsons Land Corporation Location Plan — Unit 081–087 (363.78 m²)')" class="block w-full cursor-zoom-in bg-white" title="Tap to enlarge location plan">
             <img src="assets/location-plan.jpg" alt="Robinsons Manila Unit 081-087 Location Plan" class="img-natural" />
           </button>
           <div class="p-3.5 text-xs text-[var(--muted-foreground)] border-t-2 border-[var(--card-border)]">
-            The curving <strong>363.78 m²</strong> Level 4 Midtown Wing site sits steps from <strong>Cinemas 6 &amp; 7</strong>, Yakimix, Kuya J, and Popeyes — giving maximum visibility as families watch the chef fill squishy orders.
+            Steps from <strong>Cinemas 6 &amp; 7</strong>, Yakimix, Kuya J, and Popeyes — giving clear sightlines as families watch the chef fill squishy orders. Tap plan to enlarge.
           </div>
         </div>
 
         <div class="game-card overflow-hidden flex flex-col justify-between">
-          <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D] flex items-center justify-between" style="color:#1F242D;">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#9A3412;">Slide 17 • Architectural Layout</div>
-              <h3 class="text-base font-bold">47.05 m Curved Frontage &amp; Elevation</h3>
-            </div>
-            <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg','Proposed Expansion Layout & Storefront Elevation (Slide 17)')"
-              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Zoom ↗</button>
+          <div class="tile-yellow-bar px-4 py-3 border-b-2 border-[#1F242D]" style="color:#1F242D;">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:#9A3412;">Slide 17 • Architectural Layout</div>
+            <h3 class="text-base font-bold">47.05 m Curved Frontage &amp; Elevation</h3>
           </div>
-          <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg','Proposed Expansion Layout & Storefront Elevation (Slide 17)')" class="block w-full cursor-pointer bg-white">
+          <button type="button" onclick="openLightbox('assets/floorplan-ref.jpg','Proposed Expansion Layout & Storefront Elevation (Slide 17)')" class="block w-full cursor-zoom-in bg-white" title="Tap to enlarge architectural floor plan">
             <img src="assets/floorplan-ref.jpg" alt="Unit 081-087 Floor Plan and Storefront Elevation" class="img-natural" />
           </button>
           <div class="p-3.5 text-xs text-[var(--muted-foreground)] border-t-2 border-[var(--card-border)]">
-            Zoned from left to right for smooth guest flow: <strong>Café Dining → Café Bar &amp; Takeaway → Sunny Side Squishy Show → Souvenir Shop → Playgate &amp; Lockers → Parents’ Lounge &amp; Playtown</strong>.
+            Zoned left to right: <strong>Café Dining → Café Bar &amp; Takeaway → Sunny Side Squishy Show → Souvenir Shop → Playgate &amp; Lockers → Parents’ Lounge &amp; Playtown</strong>. Tap plan to enlarge.
           </div>
         </div>
       </div>
 
       <!-- 6 Store Zones Concept Gallery (100% Unstretched Native Aspect Ratios!) -->
       <div class="game-card p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold">Architectural Interior Renders — All 6 Store Zones</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Preserved at exact original aspect ratio from the Concept Overview deck — click any render to inspect full size.</p>
-          </div>
-          <span class="game-pill px-2.5 py-0.5 text-xs font-bold bg-[var(--content)]">Click to Zoom</span>
+        <div>
+          <h3 class="text-base font-bold">Architectural Interior Renders — All 6 Store Zones</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Tap any zone render to open the full-size viewer and step across all six spaces.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <button type="button" onclick="openLightbox('assets/storefront.jpg?v=2','Oink & Moo Storefront & Pick Your Sip (Slide 2)')"
+          <button type="button" onclick="openZonePhotoModal('storefront', 'Pick Your Sip &amp; Storefront')"
             class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
             <img src="assets/storefront.jpg?v=2" alt="Storefront and Pick Your Sip" class="img-natural" />
             <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Storefront &amp; Pick Your Sip</span><span class="text-[var(--muted-foreground)]">Slide 2</span></div>
           </button>
-          <button type="button" onclick="openLightbox('assets/sunny-brunch.jpg?v=2','Sunny Side Brunch & Squishy Shop (Slide 4)')"
+          <button type="button" onclick="openZonePhotoModal('brunch', 'Sunny Side Brunch &amp; Squishy Shop')"
             class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
             <img src="assets/sunny-brunch.jpg?v=2" alt="Sunny Side Brunch and Squishy Shop" class="img-natural" />
             <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Sunny Side Brunch &amp; Shop</span><span class="text-[var(--muted-foreground)]">Slide 4</span></div>
           </button>
-          <button type="button" onclick="openLightbox('assets/playtown-checkin.jpg?v=2','Playtown Check-In Counter & Lockers (Slide 9)')"
+          <button type="button" onclick="openZonePhotoModal('checkin', 'Playtown Check-In &amp; Lockers')"
             class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
             <img src="assets/playtown-checkin.jpg?v=2" alt="Playtown Check-In and Lockers" class="img-natural" />
             <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Playtown Check-In &amp; Lockers</span><span class="text-[var(--muted-foreground)]">Slide 9</span></div>
           </button>
-          <button type="button" onclick="openLightbox('assets/playtown-shops.jpg?v=2','Playtown Pretend Shops, Cactus Ride & Ball Pit (Slide 10)')"
+          <button type="button" onclick="openZonePhotoModal('playtown', 'Pretend Shops, Cactus Ride &amp; Ball Pit')"
             class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
             <img src="assets/playtown-shops.jpg?v=2" alt="Playtown Pretend Shops" class="img-natural" />
             <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Pretend Shops &amp; Cactus Ride</span><span class="text-[var(--muted-foreground)]">Slide 10</span></div>
           </button>
-          <button type="button" onclick="openLightbox('assets/parents-lounge.jpg?v=2','Curved Parents Lounge & Cookie Carousel (Slide 11)')"
+          <button type="button" onclick="openZonePhotoModal('lounge', 'Curved Parents’ Lounge &amp; Carousel')"
             class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
             <img src="assets/parents-lounge.jpg?v=2" alt="Parents Lounge and Cookie Carousel" class="img-natural" />
             <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Parents’ Lounge &amp; Carousel</span><span class="text-[var(--muted-foreground)]">Slide 11</span></div>
           </button>
-          <button type="button" onclick="openLightbox('assets/cafe-dining.jpg?v=2','Oink & Moo Café Dining Area (Slide 12)')"
+          <button type="button" onclick="openZonePhotoModal('cafe', 'Café Dining &amp; Cow-Print Walls')"
             class="game-subcard overflow-hidden text-left cursor-pointer transition-transform hover:-translate-y-0.5">
             <img src="assets/cafe-dining.jpg?v=2" alt="Café Dining Area" class="img-natural" />
             <div class="px-3 py-2 text-xs font-bold flex justify-between"><span>Café Dining &amp; Cow-Print Walls</span><span class="text-[var(--muted-foreground)]">Slide 12</span></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- GUIDED JOURNEY NAVIGATION (SITE & ZONES → FINANCIALS & 2027) -->
+      <div class="game-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tts-skip">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <button type="button" onclick="switchTab('mod1', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Overview & Live Store"></button>
+            <span class="w-6 h-2 rounded-full" style="background:#DE4D33;"></span>
+            <button type="button" onclick="switchTab('mod3', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Financials & 2027"></button>
+            <button type="button" onclick="switchTab('mod4', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Interactive Demos"></button>
+            <button type="button" onclick="switchTab('mod5', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Story Comic"></button>
+          </div>
+          <div class="text-xs min-w-0">
+            <div class="font-bold font-display text-sm text-[var(--foreground)]">Up Next: Financials &amp; 2027 Roadmap</div>
+            <div class="text-[var(--muted-foreground)] truncate">Monthly sales scenarios, payback calculator &amp; opening timeline</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+          <button type="button" onclick="switchTab('mod1', { scrollTop: true })"
+            class="game-btn px-3.5 py-2.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+            ← Overview
+          </button>
+          <button type="button" onclick="switchTab('mod3', { scrollTop: true })"
+            class="game-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+            Financials &amp; 2027 →
           </button>
         </div>
       </div>
@@ -1127,7 +1119,7 @@
               <span class="game-pill inline-block px-2.5 py-0.5 text-xs font-bold text-white" style="background:#DE4D33;">WALK-IN SOUVENIR ENGINE</span>
               <h3 class="text-base font-bold">₱33,300 – ₱50,000 / Day Target</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                Walk-ins can order squishies &amp; slime at Sunny Side Brunch <strong>without a Playtown ticket</strong>. Adjust average takeout basket below to inspect daily unit volume required:
+                Adjust the average takeout basket below to see daily Sunny Side Brunch boxes needed for the selected scenario:
               </p>
             </div>
             <div class="space-y-1.5">
@@ -1256,7 +1248,7 @@
           <div class="game-subcard p-3.5 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="font-bold font-display text-sm" style="color:#567CA2;">Nov–Dec 2026</span>
-              <span class="px-2 py-0.5 rounded-full font-bold bg-[#DCFCE7]" style="color:#15803D;">Phase 1</span>
+              <span class="px-2 py-0.5 rounded-full font-bold bg-[#DCFCE7]" style="color:#15803D;">Lease</span>
             </div>
             <div class="font-bold">Lease &amp; Site Handover</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">Finalize lease terms with Robinsons, sign the agreement, and arrange site handover for Unit 081–087.</p>
@@ -1265,7 +1257,7 @@
           <div class="p-3.5 rounded-2xl border-2 border-[#DE4D33] space-y-1.5" style="background:rgba(247,202,68,0.28);">
             <div class="flex items-center justify-between">
               <span class="font-bold font-display text-sm" style="color:#DE4D33;">Dec 2026–Jan 2027</span>
-              <span class="game-pill px-2 py-0.5 font-bold bg-[#DE4D33] text-white">Now</span>
+              <span class="game-pill px-2 py-0.5 font-bold bg-[#DE4D33] text-white">Active Round</span>
             </div>
             <div class="font-bold">Funding Round &amp; Build-Out</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">Close the funding round and allocate the build-out budget for Playtown, Café, and Sunny Side Brunch.</p>
@@ -1274,7 +1266,7 @@
           <div class="game-subcard p-3.5 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="font-bold font-display text-sm" style="color:#567CA2;">Jan–Feb 2027</span>
-              <span class="px-2 py-0.5 rounded-full font-bold bg-[#FFFDF7] border border-[#1F242D]" style="color:#1F242D;">Phase 3</span>
+              <span class="px-2 py-0.5 rounded-full font-bold bg-[#FFFDF7] border border-[#1F242D]" style="color:#1F242D;">Build-Out</span>
             </div>
             <div class="font-bold">Install, Hire &amp; Rehearse</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">Install and test the play equipment and modular toy kitchen. Hire staff and rehearse theatrical service.</p>
@@ -1283,11 +1275,38 @@
           <div class="game-subcard p-3.5 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="font-bold font-display text-sm" style="color:#15803D;">March 2027</span>
-              <span class="px-2 py-0.5 rounded-full font-bold bg-[#F7CA44] border border-[#1F242D]" style="color:#1F242D;">Launch!</span>
+              <span class="px-2 py-0.5 rounded-full font-bold bg-[#F7CA44] border border-[#1F242D]" style="color:#1F242D;">Opening</span>
             </div>
             <div class="font-bold">Grand Opening</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">Target the grand opening of Oink &amp; Moo Playtown &amp; Café at Robinsons Manila Level 4 Midtown Wing.</p>
           </div>
+        </div>
+      </div>
+
+      <!-- GUIDED JOURNEY NAVIGATION (FINANCIALS & 2027 → INTERACTIVE DEMOS) -->
+      <div class="game-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tts-skip">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <button type="button" onclick="switchTab('mod1', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Overview & Live Store"></button>
+            <button type="button" onclick="switchTab('mod2', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Site & Store Zones"></button>
+            <span class="w-6 h-2 rounded-full" style="background:#DE4D33;"></span>
+            <button type="button" onclick="switchTab('mod4', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Interactive Demos"></button>
+            <button type="button" onclick="switchTab('mod5', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Story Comic"></button>
+          </div>
+          <div class="text-xs min-w-0">
+            <div class="font-bold font-display text-sm text-[var(--foreground)]">Up Next: Interactive Guest Demos</div>
+            <div class="text-[var(--muted-foreground)] truncate">Try the Takeaway Cubby Wall &amp; quarterly modular toy kitchen hands-on</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+          <button type="button" onclick="switchTab('mod2', { scrollTop: true })"
+            class="game-btn px-3.5 py-2.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+            ← Site &amp; Zones
+          </button>
+          <button type="button" onclick="switchTab('mod4', { scrollTop: true })"
+            class="game-btn px-4 py-2.5 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
+            Interactive Demos →
+          </button>
         </div>
       </div>
     </section>
@@ -1296,25 +1315,6 @@
     <!-- TAB 4: INTERACTIVE GUEST EXPERIENCE DEMOS                          -->
     <!-- ================================================================== -->
     <section id="panel-mod4" class="module-panel hidden space-y-5">
-
-      <!-- Compact Intro Card -->
-      <div class="game-card p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <img src="assets/oink-badge.png" alt="Oink" class="w-9 h-9 aspect-square object-contain shrink-0" />
-          <div>
-            <h2 class="text-base sm:text-lg font-bold leading-tight">Interactive Guest Experience Demos</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Try the two signature storefront hooks hands-on: Pick Your Sip takeaway cubbies with viral Team Oink vs. Moo balloon handles, and Sunny Side Brunch’s quarterly lift-off toy counter.</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 tts-skip">
-          <button type="button" onclick="openVideoTab()" class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
-            ▶ Watch Top 5:47 Video
-          </button>
-          <button type="button" onclick="openComicTab(1)" class="game-btn px-3 py-1.5 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
-            📖 12-Page Comic
-          </button>
-        </div>
-      </div>
 
       <!-- INTERACTIVE GUEST EXPERIENCE DEMOS (PICK YOUR SIP + QUARTERLY TOY KITCHEN) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1340,7 +1340,7 @@
                 </div>
               </div>
               <div class="sm:col-span-6 space-y-2.5">
-                <div class="text-xs font-bold font-display">1. Pick a Character Handle:</div>
+                <div class="text-xs font-bold font-display">Choose a Character Handle:</div>
                 <div class="grid grid-cols-2 gap-2">
                   <button id="btn-team-oink" type="button" onclick="selectCupTeam('oink')"
                     class="game-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5" style="background:#F4A5BA;color:#1F242D;">
@@ -1351,7 +1351,7 @@
                     <img src="assets/moo-badge.png" alt="Moo" class="w-5 h-5 aspect-square object-contain" /> Moo
                   </button>
                 </div>
-                <div class="text-xs font-bold font-display pt-0.5">2. Pick a Takeaway Cubby:</div>
+                <div class="text-xs font-bold font-display pt-0.5">Choose a Takeaway Cubby:</div>
                 <div class="space-y-1.5">
                   <button type="button" onclick="selectDrink('01','Iced Barn Latte',165)" data-drink="01" class="drink-card w-full px-2.5 py-1.5 rounded-xl border-2 text-left text-xs flex justify-between cursor-pointer">
                     <span><strong style="color:#567CA2;">01</strong> Iced Barn Latte</span><span class="font-mono font-bold">₱165</span>
@@ -1453,12 +1453,10 @@
               <div class="text-xs font-bold uppercase tracking-wider" style="color:#9A3412;">Slides 6–8 • Built-In Repeat Visits</div>
               <h3 class="text-base font-bold">A New Toy Menu Every Quarter</h3>
             </div>
-            <div class="flex items-center gap-1.5 tts-skip">
-              <button type="button" onclick="openKitchenFullscreen()"
-                class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:#DE4D33;">⛶ Full Screen</button>
-              <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Modular Lift-Off Yellow Counter Architecture (Slide 7)')"
-                class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Lift-Off Spec ↗</button>
-            </div>
+            <button type="button" onclick="openKitchenFullscreen()" aria-label="Open Slides 6 to 8 in full screen"
+              class="game-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white tts-skip" style="background:#DE4D33;" title="Open Full Screen (unobstructed faces)">
+              ⛶ Full Screen
+            </button>
           </div>
 
           <div class="p-4 space-y-3.5 flex-1">
@@ -1472,13 +1470,7 @@
             <!-- Unobstructed Top Stage Info Strip (Zero overlays on faces!) -->
             <div class="flex flex-wrap items-center justify-between gap-2 tts-skip">
               <span id="kitchen-sign" class="game-pill px-3 py-1 text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">Q1 • Pancake Kitchen</span>
-              <div class="flex items-center gap-1.5">
-                <span id="kitchen-status" class="game-pill px-2.5 py-1 text-[11px] sm:text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Tap Action Button!</span>
-                <button type="button" onclick="openKitchenFullscreen()" aria-label="Open Slides 6 to 8 in full screen"
-                  class="game-btn px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-[#567CA2] text-white" title="Open Full Screen (unobstructed faces)">
-                  ⛶ Full Screen
-                </button>
-              </div>
+              <span id="kitchen-status" class="game-pill px-2.5 py-1 text-[11px] sm:text-xs font-bold bg-[#F7CA44]" style="color:#1F242D;">Tap Action Button!</span>
             </div>
 
             <!-- 100% Unobstructed Quarterly Scene Image + Action Video Stage (Zero text over faces!) -->
@@ -1518,20 +1510,44 @@
 
             <!-- Modular Counter Low-CapEx Advantage (Slide 7) -->
             <div class="game-subcard p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-              <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Lift-Off Modular Counter Architecture (Slide 7)')" class="sm:col-span-5 rounded-xl overflow-hidden border-2 border-[#1F242D] cursor-pointer">
+              <button type="button" onclick="openLightbox('assets/mod-counter.jpg','Lift-Off Modular Counter Architecture (Slide 7)')" class="sm:col-span-5 rounded-xl overflow-hidden border-2 border-[#1F242D] cursor-zoom-in" title="Tap to enlarge lift-off counter diagram">
                 <img src="assets/mod-counter.jpg" alt="Modular Lift-Off Counter" class="img-natural" />
               </button>
-              <div class="sm:col-span-7 space-y-2 text-xs">
+              <div class="sm:col-span-7 space-y-1.5 text-xs">
                 <div class="font-bold font-display text-sm">Low-CapEx Quarterly Refreshes</div>
                 <p class="text-[var(--muted-foreground)] leading-relaxed">
-                  The yellow worktop stays fixed while staff simply lift off the griddle, drop in the slime dispenser, swap the sign, and bring out fresh seasonal boxes — giving repeat families a brand-new reason to visit every quarter.
+                  The yellow worktop stays fixed while staff simply lift off the griddle, drop in the next toy module, swap the sign, and bring out fresh seasonal boxes every quarter.
                 </p>
-                <button type="button" onclick="openComicTab(7)" class="game-btn px-3 py-1 rounded-lg text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
-                  📖 See How It Works in the Comic →
-                </button>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- GUIDED JOURNEY NAVIGATION (INTERACTIVE DEMOS → STORY COMIC) -->
+      <div class="game-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tts-skip">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <button type="button" onclick="switchTab('mod1', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Overview & Live Store"></button>
+            <button type="button" onclick="switchTab('mod2', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Site & Store Zones"></button>
+            <button type="button" onclick="switchTab('mod3', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Financials & 2027"></button>
+            <span class="w-6 h-2 rounded-full" style="background:#DE4D33;"></span>
+            <button type="button" onclick="switchTab('mod5', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Story Comic"></button>
+          </div>
+          <div class="text-xs min-w-0">
+            <div class="font-bold font-display text-sm text-[var(--foreground)]">Up Next: Illustrated Story Comic</div>
+            <div class="text-[var(--muted-foreground)] truncate">Follow Mia, Elena &amp; Chef Nico across 12 illustrated story pages</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+          <button type="button" onclick="switchTab('mod3', { scrollTop: true })"
+            class="game-btn px-3.5 py-2.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+            ← Financials
+          </button>
+          <button type="button" onclick="switchTab('mod5', { scrollTop: true })"
+            class="game-btn px-4 py-2.5 rounded-xl text-xs font-bold" style="background:#F4A5BA;color:#1F242D;">
+            Story Comic →
+          </button>
         </div>
       </div>
     </section>
@@ -1593,7 +1609,6 @@
                  style="box-shadow:0 6px 0 #1F242D;">
               <button type="button" onclick="handleComicStageTap()" class="relative block w-full cursor-zoom-in group" title="Tap for full-screen swipeable reader">
                 <img id="comic-stage-img" src="assets/comic/comic-01.jpg" alt="Comic Page 1 — How One Toy Counter Cooks Up Four Shows a Year" class="img-natural" />
-                <span class="game-pill absolute bottom-2 right-2 px-2.5 py-0.5 text-[11px] font-bold bg-[#FFFDF7]/95 opacity-90 group-hover:opacity-100" style="color:#1F242D;">⛶ Tap Full Screen</span>
               </button>
             </div>
 
@@ -1652,21 +1667,29 @@
         </div>
       </div>
 
-      <!-- Bottom Quick Bridge to Financials & Live Demo -->
-      <div class="game-card p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <img src="assets/moo-badge.png" alt="Moo" class="w-9 h-9 aspect-square object-contain shrink-0" />
-          <div class="text-xs">
-            <div class="font-bold font-display text-sm">Ready to see how one counter drives ₱1.0M–₱1.5M/mo in souvenir sales?</div>
-            <div class="text-[var(--muted-foreground)]">Test the live quarterly counter demo or explore the Slide 18 financial scenarios.</div>
+      <!-- GUIDED JOURNEY NAVIGATION (END OF TOUR → BACK TO OVERVIEW) -->
+      <div class="game-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tts-skip">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <button type="button" onclick="switchTab('mod1', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Overview & Live Store"></button>
+            <button type="button" onclick="switchTab('mod2', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Site & Store Zones"></button>
+            <button type="button" onclick="switchTab('mod3', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Financials & 2027"></button>
+            <button type="button" onclick="switchTab('mod4', { scrollTop: true })" class="w-2.5 h-2 rounded-full bg-[#1F242D]/25 hover:bg-[#567CA2] cursor-pointer" title="Interactive Demos"></button>
+            <span class="w-6 h-2 rounded-full" style="background:#DE4D33;"></span>
+          </div>
+          <div class="text-xs min-w-0">
+            <div class="font-bold font-display text-sm text-[var(--foreground)]">You’ve Explored the Full Investor Pitch</div>
+            <div class="text-[var(--muted-foreground)] truncate">Revisit the concept film, live store map, or jump to any section above</div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="switchTab('mod4')" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold" style="background:#F7CA44;color:#1F242D;">
-            Try Quarterly Counter Demo
+        <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+          <button type="button" onclick="switchTab('mod4', { scrollTop: true })"
+            class="game-btn px-3.5 py-2.5 rounded-xl text-xs font-bold" style="background:#FFFDF7;color:#1F242D;">
+            ← Interactive Demos
           </button>
-          <button type="button" onclick="switchTab('mod3')" class="game-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
-            View Financial Projections →
+          <button type="button" onclick="switchTab('mod1', { scrollTop: true })"
+            class="game-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white" style="background:#DE4D33;">
+            Back to Overview ↺
           </button>
         </div>
       </div>
@@ -2850,6 +2873,14 @@
   // ============================================================================
   // NAVIGATION & VIDEO CONTROLS
   // ============================================================================
+  const SECTION_LABELS = {
+    mod1: 'Overview & Live Store',
+    mod2: 'Site & Store Zones',
+    mod3: 'Financials & 2027',
+    mod4: 'Interactive Demos',
+    mod5: 'Story Comic'
+  };
+
   function switchTab(modId, opts = {}) {
     if (!opts.fromTTS && typeof ttsState !== 'undefined' && ttsState.active) {
       pauseTTSForTabSwitch();
@@ -2868,12 +2899,13 @@
       b.setAttribute('aria-selected', act ? 'true' : 'false');
       b.style.background = act ? '#F7CA44' : '#FFFDF7';
       b.style.color = '#1F242D';
-      if (act && !opts.silentScroll && b.parentElement) {
-        const nav = b.parentElement;
-        const left = b.offsetLeft - (nav.clientWidth - b.clientWidth) / 2;
-        nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-      }
+      b.style.transform = act ? 'translateY(-1px)' : '';
     });
+    const secLabel = document.getElementById('hdr-active-section-label');
+    if (secLabel && SECTION_LABELS[modId]) secLabel.textContent = SECTION_LABELS[modId];
+    if (opts.scrollTop && typeof window !== 'undefined' && window.scrollTo) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     if (modId === 'mod1') resizeFloorplanCanvas();
     if (modId !== 'mod1') {
       const vid = document.getElementById('blueprint-video');
@@ -3668,37 +3700,64 @@
     return false;
   }
 
+  const FLOORPLAN_HOTSPOTS = [
+    { key: 'cafe',       x: 62,  y: 134, id: 'cafe',       focus: 'Café Dining Area',                     box: [34, 46, 164, 224],  ring: '#DE4D33', phase: 0.0 },
+    { key: 'storefront', x: 194, y: 146, id: 'storefront', focus: 'Pick Your Sip & Café Bar',             box: [164, 46, 288, 196], ring: '#567CA2', phase: 0.9 },
+    { key: 'brunch',     x: 386, y: 114, id: 'brunch',     focus: 'Sunny Side Brunch & Squishy Shop',     box: [288, 46, 414, 170], ring: '#D97706', phase: 1.8 },
+    { key: 'checkin',    x: 484, y: 82,  id: 'checkin',    focus: 'Playtown Check-In & Lockers',          box: [414, 46, 562, 160], ring: '#3D668E', phase: 2.7 },
+    { key: 'lounge',     x: 636, y: 214, id: 'lounge',     focus: 'Curved Parents’ Lounge & Carousel',    box: [422, 152, 798, 294], ring: '#DE4D33', phase: 3.6 },
+    { key: 'playtown',   x: 668, y: 96,  id: 'playtown',   focus: 'Pretend Shops, Slide & Cactus Ride',   box: [562, 46, 820, 326], ring: '#15803D', phase: 4.5 },
+    { key: 'ballpit',    x: 864, y: 250, id: 'playtown',   focus: 'Giant Ball Pit & Toddler Slide',       box: [804, 174, 926, 330], ring: '#1D4ED8', phase: 5.4 }
+  ];
+
+  function getHotspotAt(x, y, radius = 22) {
+    let best = null;
+    let bestDist = radius;
+    for (const h of FLOORPLAN_HOTSPOTS) {
+      const d = Math.hypot(x - h.x, y - h.y);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = h;
+      }
+    }
+    return best;
+  }
+
   function getFloorplanZoneAt(x, y) {
+    // Direct hit on any pulsing "i" info hotspot pin takes priority
+    const pin = getHotspotAt(x, y, 22);
+    if (pin) return { id: pin.id, focus: pin.focus, box: pin.box, hotspotKey: pin.key };
+
     // Pick Your Sip exterior striped awning & takeaway cubby strip
     if (x >= 162 && x <= 228 && y >= 166 && y <= 202) {
-      return { id: 'storefront', focus: 'Pick Your Sip Takeaway Wall', box: [164, 46, 224, 196] };
+      return { id: 'storefront', focus: 'Pick Your Sip Takeaway Wall', box: [164, 46, 224, 196], hotspotKey: 'storefront' };
     }
     if (!isInsideUnitFootprint(x, y)) return null;
 
     if (x >= 796 && y >= 174) {
-      return { id: 'playtown', focus: 'Giant Ball Pit & Toddler Slide', box: [804, 174, 926, 330] };
+      return { id: 'playtown', focus: 'Giant Ball Pit & Toddler Slide', box: [804, 174, 926, 330], hotspotKey: 'ballpit' };
     }
     if (x < 164) {
-      return { id: 'cafe', focus: 'Café Dining Area', box: [34, 46, 164, 224] };
+      return { id: 'cafe', focus: 'Café Dining Area', box: [34, 46, 164, 224], hotspotKey: 'cafe' };
     }
     if (x < 288) {
-      return { id: 'storefront', focus: x < 224 ? 'Pick Your Sip & Espresso Bar' : 'Café Bar & High-Top Stools', box: [164, 46, 288, 186] };
+      return { id: 'storefront', focus: x < 224 ? 'Pick Your Sip & Espresso Bar' : 'Café Bar & High-Top Stools', box: [164, 46, 288, 186], hotspotKey: 'storefront' };
     }
     if (x < 414) {
-      return { id: 'brunch', focus: x < 356 ? 'Sunny Side Brunch Counter' : 'Squishy Shop', box: [288, 46, 414, 170] };
+      return { id: 'brunch', focus: x < 356 ? 'Sunny Side Brunch Counter' : 'Squishy Shop', box: [288, 46, 414, 170], hotspotKey: 'brunch' };
     }
     if (x < 562 && y < loungeDividerY(x)) {
       const sub = x < 458 ? 'Playtown Check-In & Playgate' : (x < 512 ? 'Checkered Lockers & Shoe Bench' : 'Wooden Barn Playhouse');
-      return { id: 'checkin', focus: sub, box: [414, 46, 562, 160] };
+      return { id: 'checkin', focus: sub, box: [414, 46, 562, 160], hotspotKey: 'checkin' };
     }
     if (x >= 422 && x <= 724 && y >= loungeDividerY(x)) {
-      return { id: 'lounge', focus: 'Curved Parents’ Lounge', box: [422, 152, 722, 294] };
+      return { id: 'lounge', focus: 'Curved Parents’ Lounge', box: [422, 152, 722, 294], hotspotKey: 'lounge' };
     }
     if (Math.hypot(x - 754, y - 178) <= 44) {
-      return { id: 'lounge', focus: 'Cookie Carousel Arena', box: [710, 134, 798, 222] };
+      return { id: 'lounge', focus: 'Cookie Carousel Arena', box: [710, 134, 798, 222], hotspotKey: 'lounge' };
     }
     const playFocus = (x >= 746 && y >= 248) ? 'Toddler Lawn & Ride-On Cars' : 'Pretend Shops, Slide & Cactus Ride';
-    return { id: 'playtown', focus: playFocus, box: [562, 46, 820, 326] };
+    return { id: 'playtown', focus: playFocus, box: [562, 46, 820, 326], hotspotKey: 'playtown' };
   }
 
   function handleCanvasMove(evt) {
@@ -3717,31 +3776,39 @@
 
   function handleCanvasClick(evt) {
     const canvas = document.getElementById('floorplan-canvas');
+    if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     const scale = parseFloat(canvas.dataset.scale) || 1;
     const x = (evt.clientX - rect.left) / scale;
     const y = (evt.clientY - rect.top) / scale;
 
-    // 1. Direct tap on the Yellow Griddle / Chef flips a pancake right inside the live game!
+    // 1. Direct click/tap on any pulsing "i" hotspot pin opens its interior render photo immediately!
+    const pinHit = getHotspotAt(x, y, 22);
+    if (pinHit) {
+      openZonePhotoModal(pinHit.id, pinHit.focus);
+      return;
+    }
+
+    // 2. Direct tap on the Yellow Griddle / Chef flips a pancake right inside the live game!
     if (x >= 292 && x <= 354 && y >= 62 && y <= 118) {
       triggerChefFlipShow(evt.clientX, evt.clientY);
       return;
     }
 
-    // 2. Cinema 6 & 7 top marquee bar or bottom Crowd Wave button
+    // 3. Cinema 6 & 7 top marquee bar or bottom Crowd Wave button
     if ((y <= 38 && x >= 340 && x <= 860) || (y >= 384 && x >= 230 && x <= 620)) {
       triggerCinemaWave();
       return;
     }
 
-    // 3. Clicking any store area opens its Architectural Interior Render photo modal!
+    // 4. Clicking anywhere else inside a store area opens its Architectural Interior Render photo modal!
     const zoneHit = getFloorplanZoneAt(x, y);
     if (zoneHit) {
       openZonePhotoModal(zoneHit.id, zoneHit.focus);
       return;
     }
 
-    // 4. Clicking promenade guests & kids triggers live speech bubbles
+    // 5. Clicking promenade guests & kids triggers live speech bubbles
     triggerCharacterChatAt(x, y, evt);
   }
 
@@ -5485,32 +5552,21 @@
     ctx.fillRect(422, 98, 8, 6); // POS screen
     ctx.restore();
 
-    // Crisp Interactive Architectural Zone Labels (with subtle vector camera icon = click to inspect render!)
+    // Crisp Interactive Architectural Zone Labels
     ctx.textAlign = 'center';
     const labelBadge = (tx, ty, txt, bgCol, txtCol, fSize, zId) => {
       const sz = fSize || 9.5;
       ctx.font = `700 ${sz}px Fredoka, sans-serif`;
       const isHov = sim.hoverZone && zId && sim.hoverZone.id === zId;
-      const camW = 9;
-      const tw = ctx.measureText(txt).width + (fSize ? 6 : 10) + camW;
+      const tw = ctx.measureText(txt).width + (fSize ? 8 : 12);
       const bh = fSize ? 13 : 14.5;
       ctx.fillStyle = isHov ? '#F7CA44' : bgCol;
       ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - bh / 2, tw, bh, 4.5); ctx.fill();
       ctx.strokeStyle = isHov ? '#1F242D' : 'rgba(31,36,45,0.34)';
       ctx.lineWidth = isHov ? 1.5 : 0.9;
       ctx.stroke();
-
-      // Tiny crisp vector camera icon on left of label text
-      const camX = tx - tw / 2 + 4.5;
-      const camY = ty - 2.4;
       ctx.fillStyle = isHov ? '#1F242D' : txtCol;
-      ctx.fillRect(camX, camY + 1, 6.2, 4.2);
-      ctx.fillRect(camX + 1.6, camY, 2.8, 1.3);
-      ctx.fillStyle = isHov ? '#F7CA44' : bgCol;
-      ctx.beginPath(); ctx.arc(camX + 3.1, camY + 3.1, 1.25, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = isHov ? '#1F242D' : txtCol;
-      ctx.fillText(txt, tx + camW / 2 - 1, ty + sz * 0.32);
+      ctx.fillText(txt, tx, ty + sz * 0.32);
     };
 
     // Subtle translucent hover tint on the active floorplan room
@@ -5537,22 +5593,6 @@
     ctx.textAlign = 'left';
 
     ctx.restore(); // End clipped unit interior
-
-    // Crisp Desktop Hover Tooltip Banner ("Click to inspect photo: ...")
-    if (sim.hoverZone) {
-      const tipTxt = `View Photo: ${sim.hoverZone.focus}`;
-      ctx.save();
-      ctx.font = '700 11px Fredoka, sans-serif';
-      const tw = ctx.measureText(tipTxt).width + 20;
-      const tx = Math.max(12, Math.min(VW - tw - 12, (sim.hoverZone.box[0] + sim.hoverZone.box[2]) / 2 - tw / 2));
-      const ty = Math.max(48, sim.hoverZone.box[1] - 24);
-      ctx.fillStyle = '#1F242D';
-      ctx.beginPath(); ctx.roundRect(tx, ty, tw, 20, 6); ctx.fill();
-      ctx.fillStyle = '#F7CA44';
-      ctx.textAlign = 'center';
-      ctx.fillText(tipTxt, tx + tw / 2, ty + 13.5);
-      ctx.restore();
-    }
 
     // 6. Crisp Architectural Outer Walls, Barn Doors, Wooden Lattice Fence, Striped Awning & Curved Glass Wall!
     ctx.save();
@@ -5748,6 +5788,76 @@
       ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
       ctx.restore();
     });
+
+    // 10.5 Pulsing Interactive "i" Map-Pin Indicators (Unmistakable Click-to-View-Photo Affordance!)
+    const tPulse = sim.frame * 0.026;
+    FLOORPLAN_HOTSPOTS.forEach(h => {
+      const isHov = !!(sim.hoverZone && (sim.hoverZone.hotspotKey === h.key || sim.hoverZone.id === h.id));
+      const p = (tPulse + h.phase * 0.16) % 1;
+      const bob = Math.sin(sim.frame * 0.08 + h.phase) * 1.1;
+      const px = h.x;
+      const py = h.y + bob;
+      const r = isHov ? 11.8 : 9.8;
+
+      ctx.save();
+      // Animated expanding beacon halo ring
+      const ringR = r + p * (isHov ? 11.5 : 8.5);
+      ctx.globalAlpha = (1 - p) * (isHov ? 0.68 : 0.48);
+      ctx.strokeStyle = isHov ? '#DE4D33' : h.ring;
+      ctx.lineWidth = isHov ? 2.4 : 1.9;
+      ctx.beginPath();
+      ctx.arc(px, py, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Tactile drop shadow
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(31,36,45,0.28)';
+      ctx.beginPath();
+      ctx.arc(px, py + 2.2, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer white rim for strong contrast over busy furniture/floors
+      ctx.fillStyle = '#FFFDF7';
+      ctx.beginPath();
+      ctx.arc(px, py, r + 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main sunny gold (or red on hover) interactive circle button
+      ctx.fillStyle = isHov ? '#DE4D33' : '#F7CA44';
+      ctx.strokeStyle = '#1F242D';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crisp geometric "i" info icon (dot + rounded stem)
+      ctx.fillStyle = isHov ? '#FFFDF7' : '#1F242D';
+      const sc = isHov ? 1.14 : 1;
+      ctx.beginPath();
+      ctx.arc(px, py - 3.6 * sc, 1.55 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(px - 1.45 * sc, py - 1.0 * sc, 2.9 * sc, 6.2 * sc, 1.3 * sc);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 10.8 Crisp Hover Tooltip Banner ("View Photo: ...")
+    if (sim.hoverZone) {
+      const tipTxt = `View Photo: ${sim.hoverZone.focus}`;
+      ctx.save();
+      ctx.font = '700 11px Fredoka, sans-serif';
+      const tw = ctx.measureText(tipTxt).width + 20;
+      const tx = Math.max(12, Math.min(VW - tw - 12, (sim.hoverZone.box[0] + sim.hoverZone.box[2]) / 2 - tw / 2));
+      const ty = Math.max(46, sim.hoverZone.box[1] - 24);
+      ctx.fillStyle = '#1F242D';
+      ctx.beginPath(); ctx.roundRect(tx, ty, tw, 20, 6); ctx.fill();
+      ctx.fillStyle = '#F7CA44';
+      ctx.textAlign = 'center';
+      ctx.fillText(tipTxt, tx + tw / 2, ty + 13.5);
+      ctx.restore();
+    }
 
     // 11. Crisp Anti-Overlap Comic Speech Bubbles
     drawSpeechBubbles(ctx);
