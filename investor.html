@@ -495,7 +495,7 @@
                   class="cursor-pointer shrink-0 transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none rounded-lg"
                   title="Tap to view Oink & Moo logo full screen" aria-label="View Oink & Moo logo full screen">
             <img src="assets/logo.png" alt="Oink & Moo Playtown & Café"
-                 class="h-[22px] sm:h-11 md:h-12 w-auto object-contain block drop-shadow-sm select-none" />
+                 class="h-[20px] sm:h-11 md:h-12 w-auto object-contain block drop-shadow-sm select-none" />
           </button>
           <div class="hidden lg:block min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider leading-tight" style="color:#F6EBC6;">Playtime, Served Sunny Side Up • Investor Deck</div>
@@ -513,7 +513,7 @@
               <img src="assets/oink-badge.png" alt="Team Oink" class="w-4 h-4 sm:w-6 sm:h-6 aspect-square object-contain" />
               <span class="font-bold font-display tabular-nums" style="color:#DE4D33;"><span id="hdr-oink-pct">52%</span></span>
             </button>
-            <div class="w-4 sm:w-12 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
+            <div class="w-3.5 sm:w-12 h-2 sm:h-2.5 rounded-full overflow-hidden flex border border-[#1F242D]" style="background:#F3E5BA;">
               <div id="hdr-oink-bar" class="h-full transition-all duration-500" style="width:52%;background:#F4A5BA;"></div>
               <div id="hdr-moo-bar" class="h-full transition-all duration-500" style="width:48%;background:#567CA2;"></div>
             </div>
@@ -535,8 +535,16 @@
           <button id="tts-hdr-btn" type="button" onclick="toggleTTS()"
             class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
             style="background:#DE4D33;" title="Read this pitch aloud with word-by-word highlighting">
-            <span id="tts-hdr-icon">🔊</span>
+            <span id="tts-hdr-icon" class="hidden sm:inline">🔊</span>
             <span id="tts-hdr-label">Listen</span>
+          </button>
+
+          <!-- Investor Pitch Deck Podcast Button (Inside the Oink & Moo Pitch Deck, 21:38) -->
+          <button id="podcast-hdr-btn" type="button" onclick="togglePodcast()" aria-pressed="false"
+            class="game-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold inline-flex items-center gap-0.5 sm:gap-1 shrink-0 text-white"
+            style="background:#15803D;" title="Play Inside the Oink and Moo Pitch Deck podcast (21:38)">
+            <span id="podcast-hdr-icon" class="hidden sm:inline">🎙️</span>
+            <span id="podcast-hdr-label">Podcast</span>
           </button>
 
           <!-- Background Music Toggle (Funny Pig.mp3) -->
@@ -1702,6 +1710,46 @@
     </div>
   </div>
 
+  <!-- FLOATING INVESTOR PODCAST PLAYER DOCK (MOBILE-FIRST!) -->
+  <div id="podcast-dock"
+       class="tts-skip fixed bottom-2.5 left-2.5 right-2.5 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-[640px] sm:max-w-[95vw] z-40 hidden">
+    <div class="game-card overflow-hidden" style="box-shadow:0 6px 0 #1F242D;">
+      <div class="w-full h-1.5 bg-[var(--content)] overflow-hidden">
+        <div id="podcast-progress-bar" class="h-full transition-all duration-200" style="width:0%;background:#15803D;"></div>
+      </div>
+      <div class="px-2.5 sm:px-3 py-2 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="podcast-dock-eq" class="w-7 h-7 rounded-xl border-2 border-[#1F242D] flex items-center justify-center shrink-0 text-white" style="background:#15803D;">
+              <span class="tts-eq"><span></span><span></span><span></span></span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold font-display truncate">Inside the Oink &amp; Moo Pitch Deck</div>
+              <div id="podcast-dock-sub" class="text-[11px] text-[var(--muted-foreground)] truncate">Investor Podcast • <span id="podcast-time-cur" class="font-mono">00:00</span> / <span id="podcast-time-dur" class="font-mono">21:38</span></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button type="button" onclick="skipPodcast(-15)" aria-label="Rewind 15 seconds"
+              class="game-btn px-1.5 sm:px-2 py-1 rounded-xl text-[10px] sm:text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">-15s</button>
+            <button id="podcast-play-btn" type="button" onclick="togglePodcast()"
+              class="game-btn px-2.5 sm:px-3 py-1 rounded-xl text-[10px] sm:text-xs font-bold text-white" style="background:#15803D;">⏸ Pause</button>
+            <button type="button" onclick="skipPodcast(15)" aria-label="Forward 15 seconds"
+              class="game-btn px-1.5 sm:px-2 py-1 rounded-xl text-[10px] sm:text-xs font-bold font-mono bg-[#FFFDF7]" style="color:#1F242D;">+15s</button>
+            <button id="podcast-speed-btn" type="button" onclick="cyclePodcastSpeed()"
+              class="game-btn px-1.5 sm:px-2 py-1 rounded-xl text-[10px] sm:text-xs font-bold font-mono bg-[#F7CA44]" style="color:#1F242D;" title="Change podcast speed">1.0x</button>
+            <button type="button" onclick="closePodcast()" aria-label="Stop and close podcast player"
+              class="game-btn px-1.5 sm:px-2 py-1 rounded-xl text-[10px] sm:text-xs font-bold bg-[#FFFDF7]" style="color:#1F242D;">✕</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="podcast-seek" type="range" min="0" max="1297" step="1" value="0"
+                 oninput="seekPodcast(this.value)" aria-label="Podcast seek bar"
+                 class="w-full accent-[#15803D]" />
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- UNSTRETCHED FULL-RES LIGHTBOX MODAL -->
   <div id="lightbox-modal" onclick="closeLightbox()"
        class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
@@ -1904,6 +1952,7 @@
   <!-- Persistent Audio Elements: Funny Pig BGM + Studio Voice Narrator -->
   <audio id="bgm-audio" src="assets/funny-pig.mp3" loop preload="auto" playsinline></audio>
   <audio id="tts-audio" preload="auto" playsinline></audio>
+  <audio id="podcast-audio" src="assets/podcast.m4a?v=1" preload="none" playsinline></audio>
 
   <script>
   // ============================================================================
@@ -1997,17 +2046,149 @@
       : '<span class="sm:hidden">🔇</span><span class="hidden sm:inline">🔇 Music: OFF</span>';
   }
 
+  const PODCAST_SPEEDS = [1.0, 1.25, 1.5, 2.0];
+  const podcastState = { playing: false, dockOpen: false, rate: 1.0, duration: 1297.72 };
+
+  function fmtPodcastTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function updatePodcastUI() {
+    const audio = document.getElementById('podcast-audio');
+    const hdrBtn = document.getElementById('podcast-hdr-btn');
+    const hdrIcon = document.getElementById('podcast-hdr-icon');
+    const hdrLabel = document.getElementById('podcast-hdr-label');
+    const dock = document.getElementById('podcast-dock');
+    const playBtn = document.getElementById('podcast-play-btn');
+    const speedBtn = document.getElementById('podcast-speed-btn');
+    const eq = document.getElementById('podcast-dock-eq');
+    const bar = document.getElementById('podcast-progress-bar');
+    const seek = document.getElementById('podcast-seek');
+    const curEl = document.getElementById('podcast-time-cur');
+    const durEl = document.getElementById('podcast-time-dur');
+
+    const isPlaying = !!(audio && !audio.paused && !audio.ended);
+    podcastState.playing = isPlaying;
+
+    if (hdrBtn) {
+      hdrBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+      hdrBtn.style.background = isPlaying ? '#DE4D33' : '#15803D';
+    }
+    if (hdrIcon) hdrIcon.textContent = isPlaying ? '⏸' : '🎙️';
+    if (hdrLabel) hdrLabel.textContent = isPlaying ? 'Playing' : 'Podcast';
+
+    if (dock) dock.classList.toggle('hidden', !podcastState.dockOpen);
+    if (playBtn) {
+      playBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+      playBtn.style.background = isPlaying ? '#DE4D33' : '#15803D';
+    }
+    if (speedBtn) speedBtn.textContent = podcastState.rate.toFixed(podcastState.rate % 1 === 0 ? 1 : 2).replace(/\.00$/, '.0') + 'x';
+    if (eq) eq.style.background = isPlaying ? '#DE4D33' : '#567CA2';
+
+    const dur = (audio && Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : podcastState.duration;
+    const cur = (audio && Number.isFinite(audio.currentTime)) ? audio.currentTime : 0;
+    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+    if (bar) bar.style.width = pct.toFixed(2) + '%';
+    if (seek) {
+      seek.max = Math.max(1, Math.round(dur));
+      seek.value = Math.min(Math.round(dur), Math.round(cur));
+    }
+    if (curEl) curEl.textContent = fmtPodcastTime(cur);
+    if (durEl) durEl.textContent = fmtPodcastTime(dur);
+  }
+
+  function pausePodcast() {
+    const audio = document.getElementById('podcast-audio');
+    if (audio && !audio.paused) {
+      try { audio.pause(); } catch (_) {}
+    }
+    podcastState.playing = false;
+    updatePodcastUI();
+    syncBgmAudio();
+  }
+
+  function closePodcast() {
+    const audio = document.getElementById('podcast-audio');
+    if (audio) {
+      try { audio.pause(); } catch (_) {}
+    }
+    podcastState.playing = false;
+    podcastState.dockOpen = false;
+    updatePodcastUI();
+    syncBgmAudio();
+  }
+
+  function togglePodcast() {
+    const audio = document.getElementById('podcast-audio');
+    if (!audio) return;
+    if (!audio.paused && !audio.ended) {
+      pausePodcast();
+      return;
+    }
+    // Pause competing audio cleanly before starting the podcast
+    const vid = document.getElementById('blueprint-video');
+    if (vid && !vid.paused) vid.pause();
+    if (typeof ttsState !== 'undefined' && (ttsState.active || ttsState.dockVisible)) {
+      stopTTS(true);
+    }
+    if (typeof stopKitchenVideos === 'function') stopKitchenVideos();
+
+    podcastState.dockOpen = true;
+    audio.playbackRate = podcastState.rate;
+    const pr = audio.play();
+    podcastState.playing = true;
+    updatePodcastUI();
+    syncBgmAudio();
+    if (pr && typeof pr.catch === 'function') {
+      pr.catch(() => {
+        podcastState.playing = false;
+        updatePodcastUI();
+        syncBgmAudio();
+      });
+    }
+  }
+
+  function seekPodcast(val) {
+    const audio = document.getElementById('podcast-audio');
+    if (!audio) return;
+    const t = Math.max(0, Number(val) || 0);
+    try { audio.currentTime = t; } catch (_) {}
+    updatePodcastUI();
+  }
+
+  function skipPodcast(delta) {
+    const audio = document.getElementById('podcast-audio');
+    if (!audio) return;
+    const dur = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : podcastState.duration;
+    const next = Math.max(0, Math.min(dur, (audio.currentTime || 0) + delta));
+    try { audio.currentTime = next; } catch (_) {}
+    updatePodcastUI();
+  }
+
+  function cyclePodcastSpeed() {
+    const idx = PODCAST_SPEEDS.indexOf(podcastState.rate);
+    podcastState.rate = PODCAST_SPEEDS[(idx + 1) % PODCAST_SPEEDS.length];
+    const audio = document.getElementById('podcast-audio');
+    if (audio) audio.playbackRate = podcastState.rate;
+    updatePodcastUI();
+  }
+
   function syncBgmAudio() {
     const bgm = document.getElementById('bgm-audio');
     if (!bgm) return;
     const vid = document.getElementById('blueprint-video');
     const videoPlaying = !!(vid && !vid.paused && !vid.ended);
+    const pod = document.getElementById('podcast-audio');
+    const podcastPlaying = !!(pod && !pod.paused && !pod.ended);
     const kInline = document.getElementById('kitchen-scene-video');
     const kFs = document.getElementById('kfs-video');
     const kitchenVideoAudio = !!((kInline && !kInline.paused && !kInline.ended && !kInline.muted) || (kFs && !kFs.paused && !kFs.ended && !kFs.muted));
     const ttsSpeaking = typeof ttsState !== 'undefined' && ttsState.active && !ttsState.paused;
 
-    if (!state.bgmEnabled || videoPlaying) {
+    if (!state.bgmEnabled || videoPlaying || podcastPlaying) {
       try { if (!bgm.paused) bgm.pause(); } catch (_) {}
       return;
     }
@@ -2030,7 +2211,7 @@
     if (bgmAutoArmed || !state.bgmEnabled) return;
     bgmAutoArmed = true;
     const unlock = (e) => {
-      if (e && e.target && e.target.closest && e.target.closest('#bgm-toggle-btn, #blueprint-video')) return;
+      if (e && e.target && e.target.closest && e.target.closest('#bgm-toggle-btn, #blueprint-video, #podcast-hdr-btn, #podcast-dock')) return;
       cleanup();
       if (state.bgmEnabled) syncBgmAudio();
     };
@@ -6057,6 +6238,7 @@
   function startTTS(fromIndex) {
     const vid = document.getElementById('blueprint-video');
     if (vid && !vid.paused) vid.pause();
+    if (typeof closePodcast === 'function' && (podcastState.playing || podcastState.dockOpen)) closePodcast();
 
     ttsState.runId++;
     clearTTSTimers();
@@ -6081,6 +6263,7 @@
   function resumeTTS() {
     const vid = document.getElementById('blueprint-video');
     if (vid && !vid.paused) vid.pause();
+    if (typeof closePodcast === 'function' && (podcastState.playing || podcastState.dockOpen)) closePodcast();
     const audio = document.getElementById('tts-audio');
     if (ttsState.pausedOnAudio && audio && audio.src && ttsState.activeEl && ttsState.wordMap.length) {
       ttsState.active = true;
@@ -6239,15 +6422,27 @@
       };
     }
 
-    // Auto-pause voice narrator & background music whenever the 5:47 concept film plays
+    // Auto-pause voice narrator, podcast & background music whenever the 5:47 concept film plays
     const vid = document.getElementById('blueprint-video');
     if (vid) {
       vid.addEventListener('play', () => {
         if (ttsState.active) pauseTTS();
+        if (typeof podcastState !== 'undefined' && podcastState.playing) pausePodcast();
         syncBgmAudio();
       });
       vid.addEventListener('pause', () => syncBgmAudio());
       vid.addEventListener('ended', () => syncBgmAudio());
+    }
+
+    // Wire investor Podcast audio progress & state syncing
+    const podAudio = document.getElementById('podcast-audio');
+    if (podAudio) {
+      ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(evName => {
+        podAudio.addEventListener(evName, () => {
+          updatePodcastUI();
+          if (evName !== 'timeupdate' && evName !== 'loadedmetadata') syncBgmAudio();
+        });
+      });
     }
 
     const canvas = document.getElementById('floorplan-canvas');
