@@ -3008,7 +3008,12 @@
     lastServeTick: 0,
     chefFlipTimer: 0,
     lastSocialTick: 0,
-    nextAgentId: 1
+    nextAgentId: 1,
+    playgateOpen: 0,
+    posFlash: 0,
+    espressoSteam: 0,
+    cubbyCups: [null, null, null],
+    pitSplashes: []
   };
 
   const HAIR_PAL = ['#27201C', '#4A3122', '#6B4226', '#1F242D', '#8C5A3C'];
@@ -3042,27 +3047,27 @@
       ['Team Oink cup ready! 🐷', 'Best study break ever!']
     ],
     hostKid: [
-      ['Welcome to Playtown! 🎉', 'Ball pit! Ball pit!! 🎈'],
+      ['Wristband on! Welcome! 🎟️', 'Ball pit! Ball pit!! 🎈'],
       ['Cookie Carousel is open!', 'Let’s ride the piggy! 🐷']
     ],
     hostParent: [
-      ['Lounge coffee is ready!', 'Finally, a coffee break ☕'],
-      ['Playtown is all yours!', 'Awesome, kids are set! ✨']
+      ['2 tickets + lounge coffee! 🎟️', 'Finally, a coffee break ☕'],
+      ['Playgate open! Have fun!', 'Awesome, kids are set! ✨']
     ],
     kidToKid: [
-      ['Race to the ball pit!', 'Haha wait for me!! 😆'],
+      ['Swimming in the ball pit!', 'Haha splash me!! 😆'],
       ['Look, I’m Team Oink! 🐷', 'I’m Team Moo! Moo!! 🐮'],
       ['Let’s play Vet shop!', 'Okay, I’m the doctor! 🩺'],
-      ['Ride the carousel? 🎠', 'Tara! I pick Oink!! ✨'],
-      ['Slide with me!!', 'Wheee!! Again, again! 🎉']
+      ['Carousel is spinning!! 🎠', 'Wheee!! So fun!! ✨'],
+      ['Race down the slide!!', 'Wheee!! Again, again! 🎉']
     ],
     serverCafe: [
-      ['Fresh brunch & latte! ☕', 'Ang sarap! Salamat po!'],
-      ['Warm pancakes for you!', 'Best brunch in Manila! 🥞'],
+      ['Fresh pancakes & latte! 🥞', 'Ang sarap! Salamat po!'],
+      ['Warm brunch for your table!', 'Best brunch in Manila! ☕'],
       ['Enjoy your coffee! ✨', 'So cozy here, love it!']
     ],
     shopperKid: [
-      ['Want to squish Oink? 🐷', 'Mama, can we get one?!'],
+      ['Want to squish Oink? 🐷', 'Mama, can we buy one?!'],
       ['So soft & squishy! ✨', 'Ooh I want Moo plush! 🐮']
     ],
     shopperParent: [
@@ -3071,7 +3076,7 @@
     ],
     parentLounge: [
       ['Kids haven’t stopped smiling!', 'Right? Best weekend spot!'],
-      ['Love that balloon cup! 🎈', 'Team Oink all the way! 🐷'],
+      ['Sipping my balloon cup! 🎈', 'Team Oink all the way! 🐷'],
       ['Coming back next quarter!', 'Same! New toy menu! ✨']
     ],
     cinemaFamily: [
@@ -3107,51 +3112,93 @@
     return omt * omt * 168 + 2 * omt * t * 220 + t * t * 336;
   }
 
-  // Blueprint-accurate seat & play hotspot tables
+  // Exact architectural table centers + real chair/stool seats
+  const CAFE_TABLES = [
+    { x: 76, y: 92, w: 26, h: 18, rot: 0.16 },
+    { x: 88, y: 152, w: 26, h: 18, rot: 0.16 },
+    { x: 126, y: 90, w: 28, h: 18, rot: 0 },
+    { x: 134, y: 146, w: 28, h: 18, rot: 0 }
+  ];
   const CAFE_SEATS = [
-    { x: 74, y: 98 }, { x: 84, y: 158 }, { x: 126, y: 94 }, { x: 136, y: 150 },
-    { x: 244, y: 74 }, { x: 268, y: 74 } // High-top bar stools beside Café arch
+    { x: 67, y: 102, tableIdx: 0 }, { x: 84, y: 104, tableIdx: 0 },
+    { x: 79, y: 162, tableIdx: 1 }, { x: 96, y: 164, tableIdx: 1 },
+    { x: 118, y: 102, tableIdx: 2 }, { x: 134, y: 102, tableIdx: 2 },
+    { x: 126, y: 158, tableIdx: 3 }, { x: 142, y: 158, tableIdx: 3 },
+    { x: 235, y: 69, barStool: true }, { x: 249, y: 69, barStool: true },
+    { x: 263, y: 69, barStool: true }, { x: 277, y: 69, barStool: true }
   ];
   const LOUNGE_SEATS = [
     { x: 496, y: 177 }, { x: 544, y: 189 }, { x: 592, y: 205 }, { x: 640, y: 225 }, { x: 686, y: 249 }
   ];
-  const PLAYTOWN_SPOTS = [
-    { x: 626, y: 100, r: 16 }, // Sweet Pet Hospital / Taffy Garage
-    { x: 704, y: 100, r: 18 }, // Sweetwater Store / Barn Builder
-    { x: 768, y: 102, r: 16 }, // Sugar Sparkle Salon
-    { x: 676, y: 146, r: 18 }, // Slide & Green Striped Cactus Ride
-    { x: 752, y: 178, r: 22 }, // Cookie Carousel Arena
-    { x: 856, y: 236, r: 18 }, // Giant Blue Ball Pit Wing (safely inside beveled wall)
-    { x: 792, y: 286, r: 14 }, // Green Lawn Toddler Nook
-    { x: 544, y: 128, r: 14 }  // Barn Playhouse & Lockers
+  const LOUNGE_CHAIRS = LOUNGE_SEATS.flatMap((tb, idx) => [
+    { x: tb.x - 9, y: tb.y + 4, tableIdx: idx },
+    { x: tb.x + 9, y: tb.y + 4, tableIdx: idx }
+  ]);
+
+  // Interactive Playtown attractions with real physical activities!
+  const PLAYTOWN_ACTIVITIES = [
+    { type: 'carousel', cx: 754, cy: 178, r: 16.5 },
+    { type: 'cactus', cx: 684, cy: 144, r: 14 },
+    { type: 'ballpit', cx: 856, cy: 242, r: 16 },
+    { type: 'ballpit_slide', cx: 878, cy: 208, r: 10 },
+    { type: 'slide', cx: 646, cy: 122, r: 12 },
+    { type: 'shop', shopKey: 'vet', cx: 620, cy: 93, r: 8 },
+    { type: 'shop', shopKey: 'garage', cx: 659, cy: 93, r: 8 },
+    { type: 'shop', shopKey: 'store', cx: 699, cy: 93, r: 8 },
+    { type: 'shop', shopKey: 'salon', cx: 776, cy: 93, r: 8 },
+    { type: 'barn', cx: 536, cy: 112, r: 10 },
+    { type: 'ridecar', cx: 804, cy: 294, r: 12 },
+    { type: 'toddler_table', cx: 752, cy: 274, r: 8 }
   ];
 
-  function pickPlaySpot() {
-    const s = pickRand(PLAYTOWN_SPOTS);
+  function pickPlaySpot(forcedType, seatSlot) {
+    const act = forcedType
+      ? (PLAYTOWN_ACTIVITIES.find(p => p.type === forcedType) || PLAYTOWN_ACTIVITIES[0])
+      : pickRand(PLAYTOWN_ACTIVITIES);
+    const slot = typeof seatSlot === 'number' ? seatSlot : Math.floor(Math.random() * 6);
     return {
-      x: s.x + (Math.random() - 0.5) * s.r,
-      y: s.y + (Math.random() - 0.5) * s.r * 0.85,
-      cx: s.x, cy: s.y, r: s.r
+      type: act.type,
+      shopKey: act.shopKey || null,
+      seatIdx: slot,
+      phase: Math.random() * Math.PI * 2,
+      carIdx: slot % 2,
+      x: act.cx + (Math.random() - 0.5) * 10,
+      y: act.cy + (Math.random() - 0.5) * 8,
+      cx: act.cx,
+      cy: act.cy,
+      r: act.r
     };
+  }
+
+  function addPitSplash(x, y) {
+    if (sim.pitSplashes.length > 12) sim.pitSplashes.shift();
+    sim.pitSplashes.push({
+      x, y,
+      life: 26, maxLife: 26,
+      ballDx: (Math.random() - 0.5) * 0.9,
+      ballCol: pickRand(['#93C5FD', '#60A5FA', '#F4A5BA', '#F7CA44'])
+    });
   }
 
   function initSimStaff() {
     sim.staff = [
       { id: 'barista', roleLabel: 'Barista', x: 192, y: 132, homeX: 192, homeY: 132, tx: 192, ty: 132,
         scale: 0.86, shirt: '#FFFDF7', apron: '#567CA2', hair: '#27201C', skin: '#FAD4B8',
-        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0,
+        jobState: 'idle', jobTimer: 0, carried: null, team: 'oink', cubbyIdx: 1 },
       { id: 'chef', roleLabel: 'Chef', x: 324, y: 86, homeX: 324, homeY: 86, tx: 324, ty: 86,
         scale: 0.90, shirt: '#FFFDF7', apron: '#C89B6E', hair: '#1F242D', skin: '#F2C19E', chefHat: true,
-        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0, spatula: true },
       { id: 'shopper', roleLabel: 'Shop Crew', x: 394, y: 86, homeX: 394, homeY: 86, tx: 394, ty: 86,
         scale: 0.84, shirt: '#FFFDF7', apron: '#F4A5BA', hair: '#4A3122', skin: '#F8DEC9',
-        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0, carried: 'plush', team: 'oink' },
       { id: 'host', roleLabel: 'Play Host', x: 434, y: 84, homeX: 434, homeY: 84, tx: 434, ty: 84,
         scale: 0.84, shirt: '#F4A5BA', apron: '#FFFDF7', hair: '#6B4226', skin: '#FAD4B8',
-        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0 },
-      { id: 'server', roleLabel: 'Café Server', x: 108, y: 132, homeX: 108, homeY: 132, tx: 108, ty: 132,
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0, posTimer: 0 },
+      { id: 'server', roleLabel: 'Café Server', x: 112, y: 126, homeX: 112, homeY: 126, tx: 112, ty: 126,
         scale: 0.84, shirt: '#FFFDF7', apron: '#DE4D33', hair: '#27201C', skin: '#E3AC84',
-        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0, serveWait: 0, targetGuestId: null }
+        walkPhase: 0, talkTimer: 0, waveTimer: 0, facing: 0, chatCooldown: 0,
+        serveWait: 0, targetGuestId: null, jobState: 'fetch', carried: 'tray' }
     ];
   }
 
@@ -3394,57 +3441,207 @@
     }
   }
 
+  function assignKidActivity(a, forcedType, seatSlot) {
+    const spot = pickPlaySpot(forcedType, seatSlot);
+    a.kidActivity = spot.type;
+    a.kidShopKey = spot.shopKey;
+    a.kidSeatIdx = spot.seatIdx;
+    a.kidPhase = spot.phase;
+    a.kidCarIdx = spot.carIdx;
+    a.kidHomeX = spot.cx;
+    a.kidHomeY = spot.cy;
+    a.kidPlayR = spot.r;
+    a.kidPlayX = spot.x;
+    a.kidPlayY = spot.y;
+    a.kidSubmerged = false;
+    a.kidSliding = false;
+    a.kidRidingCar = null;
+    a.kidActivityTimer = 210 + Math.floor(Math.random() * 140);
+  }
+
+  function updateKidPlayActivity(a) {
+    if (!a.hasKid) return;
+    a.kidActivityTimer = (a.kidActivityTimer || 220) - 1;
+    if (a.kidActivityTimer <= 0) {
+      // Hop happily to a brand-new Playtown attraction!
+      assignKidActivity(a);
+    }
+    a.kidSubmerged = false;
+    a.kidSliding = false;
+    a.kidRidingCar = null;
+
+    const act = a.kidActivity || 'carousel';
+    if (act === 'carousel') {
+      const ang = sim.carouselAngle + (a.kidSeatIdx % 6) * (Math.PI / 3);
+      const bob = Math.sin(sim.carouselAngle * 3 + a.kidSeatIdx) * 2.0;
+      a.kidPlayX = 754 + Math.cos(ang) * 16.5;
+      a.kidPlayY = 178 + Math.sin(ang) * 16.5 - bob;
+      a.kidFacing = Math.cos(ang) >= 0 ? 1 : -1;
+    } else if (act === 'cactus') {
+      const ang = -sim.carouselAngle * 0.75 + (a.kidSeatIdx % 4) * (Math.PI / 2);
+      a.kidPlayX = 684 + Math.cos(ang) * 14;
+      a.kidPlayY = 144 + Math.sin(ang) * 14;
+      a.kidFacing = Math.cos(ang) >= 0 ? 1 : -1;
+    } else if (act === 'ballpit') {
+      const t = sim.frame * 0.032 + (a.kidPhase || 0);
+      a.kidPlayX = 856 + Math.sin(t) * 14;
+      a.kidPlayY = 248 + Math.sin(t * 2) * 9;
+      a.kidSubmerged = true;
+      a.kidFacing = Math.cos(t) >= 0 ? 1 : -1;
+      if ((sim.frame + a.id * 13) % 44 === 0) addPitSplash(a.kidPlayX, a.kidPlayY);
+    } else if (act === 'ballpit_slide') {
+      const cyc = (sim.frame + a.id * 29) % 130;
+      if (cyc < 36) {
+        const u = cyc / 36;
+        a.kidPlayX = 844 + u * 34;
+        a.kidPlayY = 186;
+        a.kidFacing = 1;
+      } else if (cyc < 74) {
+        const u = (cyc - 36) / 38;
+        a.kidPlayX = 878;
+        a.kidPlayY = 186 + u * 40;
+        a.kidSliding = true;
+        if (cyc === 73) addPitSplash(878, 228);
+      } else {
+        const u = (cyc - 74) / 56;
+        a.kidPlayX = 878 - u * 32;
+        a.kidPlayY = 228 + Math.sin(u * Math.PI) * 14;
+        a.kidSubmerged = true;
+        a.kidFacing = -1;
+        if (cyc === 96) addPitSplash(a.kidPlayX, a.kidPlayY);
+      }
+    } else if (act === 'slide') {
+      const cyc = (sim.frame + a.id * 23) % 116;
+      if (cyc < 40) {
+        const u = cyc / 40;
+        a.kidPlayX = 626 + u * 38;
+        a.kidPlayY = 136 - u * 26 + Math.sin(u * Math.PI) * 8;
+        a.kidFacing = 1;
+      } else if (cyc < 78) {
+        const u = (cyc - 40) / 38;
+        a.kidPlayX = 664 - u * 38;
+        a.kidPlayY = 110 + u * 25;
+        a.kidSliding = true;
+        a.kidFacing = -1;
+      } else {
+        const u = (cyc - 78) / 38;
+        a.kidPlayX = 626 + Math.sin(u * Math.PI) * 4;
+        a.kidPlayY = 136 - Math.abs(Math.sin(u * Math.PI * 2)) * 4;
+        a.kidFacing = 1;
+      }
+    } else if (act === 'shop') {
+      const t = sim.frame * 0.04 + (a.kidPhase || 0);
+      a.kidPlayX = a.kidHomeX + Math.sin(t) * 7;
+      a.kidPlayY = a.kidHomeY + Math.cos(t * 2) * 1.5;
+      a.kidFacing = Math.cos(t) >= 0 ? 1 : -1;
+    } else if (act === 'barn') {
+      const t = sim.frame * 0.045 + (a.kidPhase || 0);
+      a.kidPlayX = 536 + Math.sin(t) * 10;
+      a.kidPlayY = 109 + Math.abs(Math.cos(t)) * 3;
+      a.kidFacing = Math.cos(t) >= 0 ? 1 : -1;
+    } else if (act === 'ridecar') {
+      const t = sim.frame * 0.036 + (a.kidPhase || 0);
+      a.kidPlayX = 805 + Math.cos(t) * 13;
+      a.kidPlayY = 297 + Math.sin(t) * 8;
+      a.kidRidingCar = (a.kidCarIdx % 2 === 0) ? '#FFFDF7' : '#F7CA44';
+      a.kidFacing = -Math.sin(t) >= 0 ? 1 : -1;
+    } else if (act === 'toddler_table') {
+      const side = (a.kidSeatIdx % 2 === 0) ? -1 : 1;
+      a.kidPlayX = 766 + side * 19;
+      a.kidPlayY = 274 + Math.sin(sim.frame * 0.05 + (a.kidPhase || 0)) * 2;
+      a.kidFacing = -side;
+    }
+  }
+
   function seedOpeningScene() {
     initSimStaff();
     sim.bubbles = [];
     sim.pendingReplies = [];
     sim.sparks = [];
-    for (let i = 0; i < 18; i++) spawnAgent(true);
+    sim.pitSplashes = [];
+    sim.playgateOpen = 0;
+    sim.posFlash = 0;
+    sim.espressoSteam = 30;
+    sim.cubbyCups = ['oink', null, 'moo'];
+    for (let i = 0; i < 20; i++) spawnAgent(true);
 
-    // Pre-populate real Unit 081-087 zones on frame 1 for instant visual clarity across every attraction
+    // Pre-populate ALL interactive Unit 081-087 zones on frame 1 so every real action is visible immediately!
     const preSlots = [
-      { intent: 'brunch', state: 'queued', x: 324, y: 132, hasKid: true, role: 'family', exitDoorX: 324, exitDoorY: 196 },
+      // Watching Chef flip pancakes at Sunny Side Brunch
+      { intent: 'brunch', state: 'queued', x: 326, y: 132, hasKid: true, role: 'family', exitDoorX: 324, exitDoorY: 196 },
       { intent: 'brunch', state: 'queued', x: 306, y: 146, hasKid: true, role: 'cinema', exitDoorX: 324, exitDoorY: 196 },
-      { intent: 'playtown', state: 'playing', x: 496, y: 177, hasKid: true, role: 'family', kidPlayX: 626, kidPlayY: 100, kidHomeX: 626, kidHomeY: 100, kidHat: 'oink', exitDoorX: 434, exitDoorY: 176 },
-      { intent: 'playtown', state: 'playing', x: 544, y: 189, hasKid: true, role: 'family', kidPlayX: 678, kidPlayY: 144, kidHomeX: 678, kidHomeY: 144, kidHat: 'moo', exitDoorX: 434, exitDoorY: 176 },
-      { intent: 'playtown', state: 'playing', x: 592, y: 205, hasKid: true, role: 'cinema', kidPlayX: 746, kidPlayY: 176, kidHomeX: 752, kidHomeY: 178, kidHat: 'oink', exitDoorX: 434, exitDoorY: 176 },
-      { intent: 'playtown', state: 'playing', x: 640, y: 225, hasKid: true, role: 'family', kidPlayX: 792, kidPlayY: 284, kidHomeX: 792, kidHomeY: 286, kidHat: 'moo', exitDoorX: 434, exitDoorY: 176 },
-      { intent: 'playtown', state: 'playing', x: 686, y: 249, hasKid: true, role: 'cinema', kidPlayX: 856, kidPlayY: 236, kidHomeX: 856, kidHomeY: 236, kidHat: 'oink', exitDoorX: 434, exitDoorY: 176 },
-      { intent: 'cafe', state: 'dining', x: 82, y: 102, hasKid: false, role: 'family', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
-      { intent: 'cafe', state: 'dining', x: 134, y: 152, hasKid: false, role: 'nurse', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
-      { intent: 'sip', state: 'walking', x: 194, y: 224, hasKid: false, role: 'student', exitDoorX: 192, exitDoorY: 212 }
+      // 7 Playtown families: parents seated sipping in Parents' Lounge + kids swimming/riding/sliding/driving/playing shops!
+      { intent: 'playtown', state: 'playing', chairIdx: 0, hasKid: true, role: 'family', act: 'carousel', slot: 0, kidHat: 'oink' },
+      { intent: 'playtown', state: 'playing', chairIdx: 2, hasKid: true, role: 'family', act: 'carousel', slot: 3, kidHat: 'moo' },
+      { intent: 'playtown', state: 'playing', chairIdx: 4, hasKid: true, role: 'cinema', act: 'cactus', slot: 1, kidHat: 'oink' },
+      { intent: 'playtown', state: 'playing', chairIdx: 5, hasKid: true, role: 'family', act: 'ballpit', slot: 0, kidHat: 'moo' },
+      { intent: 'playtown', state: 'playing', chairIdx: 7, hasKid: true, role: 'cinema', act: 'ballpit_slide', slot: 2, kidHat: 'oink' },
+      { intent: 'playtown', state: 'playing', chairIdx: 8, hasKid: true, role: 'family', act: 'slide', slot: 1, kidHat: 'moo' },
+      { intent: 'playtown', state: 'playing', chairIdx: 9, hasKid: true, role: 'family', act: 'ridecar', slot: 0, kidHat: 'oink' },
+      { intent: 'playtown', state: 'playing', chairIdx: 3, hasKid: true, role: 'cinema', act: 'shop', slot: 0, kidHat: 'moo' },
+      // Buying Playtown tickets right at the Check-In POS desk!
+      { intent: 'playtown', state: 'buying_ticket', x: 432, y: 132, hasKid: true, role: 'family', exitDoorX: 434, exitDoorY: 176 },
+      // Seated Café Dining guests actively eating pancakes & sipping drinks + High-Top Bar stool!
+      { intent: 'cafe', state: 'dining', cafeSeatIdx: 0, hasKid: false, role: 'family', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
+      { intent: 'cafe', state: 'dining', cafeSeatIdx: 5, hasKid: false, role: 'nurse', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
+      { intent: 'cafe', state: 'dining', cafeSeatIdx: 7, hasKid: false, role: 'family', carried: 'cup', exitDoorX: 118, exitDoorY: 210 },
+      { intent: 'cafe', state: 'dining', cafeSeatIdx: 9, hasKid: false, role: 'student', carried: 'cup', exitDoorX: 256, exitDoorY: 186 },
+      // Buying a balloon-handle drink at Pick Your Sip takeaway cubbies!
+      { intent: 'sip', state: 'buying_drink', x: 192, y: 196, hasKid: false, role: 'student', cubbyIdx: 1, exitDoorX: 192, exitDoorY: 212 },
+      // Shopping & squishing a plushie in Squishy Shop!
+      { intent: 'squishy', state: 'buying_squishy', x: 368, y: 122, hasKid: true, role: 'family', exitDoorX: 385, exitDoorY: 184 }
     ];
+
     preSlots.forEach((slot, idx) => {
       const a = sim.agents[idx];
       if (!a) return;
       a.intent = slot.intent;
       a.state = slot.state;
-      a.x = slot.x;
-      a.y = slot.y;
       a.hasKid = slot.hasKid;
       a.role = slot.role;
       if (slot.carried) a.carried = slot.carried;
       if (slot.exitDoorX) { a.exitDoorX = slot.exitDoorX; a.exitDoorY = slot.exitDoorY; }
-      if (slot.kidPlayX) {
-        a.kidPlayX = slot.kidPlayX; a.kidPlayY = slot.kidPlayY;
-        a.kidHomeX = slot.kidHomeX; a.kidHomeY = slot.kidHomeY;
+      if (typeof slot.chairIdx === 'number') {
+        const ch = LOUNGE_CHAIRS[slot.chairIdx % LOUNGE_CHAIRS.length];
+        a.x = ch.x; a.y = ch.y; a.tx = ch.x; a.ty = ch.y;
+        a.seatTableIdx = ch.tableIdx;
+        a.seated = true;
+        a.carried = 'cup';
+        a.exitDoorX = 434; a.exitDoorY = 176;
+      } else if (typeof slot.cafeSeatIdx === 'number') {
+        const cs = CAFE_SEATS[slot.cafeSeatIdx % CAFE_SEATS.length];
+        a.x = cs.x; a.y = cs.y; a.tx = cs.x; a.ty = cs.y;
+        a.seatTableIdx = typeof cs.tableIdx === 'number' ? cs.tableIdx : -1;
+        a.barStool = !!cs.barStool;
+        a.seated = true;
+      } else if (slot.x) {
+        a.x = slot.x; a.y = slot.y;
+      }
+      if (slot.act) {
+        assignKidActivity(a, slot.act, slot.slot);
+        updateKidPlayActivity(a);
       }
       if (slot.kidHat) a.kidHat = slot.kidHat;
-      if (slot.state === 'playing') a.timer = 380 + idx * 28;
-      if (slot.state === 'dining') a.timer = 240 + idx * 22;
+      if (typeof slot.cubbyIdx === 'number') a.cubbyIdx = slot.cubbyIdx;
+      if (slot.state === 'playing') a.timer = 460 + idx * 24;
+      if (slot.state === 'dining') a.timer = 260 + idx * 24;
+      if (slot.state === 'buying_ticket') a.timer = 48;
+      if (slot.state === 'buying_drink') a.timer = 44;
+      if (slot.state === 'buying_squishy') a.timer = 85;
     });
 
-    // Two immediate two-way conversations (Chef <-> Kid at Yellow Counter & Kids playing in Playtown)
+    // Immediate lively show & conversation on frame 1!
+    sim.chefFlipTimer = 36;
     const chef = getStaffById('chef');
     const queuedFam = sim.agents[0];
     if (chef && queuedFam) {
       const l1 = SIM_DIALOGUES.chefKid[0];
       queueDialogue({ type: 'staff', obj: chef }, l1[0], { type: 'agent', obj: queuedFam, isKid: true }, l1[1], { force: true, delay: 48, spark: '🥞' });
     }
-    const playA = sim.agents[3], playB = sim.agents[4];
+    const playA = sim.agents[2], playB = sim.agents[5];
     if (playA && playB) {
-      const l2 = SIM_DIALOGUES.kidToKid[3];
-      queueDialogue({ type: 'agent', obj: playA, isKid: true }, l2[0], { type: 'agent', obj: playB, isKid: true }, l2[1], { force: true, delay: 56, spark: '✨' });
+      const l2 = SIM_DIALOGUES.kidToKid[0];
+      queueDialogue({ type: 'agent', obj: playB, isKid: true }, l2[0], { type: 'agent', obj: playA, isKid: true }, l2[1], { force: true, delay: 56, spark: '💦' });
     }
   }
 
@@ -3502,9 +3699,10 @@
     const roll = Math.random();
     if ((role === 'nurse' || role === 'student') && roll < 0.70) intent = 'sip';
     else if (role === 'family' && roll < 0.44) intent = 'playtown';
-    else if (roll < 0.42) intent = 'brunch';
-    else if (roll < 0.66) intent = 'cafe';
-    else if (roll < 0.80) intent = 'playtown';
+    else if (roll < 0.36) intent = 'brunch';
+    else if (roll < 0.58) intent = 'cafe';
+    else if (roll < 0.72) intent = 'playtown';
+    else if (roll < 0.84) intent = 'squishy';
 
     const spot = pickPlaySpot();
     const agent = {
@@ -3513,12 +3711,12 @@
       vx: (fromLeft ? 1 : -1) * (0.78 + Math.random() * 0.42),
       laneOffset,
       role,
-      hasKid: role === 'family' || (role === 'cinema' && Math.random() < 0.55),
+      hasKid: intent === 'playtown' || role === 'family' || (role === 'cinema' && Math.random() < 0.55),
       skin: SKIN_PAL[Math.floor(Math.random() * SKIN_PAL.length)],
       hair: HAIR_PAL[Math.floor(Math.random() * HAIR_PAL.length)],
       shirt: role === 'nurse' ? '#6EE7B7' : SHIRT_PAL[Math.floor(Math.random() * SHIRT_PAL.length)],
       kidShirt: SHIRT_PAL[Math.floor(Math.random() * SHIRT_PAL.length)],
-      kidHat: Math.random() < 0.45 ? (Math.random() < 0.5 ? 'oink' : 'moo') : 'none',
+      kidHat: Math.random() < 0.48 ? (Math.random() < 0.5 ? 'oink' : 'moo') : 'none',
       team: pickLiveOrderTeam(),
       intent,
       state: 'walking',
@@ -3527,7 +3725,20 @@
       mood: 'happy',
       walkPhase: Math.random() * 6.28,
       timer: 0,
+      seated: false,
+      seatTableIdx: -1,
+      barStool: false,
+      cubbyIdx: Math.floor(Math.random() * 3),
       kidOffsetX: 13, kidOffsetY: 4,
+      kidActivity: spot.type,
+      kidShopKey: spot.shopKey,
+      kidSeatIdx: spot.seatIdx,
+      kidPhase: spot.phase,
+      kidCarIdx: spot.carIdx,
+      kidActivityTimer: 220 + Math.floor(Math.random() * 140),
+      kidSubmerged: false,
+      kidSliding: false,
+      kidRidingCar: null,
       kidPlayX: spot.x, kidPlayY: spot.y,
       kidHomeX: spot.cx, kidHomeY: spot.cy,
       kidPlayR: spot.r,
@@ -3547,7 +3758,12 @@
     const dx = tx - a.x, dy = ty - a.y;
     const d = Math.hypot(dx, dy);
     if (d <= speed + 2) { a.x = tx; a.y = ty; if (onArrive) onArrive(); }
-    else { a.x += (dx / d) * speed; a.y += (dy / d) * speed; a.walkPhase += 0.24; }
+    else {
+      a.x += (dx / d) * speed;
+      a.y += (dy / d) * speed;
+      a.walkPhase += 0.24;
+      if (Math.abs(dx) > 0.3) a.facing = dx >= 0 ? 1 : -1;
+    }
   }
 
   function stepSocialInteractions() {
@@ -3557,31 +3773,104 @@
       if (s.chatCooldown > 0) s.chatCooldown--;
     });
 
-    // Roaming Café Server glides between the 4 Café Dining tables
+    // 1. Active Barista: brews espresso at back station (with steam!) -> delivers cup into Pick Your Sip cubby!
+    const barista = getStaffById('barista');
+    if (barista) {
+      const sipBuyer = sim.agents.find(a => !a.dead && a.state === 'buying_drink');
+      if (barista.jobState === 'idle') {
+        if (sipBuyer || sim.frame % 160 === 40) {
+          barista.jobState = 'to_espresso';
+          barista.team = sipBuyer ? sipBuyer.team : pickLiveOrderTeam();
+          barista.cubbyIdx = sipBuyer ? (sipBuyer.cubbyIdx % 3) : (sim.frame % 3);
+        } else {
+          moveToward(barista, 192, 132, 0.85);
+        }
+      } else if (barista.jobState === 'to_espresso') {
+        moveToward(barista, 184, 78, 1.35, () => {
+          barista.jobState = 'brewing';
+          barista.jobTimer = 28;
+          sim.espressoSteam = 34;
+        });
+      } else if (barista.jobState === 'brewing') {
+        barista.jobTimer--;
+        sim.espressoSteam = Math.max(sim.espressoSteam, 12);
+        if (barista.jobTimer <= 0) {
+          barista.carried = 'cup';
+          barista.jobState = 'to_cubby';
+        }
+      } else if (barista.jobState === 'to_cubby') {
+        const cx = 178 + (barista.cubbyIdx || 1) * 14;
+        moveToward(barista, cx, 134, 1.35, () => {
+          sim.cubbyCups[barista.cubbyIdx || 1] = barista.team;
+          barista.carried = null;
+          barista.waveTimer = 24;
+          barista.jobState = 'idle';
+        });
+      }
+    }
+
+    // 2. Active Shop Crew: walks between glowing squishy wall shelf & central oak rack showing plushies
+    const shopper = getStaffById('shopper');
+    if (shopper) {
+      const buyer = sim.agents.find(a => !a.dead && (a.state === 'buying_squishy' || a.state === 'browsing'));
+      const sx = buyer ? Math.min(404, Math.max(366, buyer.x + 12)) : (386 + Math.sin(sim.frame * 0.025) * 12);
+      const sy = buyer ? Math.min(118, Math.max(76, buyer.y - 16)) : (84 + Math.sin(sim.frame * 0.018) * 14);
+      moveToward(shopper, sx, sy, 0.72);
+      shopper.carried = 'plush';
+    }
+
+    // 3. Active Play Host: checks in families at POS desk & opens Playgate
+    const host = getStaffById('host');
+    if (host) {
+      const ticketBuyer = sim.agents.find(a => !a.dead && a.state === 'buying_ticket');
+      if (ticketBuyer) {
+        host.facing = 0;
+        if (sim.frame % 18 === 0) {
+          host.waveTimer = 18;
+          sim.posFlash = 16;
+        }
+      }
+    }
+
+    // 4. Active Café Server: fetches golden pancake & coffee tray at Café Bar pass-through -> serves tables!
     const server = getStaffById('server');
     if (server) {
       if (server.serveWait > 0) {
         server.serveWait--;
       } else {
         const diners = sim.agents.filter(a => !a.dead && a.state === 'dining' && a.intent === 'cafe' && a.x < 165);
-        let targetDiner = diners.find(d => d.id === server.targetGuestId);
-        if (!targetDiner && diners.length > 0) {
-          targetDiner = diners[Math.floor(Math.random() * diners.length)];
-          server.targetGuestId = targetDiner.id;
-        }
-        const gx = targetDiner ? Math.min(150, Math.max(66, targetDiner.x + (targetDiner.x > 110 ? -15 : 15))) : server.homeX;
-        const gy = targetDiner ? Math.min(182, Math.max(82, targetDiner.y + 4)) : server.homeY;
-        const dist = Math.hypot(gx - server.x, gy - server.y);
-        if (dist > 3) {
-          server.x += ((gx - server.x) / dist) * 0.9;
-          server.y += ((gy - server.y) / dist) * 0.9;
-          server.walkPhase += 0.2;
-        } else if (targetDiner) {
-          server.serveWait = 125;
-          server.targetGuestId = null;
-          if (server.chatCooldown <= 0 && targetDiner.chatCooldown <= 0) {
-            const line = pickRand(SIM_DIALOGUES.serverCafe);
-            queueDialogue({ type: 'staff', obj: server }, line[0], { type: 'agent', obj: targetDiner }, line[1], { delay: 50, spark: '☕' });
+        if (server.jobState === 'fetch') {
+          moveToward(server, 152, 122, 1.05, () => {
+            server.carried = 'tray';
+            server.jobState = 'deliver';
+            server.serveWait = 24;
+          });
+        } else {
+          let targetDiner = diners.find(d => d.id === server.targetGuestId);
+          if (!targetDiner && diners.length > 0) {
+            targetDiner = diners[Math.floor(Math.random() * diners.length)];
+            server.targetGuestId = targetDiner.id;
+          }
+          const gx = targetDiner ? Math.min(150, Math.max(66, targetDiner.x + (targetDiner.x > 110 ? -15 : 15))) : server.homeX;
+          const gy = targetDiner ? Math.min(182, Math.max(82, targetDiner.y + 4)) : server.homeY;
+          const dist = Math.hypot(gx - server.x, gy - server.y);
+          if (dist > 3) {
+            server.x += ((gx - server.x) / dist) * 0.95;
+            server.y += ((gy - server.y) / dist) * 0.95;
+            server.walkPhase += 0.22;
+            server.facing = gx >= server.x ? 1 : -1;
+          } else if (targetDiner) {
+            server.serveWait = 88;
+            server.carried = null;
+            server.jobState = 'fetch';
+            server.targetGuestId = null;
+            addSimSpark(targetDiner.x, targetDiner.y - 16, '🥞');
+            if (server.chatCooldown <= 0 && targetDiner.chatCooldown <= 0) {
+              const line = pickRand(SIM_DIALOGUES.serverCafe);
+              queueDialogue({ type: 'staff', obj: server }, line[0], { type: 'agent', obj: targetDiner }, line[1], { delay: 50, spark: '☕' });
+            }
+          } else {
+            server.jobState = 'fetch';
           }
         }
       }
@@ -3610,6 +3899,8 @@
     sim.bubbles = sim.bubbles.filter(b => b.life > 0 && !!getSpeakerInfo(b.ref));
     sim.sparks.forEach(sp => { sp.y -= 0.42; sp.life--; });
     sim.sparks = sim.sparks.filter(sp => sp.life > 0);
+    sim.pitSplashes.forEach(sp => { sp.life--; });
+    sim.pitSplashes = sim.pitSplashes.filter(sp => sp.life > 0);
 
     if (sim.frame - sim.lastSocialTick < 42 || sim.bubbles.length >= 4) return;
     sim.lastSocialTick = sim.frame;
@@ -3638,9 +3929,8 @@
       });
     }
 
-    // C) Squishy Shop Crew <-> Browsing Guest/Kid
-    const shopper = getStaffById('shopper');
-    const browser = sim.agents.find(a => !a.dead && a.state === 'browsing' && a.chatCooldown <= 0);
+    // C) Squishy Shop Crew <-> Browsing/Buying Guest or Kid
+    const browser = sim.agents.find(a => !a.dead && (a.state === 'browsing' || a.state === 'buying_squishy') && a.chatCooldown <= 0);
     if (shopper && shopper.chatCooldown <= 0 && browser) {
       candidates.push(() => {
         const useKid = browser.hasKid;
@@ -3689,12 +3979,20 @@
 
     if (!state.simPaused) {
       sim.frame++;
-      sim.carouselAngle += 0.026;
+      sim.carouselAngle += 0.028;
       if (sim.chefFlipTimer > 0) sim.chefFlipTimer--;
-      if (sim.agents.length < 48 && Math.random() < 0.075) spawnAgent(false);
+      if (sim.playgateOpen > 0) sim.playgateOpen--;
+      if (sim.posFlash > 0) sim.posFlash--;
+      if (sim.espressoSteam > 0) sim.espressoSteam--;
+      if (sim.agents.length < 52 && Math.random() < 0.08) spawnAgent(false);
 
+      // Chef periodically performs a live pancake-flip show for watching guests!
       const brunchQ = sim.agents.filter(a => a.state === 'queued');
-      if (brunchQ.length > 0 && sim.frame - sim.lastServeTick >= 34) {
+      if (brunchQ.length > 0 && sim.chefFlipTimer <= 0 && sim.frame % 72 === 0) {
+        sim.chefFlipTimer = 36;
+        brunchQ.forEach(q => { q.hopTimer = 28; q.kidHopTimer = 34; });
+      }
+      if (brunchQ.length > 0 && sim.frame - sim.lastServeTick >= 52) {
         const front = brunchQ[0];
         front.state = 'exiting';
         front.exitDoorX = 324;
@@ -3704,7 +4002,7 @@
         front.vx = (Math.random() < 0.5 ? -1 : 1) * 1.45;
         sim.brunchServed++;
         sim.cash += 750;
-        sim.chefFlipTimer = 34;
+        sim.chefFlipTimer = 36;
         sim.lastServeTick = sim.frame;
         recordLiveTeamOrder(front.team, 1, true);
         addSimPopup(324, 92, '+₱750 🥞', '#15803D');
@@ -3723,6 +4021,7 @@
           const laneY = Math.min(410, storefrontY(a.x) + Math.min(62, a.laneOffset || 34));
           a.y += (laneY - a.y) * 0.18;
           a.walkPhase += 0.24;
+          a.facing = dir;
         } else {
           moveToward(a, doorX, doorY, speed, onArrive);
         }
@@ -3743,29 +4042,24 @@
             const targetY = Math.min(416, storefrontY(a.x) + a.laneOffset);
             a.y += (targetY - a.y) * 0.14;
             a.walkPhase += 0.2;
+            a.facing = a.vx >= 0 ? 1 : -1;
             if (a.x < -28 || a.x > 875) a.dead = true;
           } else if (a.intent === 'sip') {
-            // Follow curved concourse to exterior Pick Your Sip cubby counter under striped awning
-            walkConcourseTo(a, 192 + (a.id % 3 - 1) * 14, 196, 1.45, () => {
-              a.state = 'dining'; a.timer = 68; a.carried = 'cup'; a.mood = 'love';
-              a.exitDoorX = 192; a.exitDoorY = 208;
-              sim.sipServed++; sim.cash += 185;
-              recordLiveTeamOrder(a.team, 1, true);
-              addSimPopup(192, 166, a.team === 'oink' ? '+₱185 🐷' : '+₱185 🐮', a.team === 'oink' ? '#DE4D33' : '#567CA2');
-              const barista = getStaffById('barista');
-              if (barista && barista.chatCooldown <= 0) {
-                const pool = a.role === 'nurse' ? SIM_DIALOGUES.baristaNurse
-                  : (a.role === 'student' ? SIM_DIALOGUES.baristaStudent
-                  : (a.team === 'moo' ? SIM_DIALOGUES.baristaMoo : SIM_DIALOGUES.baristaOink));
-                const line = pickRand(pool);
-                queueDialogue({ type: 'staff', obj: barista }, line[0], { type: 'agent', obj: a }, line[1], { delay: 44, spark: a.team === 'oink' ? '🐷' : '🐮' });
-              }
+            const cubbyX = 178 + (a.cubbyIdx % 3) * 14;
+            walkConcourseTo(a, cubbyX, 196, 1.45, () => {
+              a.state = 'buying_drink';
+              a.timer = 46;
+              a.exitDoorX = 192; a.exitDoorY = 212;
             });
           } else if (a.intent === 'cafe') {
             if (!a.tx) {
-              const seat = pickRand(CAFE_SEATS);
-              a.tx = seat.x + (Math.random() - 0.5) * 10;
-              a.ty = seat.y + (Math.random() - 0.5) * 8;
+              const occupied = new Set(sim.agents.filter(o => o !== a && o.seated && o.intent === 'cafe').map(o => `${o.tx},${o.ty}`));
+              const freeSeats = CAFE_SEATS.filter(s => !occupied.has(`${s.x},${s.y}`));
+              const seat = freeSeats.length ? pickRand(freeSeats) : pickRand(CAFE_SEATS);
+              a.tx = seat.x;
+              a.ty = seat.y;
+              a.seatTableIdx = typeof seat.tableIdx === 'number' ? seat.tableIdx : -1;
+              a.barStool = !!seat.barStool;
               a.exitDoorX = a.tx > 200 ? 256 : 118;
               a.exitDoorY = a.tx > 200 ? 186 : 210;
             }
@@ -3773,33 +4067,54 @@
               walkConcourseTo(a, a.exitDoorX, a.exitDoorY, 1.42, () => { a.stage = 1; });
             } else {
               moveToward(a, a.tx, a.ty, 1.3, () => {
-                a.state = 'dining'; a.timer = 210; a.carried = 'cup';
+                a.state = 'dining';
+                a.seated = true;
+                a.timer = 240;
+                a.carried = 'cup';
                 sim.cash += 260;
                 recordLiveTeamOrder(a.team, 1, true);
+                addSimPopup(a.x, a.y - 16, '+₱260 🥞', '#15803D');
+              });
+            }
+          } else if (a.intent === 'squishy') {
+            if (!a.tx) {
+              a.tx = 365 + Math.random() * 38;
+              a.ty = 112 + Math.random() * 32;
+              a.exitDoorX = 385; a.exitDoorY = 184;
+            }
+            if (a.stage === 0) {
+              walkConcourseTo(a, 385, 174, 1.42, () => { a.stage = 1; });
+            } else {
+              moveToward(a, a.tx, a.ty, 1.25, () => {
+                a.state = 'buying_squishy';
+                a.timer = 86;
               });
             }
           } else if (a.intent === 'playtown') {
             if (!a.tx) {
-              const seat = pickRand(LOUNGE_SEATS);
-              a.tx = seat.x + (Math.random() - 0.5) * 10;
-              a.ty = seat.y + (Math.random() - 0.5) * 6;
+              const occupied = new Set(sim.agents.filter(o => o !== a && o.seated && o.intent === 'playtown').map(o => `${o.tx},${o.ty}`));
+              const freeChairs = LOUNGE_CHAIRS.filter(c => !occupied.has(`${c.x},${c.y}`));
+              const chair = freeChairs.length ? pickRand(freeChairs) : pickRand(LOUNGE_CHAIRS);
+              a.tx = chair.x;
+              a.ty = chair.y;
+              a.seatTableIdx = chair.tableIdx;
               a.exitDoorX = 434; a.exitDoorY = 176;
             }
             if (a.stage === 0) {
-              // Follow curved concourse to Playtown Check-In & Playgate
-              walkConcourseTo(a, 434, 152, 1.44, () => {
-                a.stage = 1;
-                const host = getStaffById('host');
-                if (host && host.chatCooldown <= 0) {
-                  const useKid = !!a.hasKid && Math.random() < 0.65;
-                  const line = pickRand(useKid ? SIM_DIALOGUES.hostKid : SIM_DIALOGUES.hostParent);
-                  queueDialogue({ type: 'staff', obj: host }, line[0], { type: 'agent', obj: a, isKid: useKid }, line[1], { delay: 48, spark: '🎉' });
-                }
+              // Walk to Playtown Check-In POS Counter to buy Playtown tickets!
+              walkConcourseTo(a, 434, 134, 1.44, () => {
+                a.state = 'buying_ticket';
+                a.timer = 50;
               });
             } else {
+              // After buying tickets, pass through open Playgate -> parent sits in Parents' Lounge!
               moveToward(a, a.tx, a.ty, 1.35, () => {
-                a.state = 'playing'; a.timer = 400; a.mood = 'happy';
-                sim.cash += 450;
+                a.state = 'playing';
+                a.seated = true;
+                a.carried = 'cup';
+                a.timer = 440;
+                a.mood = 'happy';
+                updateKidPlayActivity(a);
               });
             }
           } else if (a.intent === 'brunch') {
@@ -3807,17 +4122,69 @@
               if (brunchQ.length >= 5) {
                 a.state = 'browsing';
                 a.tx = 368 + Math.random() * 34; a.ty = 108 + Math.random() * 44;
-                a.timer = 105;
+                a.timer = 95;
               } else {
                 a.state = 'queued';
               }
             });
+          }
+        } else if (a.state === 'buying_drink') {
+          a.timer--;
+          if (a.timer <= 0) {
+            a.state = 'dining';
+            a.seated = false;
+            a.timer = 58;
+            a.carried = 'cup';
+            a.mood = 'love';
+            sim.cubbyCups[a.cubbyIdx % 3] = null;
+            sim.sipServed++;
+            sim.cash += 185;
+            recordLiveTeamOrder(a.team, 1, true);
+            addSimPopup(192, 166, a.team === 'oink' ? '+₱185 🐷' : '+₱185 🐮', a.team === 'oink' ? '#DE4D33' : '#567CA2');
+            const barista = getStaffById('barista');
+            if (barista && barista.chatCooldown <= 0) {
+              const pool = a.role === 'nurse' ? SIM_DIALOGUES.baristaNurse
+                : (a.role === 'student' ? SIM_DIALOGUES.baristaStudent
+                : (a.team === 'moo' ? SIM_DIALOGUES.baristaMoo : SIM_DIALOGUES.baristaOink));
+              const line = pickRand(pool);
+              queueDialogue({ type: 'staff', obj: barista }, line[0], { type: 'agent', obj: a }, line[1], { delay: 44, spark: a.team === 'oink' ? '🐷' : '🐮' });
+            }
+          }
+        } else if (a.state === 'buying_ticket') {
+          a.timer--;
+          if (a.timer === 24) sim.posFlash = 26;
+          if (a.timer <= 0) {
+            sim.playgateOpen = 62;
+            sim.posFlash = 24;
+            sim.cash += 450;
+            a.carried = 'ticket';
+            a.stage = 1;
+            a.state = 'walking';
+            addSimPopup(434, 102, '+₱450 🎟️', '#567CA2');
+            const host = getStaffById('host');
+            if (host && host.chatCooldown <= 0) {
+              const useKid = !!a.hasKid && Math.random() < 0.65;
+              const line = pickRand(useKid ? SIM_DIALOGUES.hostKid : SIM_DIALOGUES.hostParent);
+              queueDialogue({ type: 'staff', obj: host }, line[0], { type: 'agent', obj: a, isKid: useKid }, line[1], { delay: 48, spark: '🎟️' });
+            }
+          }
+        } else if (a.state === 'buying_squishy') {
+          a.timer--;
+          if (a.timer === 40) a.carried = 'plush';
+          if (a.timer <= 0) {
+            sim.cash += 380;
+            a.carried = 'plush';
+            a.mood = 'love';
+            a.state = 'exiting';
+            a.vx = (Math.random() < 0.5 ? -1 : 1) * 1.4;
+            addSimPopup(385, 98, '+₱380 🧸', '#DB2777');
           }
         } else if (a.state === 'queued') {
           const pos = brunchQ.indexOf(a);
           const qx = 338 - (pos % 3) * 17;
           const qy = 132 + Math.floor(pos / 3) * 18;
           moveToward(a, qx, qy, 1.2);
+          a.facing = 0;
         } else if (a.state === 'browsing') {
           moveToward(a, a.tx, a.ty, 1.0);
           a.timer--;
@@ -3825,11 +4192,14 @@
         } else if (a.state === 'playing' || a.state === 'dining') {
           a.timer--;
           if (a.state === 'playing') {
-            const rad = a.kidPlayR || 16;
-            a.kidPlayX = a.kidHomeX + Math.sin(sim.frame * 0.045 + a.walkPhase) * rad * 0.65;
-            a.kidPlayY = a.kidHomeY + Math.cos(sim.frame * 0.055 + a.walkPhase) * rad * 0.5;
+            updateKidPlayActivity(a);
           }
           if (a.timer <= 0) {
+            a.seated = false;
+            a.kidSubmerged = false;
+            a.kidSliding = false;
+            a.kidRidingCar = null;
+            if (a.state === 'playing') sim.playgateOpen = 48;
             a.state = 'exiting';
             a.vx = (a.x > 420 ? 1 : -1) * 1.45;
           }
@@ -3844,6 +4214,7 @@
           const targetY = Math.min(416, storefrontY(a.x) + (a.laneOffset || 32));
           a.y += (targetY - a.y) * 0.14;
           a.walkPhase += 0.24;
+          a.facing = (a.vx || 1) >= 0 ? 1 : -1;
           if (a.x < -28 || a.x > 875) a.dead = true;
         }
       });
@@ -3868,28 +4239,85 @@
 
   function drawChibi(ctx, x, y, opts) {
     const sc = opts.scale || 1;
-    const bob = opts.walking ? Math.abs(Math.sin(opts.phase || 0)) * 2.5 : 0;
+    const isSubmerged = !!opts.submerged;
+    const isSeated = !!opts.seated;
+    const isSliding = !!opts.sliding;
+    const bob = (opts.walking && !isSeated && !isSubmerged && !isSliding && !opts.ridingCar)
+      ? Math.abs(Math.sin(opts.phase || 0)) * 2.5 : 0;
+    const swimBob = isSubmerged ? Math.sin(sim.frame * 0.2 + x * 0.1) * 1.8 : 0;
     const hop = opts.hopping ? Math.abs(Math.sin(sim.frame * 0.34)) * 5.2 : 0;
-    const footSwing = opts.walking ? Math.sin(opts.phase || 0) * 3 : 0;
+    const footSwing = (opts.walking && !isSeated && !isSubmerged && !isSliding) ? Math.sin(opts.phase || 0) * 3 : 0;
     const eyeShift = (opts.facing || 0) * 1.15;
+    const eyeShiftY = opts.watchingUp ? -1.4 : 0;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(sc, sc);
 
-    ctx.beginPath(); ctx.ellipse(0, 8, Math.max(5.5, 8.5 - hop * 0.35), 4, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(31,36,45,0.22)'; ctx.fill();
+    // Mini Ride-On Car under/around driving toddler!
+    if (opts.ridingCar) {
+      ctx.save();
+      const dir = (opts.facing || 1) >= 0 ? 1 : -1;
+      ctx.scale(dir, 1);
+      ctx.fillStyle = 'rgba(31,36,45,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 7.5, 13, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Tiny tires
+      ctx.fillStyle = '#1F242D';
+      ctx.beginPath(); ctx.arc(-7.5, 6.5, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.5, 6.5, 3, 0, Math.PI * 2); ctx.fill();
+      // Car body
+      ctx.fillStyle = opts.ridingCar;
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(-12, -1, 24, 8.5, 4); ctx.fill(); ctx.stroke();
+      // Steering wheel & headlight
+      ctx.fillStyle = '#F7CA44';
+      ctx.beginPath(); ctx.arc(11, 2.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(6, -1); ctx.lineTo(4.5, -5.5); ctx.stroke();
+      ctx.restore();
+    } else if (!isSubmerged) {
+      // Ground shadow & feet
+      ctx.beginPath();
+      ctx.ellipse(0, isSeated ? 5.8 : 8, Math.max(5.5, (isSeated ? 7.4 : 8.5) - hop * 0.35), isSeated ? 3.2 : 4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(31,36,45,0.22)'; ctx.fill();
 
-    ctx.fillStyle = '#1F242D';
-    ctx.beginPath(); ctx.arc(-3.5, 7 + footSwing * 0.4 - hop * 0.35, 2.3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(3.5, 7 - footSwing * 0.4 - hop * 0.35, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1F242D';
+      if (isSeated || isSliding) {
+        // Seated / sliding tucked legs forward
+        ctx.beginPath(); ctx.ellipse(-3.6, isSliding ? 6.5 : 5.4, 2.6, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(3.6, isSliding ? 6.5 : 5.4, 2.6, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(-3.5, 7 + footSwing * 0.4 - hop * 0.35, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(3.5, 7 - footSwing * 0.4 - hop * 0.35, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // Expanding subtle water-like ripple around ball-pit swimmer
+      const rip = 10 + Math.sin(sim.frame * 0.16 + x) * 2.5;
+      ctx.strokeStyle = 'rgba(255,253,247,0.55)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(0, 3.5, rip, rip * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+    }
 
-    ctx.translate(0, -(bob + hop));
+    ctx.translate(0, (isSeated ? 1.5 : 0) + swimBob - (bob + hop) - (opts.ridingCar ? 4.5 : 0));
+
     if (opts.backpack) {
       ctx.fillStyle = '#DE4D33'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect(-8.5, -4, 4, 9, 2); ctx.fill(); ctx.stroke();
     }
-    if (opts.waving) {
+
+    // Arms: cheering/sliding (both up), swimming (paddling), paying (coin out), waving (1 up)
+    if (opts.cheering || isSliding) {
+      const cy = -11 + Math.sin(sim.frame * 0.45) * 2.0;
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3; ctx.fillStyle = opts.skin || '#FAD4B8';
+      ctx.beginPath(); ctx.arc(-8.6, cy, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8.6, cy, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (isSubmerged) {
+      // Animated splashing swimming arms!
+      const swL = Math.sin(sim.frame * 0.32 + x) * 3.5;
+      const swR = Math.cos(sim.frame * 0.32 + x) * 3.5;
+      ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3; ctx.fillStyle = opts.skin || '#FAD4B8';
+      ctx.beginPath(); ctx.arc(-8.5, -3 + swL, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8.5, -3 + swR, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (opts.waving) {
       const waveSide = opts.facing < 0 ? -1 : 1;
       const waveY = -7.5 + Math.sin(sim.frame * 0.42) * 2.4;
       ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
@@ -3898,24 +4326,31 @@
       ctx.arc(waveSide * 8.4, waveY, 2.5, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
     }
+
+    // Torso (clipped to chest-height when swimming in Ball Pit!)
     ctx.fillStyle = opts.shirt || '#567CA2';
     ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(-6.5, -5.5, 13, 12.5, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-6.5, -5.5, 13, isSubmerged ? 7.5 : (isSeated ? 10.5 : 12.5), 5);
+    ctx.fill(); ctx.stroke();
 
     if (opts.nurse) {
       ctx.fillStyle = '#DC2626';
       ctx.fillRect(-1.2, -2, 2.4, 6); ctx.fillRect(-3, -0.2, 6, 2.4);
-    } else if (opts.apron) {
-      ctx.fillStyle = opts.apron; ctx.fillRect(-4, -2.5, 8, 8.5);
+    } else if (opts.apron && !isSubmerged) {
+      ctx.fillStyle = opts.apron; ctx.fillRect(-4, -2.5, 8, isSeated ? 6.5 : 8.5);
     }
 
+    // Head
     ctx.beginPath(); ctx.arc(0, -11.5, 7.6, 0, Math.PI * 2);
     ctx.fillStyle = opts.skin || '#FAD4B8'; ctx.fill();
     ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6; ctx.stroke();
 
+    // Hair
     ctx.beginPath(); ctx.arc(0, -12.6, 7.6, Math.PI * 1.05, Math.PI * 1.95);
     ctx.fillStyle = opts.hair || '#27201C'; ctx.fill();
 
+    // Hats (Chef toque / Oink & Moo ears)
     if (opts.chefHat) {
       ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -3931,15 +4366,26 @@
       ctx.beginPath(); ctx.arc(5.5, -18.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
+    // Eyes (happy curved ^ ^ when sipping/eating/cheering, or tracking dots)
     ctx.fillStyle = '#1F242D';
-    ctx.beginPath(); ctx.arc(-2.5 + eyeShift, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(2.5 + eyeShift, -10.8, 1.25, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1F242D';
+    if (opts.sipping || (opts.cheering && sim.frame % 16 < 10)) {
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(-2.6 + eyeShift, -10.3 + eyeShiftY, 1.8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(2.6 + eyeShift, -10.3 + eyeShiftY, 1.8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-2.5 + eyeShift, -10.8 + eyeShiftY, 1.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(2.5 + eyeShift, -10.8 + eyeShiftY, 1.25, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = 'rgba(244,165,186,0.75)';
     ctx.beginPath(); ctx.arc(-4.6 + eyeShift * 0.5, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(4.6 + eyeShift * 0.5, -9.2, 1.4, 0, Math.PI * 2); ctx.fill();
 
-    if (opts.talking) {
-      const openAmt = 1.2 + Math.abs(Math.sin(sim.frame * 0.36)) * 1.1;
+    // Mouth (talking, munching while eating, or big laugh while sliding/riding!)
+    if (opts.talking || opts.eating || isSliding || opts.cheering) {
+      const openAmt = opts.eating
+        ? (0.9 + Math.abs(Math.sin(sim.frame * 0.42)) * 1.2)
+        : (1.2 + Math.abs(Math.sin(sim.frame * 0.36)) * 1.1);
       ctx.fillStyle = '#DE4D33';
       ctx.beginPath();
       ctx.ellipse(eyeShift * 0.5, -7.8, 1.8, openAmt, 0, 0, Math.PI * 2);
@@ -3947,19 +4393,120 @@
       ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.8; ctx.stroke();
     }
 
+    // Chef's Animated Spatula!
+    if (opts.spatula) {
+      const flipAng = opts.flipping ? (-0.9 - Math.sin(sim.frame * 0.45) * 0.55) : (-0.25 + Math.sin(sim.frame * 0.08) * 0.1);
+      ctx.save();
+      ctx.translate(7.5, -1);
+      ctx.rotate(flipAng);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(8, -6); ctx.stroke();
+      ctx.fillStyle = '#CBD5E1'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1;
+      ctx.fillRect(6.5, -9.5, 5.5, 4); ctx.strokeRect(6.5, -9.5, 5.5, 4);
+      ctx.restore();
+    }
+
+    // Eating Animation: animated fork lifting golden pancake bite to mouth!
+    if (opts.eating) {
+      const biteLift = Math.max(0, Math.sin(sim.frame * 0.18 + x * 0.1));
+      const fy = -2.5 - biteLift * 5.5;
+      const fx = 7.5 - biteLift * 4.5;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(fx + 2, fy + 4); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.arc(fx, fy - 0.8, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Paying Animation: holding shiny golden peso coin / tap card out toward counter!
+    if (opts.paying) {
+      const reach = Math.sin(sim.frame * 0.25) * 1.5;
+      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(9.5, -6.5 + reach, 3.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#B45309'; ctx.font = '700 5.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('₱', 9.5, -4.7 + reach);
+    }
+
+    // Carried Items (Balloon Cup with active Sipping lift!, Brunch Box, Server Tray, Plushie, Ticket)
     if (opts.carried === 'box') {
       ctx.fillStyle = '#F4A5BA'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.roundRect(6.5, -4, 9, 8, 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#DE4D33'; ctx.fillRect(9, -6, 4, 2);
     } else if (opts.carried === 'cup') {
       const col = opts.team === 'oink' ? '#F4A5BA' : '#567CA2';
+      const sipLift = opts.sipping ? 1 : 0;
+      const cx = sipLift ? 5.2 : 10;
+      const cy = sipLift ? -8.5 : -4;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (sipLift) ctx.rotate(-0.28);
+      // Straw tilting to mouth when sipping
+      ctx.strokeStyle = '#DE4D33'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(-2.5, -5.5); ctx.stroke();
+      // Signature Oink pink / Moo blue balloon handle
       ctx.strokeStyle = col; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(10, -4, 3.8, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 3.6, Math.PI, 0); ctx.stroke();
+      // Cup body
       ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
-      ctx.fillRect(7.5, -4, 5, 7); ctx.strokeRect(7.5, -4, 5, 7);
+      ctx.fillRect(-2.5, 0, 5, 6.8); ctx.strokeRect(-2.5, 0, 5, 6.8);
+      ctx.restore();
+    } else if (opts.carried === 'tray') {
+      // Café Server wooden serving tray with golden pancake stack & mug!
+      ctx.fillStyle = '#9A6336'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(5, -3.5, 13, 4, 1.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F7CA44';
+      ctx.beginPath(); ctx.ellipse(9.5, -4.5, 3.2, 1.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFDF7';
+      ctx.fillRect(13.5, -7.2, 3.2, 3.8); ctx.strokeRect(13.5, -7.2, 3.2, 3.8);
+    } else if (opts.carried === 'plush') {
+      // Cute mini Oink pink or Moo blue squishy plushie!
+      const pcol = opts.team === 'moo' ? '#93C5FD' : '#F4A5BA';
+      ctx.fillStyle = pcol; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(9.5, -2.5, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(7.2, -6.2, 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(11.8, -6.2, 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (opts.carried === 'ticket') {
+      // Colorful Playtown Ticket / Wristband!
+      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#DE4D33'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(6.5, -5.5, 7.5, 4.8, 1.2); ctx.fill(); ctx.stroke();
     }
 
-    if (opts.mood === 'love' && !opts.talking) {
+    // Playtown Pretend Shop & Toddler Activity Props!
+    if (opts.playProp === 'vet') {
+      ctx.fillStyle = '#EF4444'; ctx.font = '700 8px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('♥', 8.5, -5 + Math.sin(sim.frame * 0.2) * 1.5);
+    } else if (opts.playProp === 'garage') {
+      ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(7, -1); ctx.lineTo(11, -6 + Math.sin(sim.frame * 0.3) * 2); ctx.stroke();
+    } else if (opts.playProp === 'store') {
+      ctx.fillStyle = '#FB923C'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1;
+      ctx.fillRect(7, -2, 6, 5); ctx.strokeRect(7, -2, 6, 5);
+    } else if (opts.playProp === 'salon') {
+      ctx.fillStyle = '#F7CA44'; ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✨', 9, -6 + Math.sin(sim.frame * 0.25) * 1.8);
+    } else if (opts.playProp === 'blocks') {
+      ctx.fillStyle = '#EF4444'; ctx.fillRect(7, -1, 3.8, 3.8);
+      ctx.fillStyle = '#F7CA44'; ctx.fillRect(8.5, -4.8, 3.5, 3.5);
+    }
+
+    // Ball-Pit Foreground Balls layered IN FRONT of submerged swimmer + tossed ball in the air!
+    if (isSubmerged) {
+      [[-6.5, 2.5, '#93C5FD'], [0, 3.8, '#60A5FA'], [6.5, 2.5, '#38BDF8'], [-3.2, 4.4, '#BAE6FD']].forEach(([bx, by, col], bi) => {
+        ctx.beginPath();
+        ctx.arc(bx, by + Math.sin(sim.frame * 0.22 + bi) * 0.9, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill();
+        ctx.strokeStyle = '#1D4ED8'; ctx.lineWidth = 0.8; ctx.stroke();
+      });
+      // Tossed pit ball bouncing joyfully overhead!
+      const toss = Math.abs(Math.sin(sim.frame * 0.14 + x * 0.2));
+      if (toss > 0.15) {
+        ctx.beginPath();
+        ctx.arc(4, -14 - toss * 14, 3.1, 0, Math.PI * 2);
+        ctx.fillStyle = '#F4A5BA'; ctx.fill();
+        ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.9; ctx.stroke();
+      }
+    }
+
+    if (opts.mood === 'love' && !opts.talking && !opts.cheering) {
       ctx.fillStyle = '#DE4D33'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('♥', 0, -23);
     }
@@ -4230,13 +4777,9 @@
     }
     ctx.restore();
 
-    // 4 Rectangular Oak Dining Tables + Round Swiss-Cheese Chairs
-    [
-      { x: 76, y: 92, w: 26, h: 18, rot: 0.16 },
-      { x: 88, y: 152, w: 26, h: 18, rot: 0.16 },
-      { x: 126, y: 90, w: 28, h: 18, rot: 0 },
-      { x: 134, y: 146, w: 28, h: 18, rot: 0 }
-    ].forEach(tb => {
+    // 4 Rectangular Oak Dining Tables + Round Swiss-Cheese Chairs + Live Plated Food & Steaming Drinks!
+    CAFE_TABLES.forEach((tb, tIdx) => {
+      const dinersHere = sim.agents.filter(a => !a.dead && a.seated && a.intent === 'cafe' && a.seatTableIdx === tIdx);
       ctx.save();
       ctx.translate(tb.x, tb.y); ctx.rotate(tb.rot);
       // Swiss-cheese round wooden chairs
@@ -4247,6 +4790,22 @@
       // Rectangular oak table
       ctx.fillStyle = '#E8B872'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.roundRect(-tb.w / 2, -tb.h / 2, tb.w, tb.h, 3); ctx.fill(); ctx.stroke();
+      // Plated golden pancakes + steaming coffee cup whenever diners are seated here!
+      if (dinersHere.length > 0) {
+        ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(-4.5, 0, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F7CA44';
+        ctx.beginPath(); ctx.arc(-4.5, 0, 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFDF7';
+        ctx.beginPath(); ctx.arc(-4.5, -0.4, 1.1, 0, Math.PI * 2); ctx.fill(); // butter pat
+        // Mini latte cup on table
+        ctx.fillStyle = dinersHere[0].team === 'oink' ? '#F4A5BA' : '#567CA2';
+        ctx.beginPath(); ctx.arc(5.5, 0.5, 2.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Gentle rising steam wisp
+        const st = (sim.frame * 0.08 + tIdx) % 1;
+        ctx.strokeStyle = `rgba(255,253,247,${(1 - st) * 0.7})`; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(-4.5, -4 - st * 5); ctx.lineTo(-3.5, -8 - st * 5); ctx.stroke();
+      }
       ctx.restore();
     });
 
@@ -4260,6 +4819,16 @@
     ctx.fillRect(168, 50, 52, 16); ctx.strokeRect(168, 50, 52, 16);
     ctx.fillStyle = '#475569'; ctx.fillRect(176, 53, 14, 10);
     ctx.fillStyle = '#F7CA44'; ctx.fillRect(198, 53, 14, 10);
+    // Live Espresso Machine Steam Puffs when Barista is brewing!
+    if (sim.espressoSteam > 0) {
+      for (let sp = 0; sp < 2; sp++) {
+        const u = ((sim.frame * 0.06 + sp * 0.5) % 1);
+        ctx.fillStyle = `rgba(255,253,247,${(1 - u) * 0.78})`;
+        ctx.beginPath();
+        ctx.arc(183 + Math.sin(u * 5 + sp) * 2.5, 58 - u * 10, 2.2 + u * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     // Front curved barista pass-through counter behind cubbies
     ctx.fillStyle = '#567CA2'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.roundRect(168, 144, 50, 16, 4); ctx.fill(); ctx.stroke();
@@ -4267,12 +4836,17 @@
     // --- ZONE 3: CAFÉ HIGH-TOP BAR & ENTRY (x: 224..288) ---
     ctx.fillStyle = isDark ? '#2B394F' : '#F8ECD2';
     ctx.fillRect(224, 46, 64, 134);
-    // High-top wood bar along back wall + 4 blue round stools (floorplan-ref.jpg!)
+    // High-top wood bar along back wall + 4 blue round stools + drinks for seated bar guests!
     ctx.fillStyle = '#D99B52'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
     ctx.fillRect(228, 48, 56, 12); ctx.strokeRect(228, 48, 56, 12);
     [235, 249, 263, 277].forEach(sx => {
       ctx.beginPath(); ctx.arc(sx, 67, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = '#3B6EA5'; ctx.fill(); ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.1; ctx.stroke();
+      const barGuest = sim.agents.find(a => !a.dead && a.seated && a.barStool && Math.abs(a.x - sx) < 6);
+      if (barGuest) {
+        ctx.fillStyle = barGuest.team === 'oink' ? '#F4A5BA' : '#567CA2';
+        ctx.beginPath(); ctx.arc(sx, 54, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
     });
 
     // --- ZONE 4: SUNNY SIDE BRUNCH / SQUISHY SHOW (x: 288..356) ---
@@ -4303,12 +4877,17 @@
       ctx.beginPath(); ctx.moveTo(376, ry); ctx.lineTo(392, ry); ctx.stroke();
     }
 
-    // --- ZONE 6: PLAYTOWN CHECK-IN COUNTER & PLAYGATE (x: 414..456) ---
+    // --- ZONE 6: PLAYTOWN CHECK-IN COUNTER & SWINGING PLAYGATE (x: 414..456) ---
     ctx.fillStyle = isDark ? '#26364C' : '#F6E8CC';
     ctx.fillRect(414, 46, 44, 132);
-    // Wooden Lattice Playgate separating Check-In from Playtown
-    ctx.strokeStyle = '#C78D4E'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(454, 118); ctx.lineTo(444, 166); ctx.stroke();
+    // Wooden Lattice Playgate separating Check-In from Playtown (swings open when tickets are issued!)
+    ctx.save();
+    ctx.translate(454, 118);
+    const gateSwing = sim.playgateOpen > 0 ? Math.min(1, sim.playgateOpen / 18) * 1.1 : 0;
+    ctx.rotate(-gateSwing);
+    ctx.strokeStyle = '#C78D4E'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, 48); ctx.stroke();
+    ctx.restore();
 
     // --- ZONE 7: PLAYTOWN (x: 452..928) ---
     // Base Meadow-Green Soft Turf (Locker Cove, Carousel Surround, Toddler Lawn)
@@ -4430,7 +5009,7 @@
     ctx.fillStyle = '#DE4D33'; ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // Toddler Green Lawn Nook — Wooden Activity Table & Mini Ride-On Cars (floorplan-ref.jpg!)
+    // Toddler Green Lawn Nook — Wooden Activity Table & Mini Ride-On Cars (hide parked car when a kid drives it!)
     ctx.save();
     ctx.translate(766, 274); ctx.rotate(0.45);
     ctx.fillStyle = '#9A6336'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.4;
@@ -4438,8 +5017,9 @@
     ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2);
     ctx.fillStyle = '#E8B872'; ctx.fill(); ctx.stroke();
     ctx.restore();
-    // Two cute mini ride-on cars on the green turf
+    const drivenCars = new Set(sim.agents.filter(a => !a.dead && a.state === 'playing' && a.kidRidingCar).map(a => a.kidRidingCar));
     [[804, 292, '#FFFDF7'], [822, 312, '#F7CA44']].forEach(([cx, cy, col]) => {
+      if (drivenCars.has(col)) return;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.62);
       ctx.fillStyle = col; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect(-7, -4, 14, 8, 3); ctx.fill(); ctx.stroke();
@@ -4469,6 +5049,20 @@
       ctx.beginPath();
       ctx.arc(bx + wobbleX, by + wobbleY, 4.4, 0, Math.PI * 2);
       ctx.fillStyle = idx % 3 === 0 ? '#93C5FD' : (idx % 3 === 1 ? '#60A5FA' : '#38BDF8');
+      ctx.fill();
+    });
+
+    // Live Splash Rings & Flying Pit Balls from Swimming/Sliding Kids!
+    sim.pitSplashes.forEach(sp => {
+      const prog = 1 - sp.life / sp.maxLife;
+      ctx.strokeStyle = `rgba(255,253,247,${(1 - prog) * 0.85})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, 6 + prog * 15, (6 + prog * 15) * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = sp.ballCol;
+      ctx.beginPath();
+      ctx.arc(sp.x + sp.ballDx * prog * 18, sp.y - Math.sin(prog * Math.PI) * 16, 2.8, 0, Math.PI * 2);
       ctx.fill();
     });
 
@@ -4507,8 +5101,8 @@
       ctx.beginPath(); ctx.moveTo(sx - 3, sy - 2); ctx.lineTo(sx + 3, sy + 2); ctx.stroke();
     });
 
-    // 5 Round Wooden Cookie Tables + Swiss-Cheese Chairs along Curved Glass Wall
-    LOUNGE_SEATS.forEach(tb => {
+    // 5 Round Wooden Cookie Tables + Swiss-Cheese Chairs + Live Drinks for Seated Parents!
+    LOUNGE_SEATS.forEach((tb, tIdx) => {
       ctx.fillStyle = '#D99B52'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.0;
       [[-8.5, -5.5], [8.5, -5.5], [-8.5, 5.5], [8.5, 5.5]].forEach(([cx, cy]) => {
         ctx.beginPath(); ctx.arc(tb.x + cx, tb.y + cy, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -4519,20 +5113,31 @@
       [[-2.8,-2],[2.8,-2],[0,2.6]].forEach(([dx,dy]) => {
         ctx.beginPath(); ctx.arc(tb.x + dx, tb.y + dy, 1.2, 0, Math.PI * 2); ctx.fill();
       });
+      const parentHere = sim.agents.find(a => !a.dead && a.seated && a.intent === 'playtown' && a.seatTableIdx === tIdx);
+      if (parentHere) {
+        ctx.fillStyle = parentHere.team === 'oink' ? '#F4A5BA' : '#567CA2';
+        ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(tb.x, tb.y - 1, 2.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
     });
     ctx.restore();
 
     // Behind-Counter Staff drawn BEFORE front counters so they stand authentically behind them!
     sim.staff.filter(s => s.id !== 'server').forEach(s => {
+      const isBaristaMoving = s.id === 'barista' && (s.jobState === 'to_espresso' || s.jobState === 'to_cubby');
       drawChibi(ctx, s.x, s.y, {
         scale: s.scale,
-        walking: false,
+        walking: isBaristaMoving || s.id === 'shopper',
         phase: s.walkPhase,
         shirt: s.shirt,
         apron: s.apron,
         hair: s.hair,
         skin: s.skin,
         chefHat: !!s.chefHat,
+        spatula: !!s.spatula,
+        flipping: s.id === 'chef' && sim.chefFlipTimer > 0,
+        carried: s.carried || null,
+        team: s.team || 'oink',
         talking: s.talkTimer > 0,
         waving: s.waveTimer > 0,
         facing: s.facing
@@ -4549,14 +5154,22 @@
     ctx.lineTo(294, 116);
     ctx.closePath();
     ctx.fill(); ctx.stroke();
-    // Pink piggy griddle top
+    // Pink piggy griddle top + live sizzling steam
     ctx.fillStyle = '#F4A5BA'; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.roundRect(310, 99, 28, 13, 4); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#334155';
     ctx.beginPath(); ctx.ellipse(324, 105.5, 9.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (sim.chefFlipTimer <= 0) {
+      // Sizzling golden pancake cooking on the griddle between flips!
+      ctx.fillStyle = '#F7CA44'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.ellipse(324, 105.2, 5.5, 2.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    const grSteam = (sim.frame * 0.05) % 1;
+    ctx.strokeStyle = `rgba(255,253,247,${(1 - grSteam) * 0.65})`; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(321, 102 - grSteam * 7); ctx.lineTo(323, 98 - grSteam * 7); ctx.stroke();
     ctx.restore();
 
-    // Blue Fluted L-Shaped Playtown Check-In Counter + POS Monitor (drawn in front of Play Host!)
+    // Blue Fluted L-Shaped Playtown Check-In Counter + Live POS Monitor (flashes green when issuing tickets!)
     ctx.save();
     ctx.fillStyle = '#4B79A6'; ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -4564,7 +5177,7 @@
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#F6EBC6';
     ctx.fillRect(418, 96, 30, 10);
-    ctx.fillStyle = '#1F242D';
+    ctx.fillStyle = sim.posFlash > 0 ? '#22C55E' : '#1F242D';
     ctx.fillRect(422, 98, 8, 6); // POS screen
     ctx.restore();
 
@@ -4619,7 +5232,7 @@
     ctx.moveTo(134, 198); ctx.lineTo(164, 186);
     ctx.stroke();
 
-    // Pick Your Sip Exterior Red & White Striped Awning + 3 Illuminated Takeaway Cubbies (storefront.jpg!)
+    // Pick Your Sip Exterior Red & White Striped Awning + 3 Illuminated Takeaway Cubbies with Live Drink Cups!
     ctx.save();
     ctx.translate(166, 174);
     ctx.rotate(-0.14);
@@ -4629,12 +5242,18 @@
     }
     ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 1.3;
     ctx.strokeRect(0, 0, 54.4, 9.5);
-    // 3 glowing cubby pickup bays beneath the awning
+    // 3 glowing cubby pickup bays beneath the awning (display mini pink/blue cup when barista stocks it!)
     [7, 22.5, 38].forEach((cx, idx) => {
-      ctx.fillStyle = idx === 1 ? '#FDE68A' : '#FEF3C7';
-      ctx.fillRect(cx, 10.5, 10, 4.5);
+      const cupTeam = sim.cubbyCups[idx];
+      ctx.fillStyle = cupTeam ? '#FDE047' : '#FEF3C7';
+      ctx.fillRect(cx, 10.5, 10, 5);
       ctx.strokeStyle = '#1F242D'; ctx.lineWidth = 0.9;
-      ctx.strokeRect(cx, 10.5, 10, 4.5);
+      ctx.strokeRect(cx, 10.5, 10, 5);
+      if (cupTeam) {
+        ctx.fillStyle = cupTeam === 'oink' ? '#F4A5BA' : '#567CA2';
+        ctx.beginPath(); ctx.arc(cx + 5, 12.2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFDF7'; ctx.fillRect(cx + 3.5, 12.5, 3, 2.5);
+      }
     });
     ctx.restore();
 
@@ -4672,7 +5291,7 @@
       ctx.restore();
     }
 
-    // 8. Depth-Sorted Roaming Café Server + All Chibi Guests & Kids
+    // 8. Depth-Sorted Roaming Café Server + All Interactive Chibi Guests & Kids
     const server = getStaffById('server');
     const drawables = [];
     if (server) {
@@ -4686,6 +5305,7 @@
           apron: server.apron,
           hair: server.hair,
           skin: server.skin,
+          carried: server.carried || null,
           talking: server.talkTimer > 0,
           waving: server.waveTimer > 0,
           facing: server.facing
@@ -4695,10 +5315,28 @@
 
     sim.agents.forEach(a => {
       const isMoving = a.socialPause <= 0 && (a.state === 'walking' || a.state === 'exiting' || a.state === 'leaving' || a.state === 'browsing');
+      const cycle = (sim.frame + a.id * 37) % 130;
+      const isSeatedCafe = a.seated && a.state === 'dining' && a.intent === 'cafe';
+      const isSeatedLounge = a.seated && a.state === 'playing';
+      const isEating = isSeatedCafe && !a.barStool && cycle < 68;
+      const isSipping = (isSeatedCafe && !isEating && cycle >= 76 && cycle < 116)
+        || (isSeatedLounge && cycle >= 28 && cycle < 78)
+        || (!a.seated && a.carried === 'cup' && (a.state === 'dining' || (a.state === 'leaving' && cycle < 34)));
+      const isWatchingChef = a.state === 'queued';
+      const isPaying = a.state === 'buying_drink' || a.state === 'buying_ticket' || (a.state === 'buying_squishy' && a.timer < 32);
+
       drawables.push({
         y: a.y,
         draw: () => drawChibi(ctx, a.x, a.y, {
-          scale: 0.84, walking: isMoving, phase: a.walkPhase,
+          scale: 0.84,
+          walking: isMoving,
+          seated: !!a.seated,
+          eating: isEating,
+          sipping: isSipping,
+          watchingUp: isWatchingChef || isPaying,
+          cheering: isWatchingChef && sim.chefFlipTimer > 0,
+          paying: isPaying,
+          phase: a.walkPhase,
           skin: a.skin, hair: a.hair, shirt: a.shirt,
           nurse: a.role === 'nurse', backpack: a.role === 'student',
           carried: a.carried, team: a.team, mood: a.mood,
@@ -4706,17 +5344,35 @@
           hopping: a.hopTimer > 0, facing: a.facing
         })
       });
+
       if (a.hasKid) {
-        const kx = a.state === 'playing' ? a.kidPlayX : a.x + a.kidOffsetX;
-        const ky = a.state === 'playing' ? a.kidPlayY : a.y + a.kidOffsetY;
+        const isPlaying = a.state === 'playing';
+        const kx = isPlaying ? a.kidPlayX : a.x + a.kidOffsetX;
+        const ky = isPlaying ? a.kidPlayY : a.y + a.kidOffsetY;
+        const isOnRide = isPlaying && (a.kidActivity === 'carousel' || a.kidActivity === 'cactus');
+        const isAtShop = isPlaying && a.kidActivity === 'shop';
+        const isAtTable = isPlaying && a.kidActivity === 'toddler_table';
+        const kidWatchingChef = a.state === 'queued';
         drawables.push({
-          y: ky,
+          y: ky + (isOnRide ? 12 : 0),
           draw: () => drawChibi(ctx, kx, ky, {
-            scale: 0.64, walking: isMoving || a.state === 'playing', phase: a.walkPhase * 1.35 + 1,
+            scale: 0.64,
+            walking: isMoving || (isPlaying && !isOnRide && !a.kidSubmerged && !a.kidSliding && !a.kidRidingCar && !isAtTable),
+            seated: isOnRide || isAtTable,
+            submerged: isPlaying && a.kidSubmerged,
+            sliding: isPlaying && a.kidSliding,
+            ridingCar: isPlaying ? a.kidRidingCar : null,
+            watchingUp: kidWatchingChef || isAtShop,
+            cheering: (kidWatchingChef && sim.chefFlipTimer > 0) || isOnRide,
+            playProp: isAtShop ? a.kidShopKey : (isAtTable ? 'blocks' : null),
+            phase: a.walkPhase * 1.35 + 1 + sim.frame * 0.12,
             skin: a.skin, hair: a.hair, shirt: a.kidShirt, hat: a.kidHat,
-            carried: a.carried === 'box' ? 'box' : null,
-            talking: a.kidTalkTimer > 0, hopping: a.kidHopTimer > 0,
-            waving: a.kidTalkTimer > 12, facing: a.kidFacing
+            carried: a.carried === 'box' ? 'box' : (a.carried === 'plush' ? 'plush' : null),
+            team: a.team,
+            talking: a.kidTalkTimer > 0,
+            hopping: a.kidHopTimer > 0 || (isPlaying && a.kidActivity === 'barn' && sim.frame % 48 < 18),
+            waving: a.kidTalkTimer > 12 || (isPlaying && a.kidActivity === 'barn'),
+            facing: a.kidFacing
           })
         });
       }
