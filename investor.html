@@ -467,6 +467,74 @@
       pointer-events: none;
       z-index: 3;
     }
+    /* Inline (Non-Fullscreen) Physical Paper-Curl Layers — Matches Full-Screen Engine */
+    #comic-stage-frame {
+      touch-action: pan-y;
+    }
+    #inl-curl-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      display: none;
+      overflow: hidden;
+    }
+    #inl-front {
+      will-change: clip-path;
+      z-index: 2;
+    }
+    #inl-under {
+      z-index: 1;
+    }
+    #inl-under-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      will-change: opacity, background;
+    }
+    #inl-front-crease {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      will-change: opacity, background;
+    }
+    #inl-curl-flap {
+      position: absolute;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+      background: #F6EBC6;
+      will-change: left, width, box-shadow;
+    }
+    #inl-curl-back-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      transform: scaleX(-1);
+    }
+    #inl-curl-back-tint {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 239, 214, 0.80);
+      pointer-events: none;
+      z-index: 2;
+    }
+    #inl-curl-lighting {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
     @keyframes inlineCurlNext {
       0% { opacity: 0.72; transform: perspective(1400px) rotateY(14deg) scale(0.985); }
       100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) scale(1); }
@@ -808,9 +876,27 @@
                  class="relative rounded-2xl overflow-hidden border-2 border-[#1F242D] bg-[#FFFDF7] select-none"
                  style="box-shadow:0 6px 0 #1F242D;">
               <button type="button" onclick="handleComicStageTap()" class="relative block w-full cursor-zoom-in group" title="Tap for full-screen swipeable reader">
-                <img id="comic-stage-img" src="assets/comic/comic-01.jpg" alt="Comic Page 1 — How One Toy Counter Cooks Up Four Shows a Year" class="img-natural" />
+                <img id="comic-stage-img" src="assets/comic/comic-01.jpg" draggable="false" alt="Comic Page 1 — How One Toy Counter Cooks Up Four Shows a Year" class="img-natural pointer-events-none select-none" />
               </button>
-              <div class="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 sm:px-3.5 pt-4 pb-1 sm:pb-1.5 flex items-center gap-1.5 sm:gap-2"
+              <!-- Inline Physical Paper-Curl Overlay (Same Engine as Full-Screen Mode) -->
+              <div id="inl-curl-overlay" aria-hidden="true">
+                <div id="inl-under" class="cfs-layer">
+                  <img id="inl-under-img" src="assets/comic/comic-02.jpg" alt="" draggable="false" class="shrink-0 pointer-events-none select-none" />
+                  <div id="inl-under-shadow"></div>
+                </div>
+                <div id="inl-front" class="cfs-layer">
+                  <img id="inl-front-img" src="assets/comic/comic-01.jpg" alt="" draggable="false" class="shrink-0 pointer-events-none select-none" />
+                  <div id="inl-front-crease"></div>
+                </div>
+                <div id="inl-curl-flap">
+                  <div id="inl-curl-back-inner">
+                    <img id="inl-back-img" src="assets/comic/comic-01.jpg" alt="" draggable="false" class="shrink-0 pointer-events-none select-none" />
+                  </div>
+                  <div id="inl-curl-back-tint"></div>
+                  <div id="inl-curl-lighting"></div>
+                </div>
+              </div>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-2.5 sm:px-3.5 pt-4 pb-1 sm:pb-1.5 flex items-center gap-1.5 sm:gap-2"
                    style="background:linear-gradient(to top, rgba(31,36,45,0.72) 0%, rgba(31,36,45,0.30) 60%, rgba(31,36,45,0) 100%);">
                 <span id="comic-page-pill" class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold font-mono text-white shrink-0 leading-none border border-white/25"
                       style="background:rgba(222,77,51,0.86);opacity:0.95;">Page 1 / 12</span>
@@ -2913,6 +2999,8 @@
       const vid = document.getElementById('blueprint-video');
       if (vid && !vid.paused && document.pictureInPictureElement !== vid) vid.pause();
       stopComicAuto();
+      if (typeof cancelInlineCurlAnim === 'function') cancelInlineCurlAnim(true);
+      if (typeof hideInlineCurl === 'function') hideInlineCurl();
     }
   }
 
@@ -6700,12 +6788,6 @@
       img.src = item.src;
       img.alt = `Comic Page ${item.page} — ${item.title}`;
     }
-    if (frame && playSound) {
-      const cls = clamped >= prevPage ? 'anim-inline-curl-next' : 'anim-inline-curl-prev';
-      frame.classList.remove('anim-pop', 'anim-inline-curl-next', 'anim-inline-curl-prev');
-      void frame.offsetWidth;
-      frame.classList.add(cls);
-    }
 
     const pill = document.getElementById('comic-page-pill');
     const title = document.getElementById('comic-page-title');
@@ -6744,13 +6826,200 @@
     });
   }
 
+  // Inline (Non-Fullscreen) Physical Paper-Curl Engine — mirrors full-screen curl physics
+  const comicInlineCurl = {
+    bookW: 320,
+    bookH: 180,
+    curlP: 0,
+    rafId: null,
+    pendingDone: null
+  };
+
+  function cancelInlineCurlAnim(runPending = false) {
+    if (comicInlineCurl.rafId) {
+      cancelAnimationFrame(comicInlineCurl.rafId);
+      comicInlineCurl.rafId = null;
+    }
+    const cb = comicInlineCurl.pendingDone;
+    comicInlineCurl.pendingDone = null;
+    if (runPending && typeof cb === 'function') cb();
+  }
+
+  function hideInlineCurl() {
+    comicInlineCurl.curlP = 0;
+    const overlay = document.getElementById('inl-curl-overlay');
+    const flap = document.getElementById('inl-curl-flap');
+    const underShadow = document.getElementById('inl-under-shadow');
+    const frontCrease = document.getElementById('inl-front-crease');
+    const front = document.getElementById('inl-front');
+    if (overlay) overlay.style.display = 'none';
+    if (flap) { flap.style.display = 'none'; flap.style.boxShadow = 'none'; }
+    if (underShadow) underShadow.style.opacity = '0';
+    if (frontCrease) frontCrease.style.opacity = '0';
+    if (front) front.style.clipPath = 'inset(0 0 0 0)';
+  }
+
+  function stageInlineCurlPair(frontPageNum, underPageNum) {
+    const fItem = COMIC_PAGES[Math.max(1, Math.min(COMIC_PAGES.length, frontPageNum)) - 1];
+    const uItem = COMIC_PAGES[Math.max(1, Math.min(COMIC_PAGES.length, underPageNum)) - 1];
+    const baseImg = document.getElementById('comic-stage-img');
+    const frame = document.getElementById('comic-stage-frame');
+    const frontImg = document.getElementById('inl-front-img');
+    const backImg = document.getElementById('inl-back-img');
+    const underImg = document.getElementById('inl-under-img');
+    const backInner = document.getElementById('inl-curl-back-inner');
+    const w = Math.max(160, Math.round((baseImg && baseImg.clientWidth) || (frame && frame.clientWidth) || 320));
+    const h = Math.max(90, Math.round((baseImg && baseImg.clientHeight) || (frame && frame.clientHeight) || 180));
+    comicInlineCurl.bookW = w;
+    comicInlineCurl.bookH = h;
+
+    [frontImg, backImg, underImg].forEach(im => {
+      if (!im) return;
+      im.style.maxWidth = 'none';
+      im.style.maxHeight = 'none';
+      im.style.width = w + 'px';
+      im.style.height = h + 'px';
+    });
+    if (backInner) {
+      backInner.style.width = w + 'px';
+      backInner.style.height = h + 'px';
+      backInner.style.transform = 'scaleX(-1)';
+    }
+    if (frontImg && fItem && frontImg.getAttribute('src') !== fItem.src) frontImg.src = fItem.src;
+    if (backImg && fItem && backImg.getAttribute('src') !== fItem.src) backImg.src = fItem.src;
+    if (underImg && uItem && underImg.getAttribute('src') !== uItem.src) underImg.src = uItem.src;
+  }
+
+  function applyInlineCurl(p) {
+    const clamped = Math.max(0, Math.min(1, p));
+    comicInlineCurl.curlP = clamped;
+
+    const overlay = document.getElementById('inl-curl-overlay');
+    const front = document.getElementById('inl-front');
+    const flap = document.getElementById('inl-curl-flap');
+    const lighting = document.getElementById('inl-curl-lighting');
+    const underShadow = document.getElementById('inl-under-shadow');
+    const frontCrease = document.getElementById('inl-front-crease');
+    if (!overlay || !front || !flap || !lighting || !underShadow || !frontCrease) return;
+
+    const w = comicInlineCurl.bookW || 320;
+    const h = comicInlineCurl.bookH || 180;
+    overlay.style.display = 'block';
+
+    if (clamped <= 0.001) {
+      front.style.clipPath = 'inset(0 0 0 0)';
+      flap.style.display = 'none';
+      flap.style.boxShadow = 'none';
+      underShadow.style.opacity = '0';
+      frontCrease.style.opacity = '0';
+      return;
+    }
+    if (clamped >= 0.999) {
+      front.style.clipPath = 'inset(0 100% 0 0)';
+      flap.style.display = 'none';
+      flap.style.boxShadow = 'none';
+      underShadow.style.opacity = '0';
+      frontCrease.style.opacity = '0';
+      return;
+    }
+
+    const curve = Math.sin(clamped * Math.PI);
+    const foldPct = (1 - clamped) * 100;
+    const shSpan = Math.min(26, 10 + 15 * curve);
+    const shadowAlpha = (0.76 * Math.pow(curve, 0.55)).toFixed(3);
+
+    front.style.clipPath = `inset(0 ${(clamped * 100).toFixed(3)}% 0 0)`;
+
+    const flapW = clamped * w;
+    const creaseX = (1 - clamped) * w;
+    const flapLeft = creaseX - flapW;
+    flap.style.display = 'block';
+    flap.style.top = '0px';
+    flap.style.height = h + 'px';
+    flap.style.left = flapLeft.toFixed(2) + 'px';
+    flap.style.width = Math.max(1, flapW).toFixed(2) + 'px';
+    flap.style.boxShadow = `${Math.round(8 + 18 * curve)}px 0 ${Math.round(16 + 26 * curve)}px rgba(0,0,0,${(0.45 * curve).toFixed(2)}), -${Math.round(4 + 10 * curve)}px 0 ${Math.round(10 + 18 * curve)}px rgba(0,0,0,${(0.28 * curve).toFixed(2)})`;
+
+    lighting.style.background = 'linear-gradient(to right, rgba(255,255,255,0.75) 0%, rgba(20,25,35,0.14) 4%, rgba(180,145,95,0.06) 44%, rgba(255,255,255,0.76) 76%, rgba(255,255,255,0.26) 89%, rgba(12,18,28,0.48) 100%)';
+
+    const midPct = Math.min(100, foldPct + shSpan * 0.42).toFixed(2);
+    const endPct = Math.min(100, foldPct + shSpan).toFixed(2);
+    underShadow.style.opacity = shadowAlpha;
+    underShadow.style.background = `linear-gradient(to right, transparent ${foldPct.toFixed(2)}%, rgba(8,12,22,0.62) ${foldPct.toFixed(2)}%, rgba(8,12,22,0.22) ${midPct}%, transparent ${endPct}%)`;
+
+    const prePct = Math.max(0, foldPct - 7.5).toFixed(2);
+    frontCrease.style.opacity = (0.55 * curve).toFixed(3);
+    frontCrease.style.background = `linear-gradient(to right, transparent ${prePct}%, rgba(12,18,28,0.34) ${foldPct.toFixed(2)}%, transparent ${foldPct.toFixed(2)}%)`;
+  }
+
+  function animateInlineCurl(fromP, toP, durationMs, onDone) {
+    cancelInlineCurlAnim(false);
+    comicInlineCurl.pendingDone = onDone || null;
+    const dist = Math.abs(toP - fromP);
+    if (dist < 0.002) {
+      applyInlineCurl(toP);
+      const cb = comicInlineCurl.pendingDone;
+      comicInlineCurl.pendingDone = null;
+      if (cb) cb();
+      return;
+    }
+    const startTs = performance.now();
+    const dur = Math.max(120, Math.round(durationMs));
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTs) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      applyInlineCurl(fromP + (toP - fromP) * eased);
+      if (t < 1) {
+        comicInlineCurl.rafId = requestAnimationFrame(tick);
+      } else {
+        comicInlineCurl.rafId = null;
+        const cb = comicInlineCurl.pendingDone;
+        comicInlineCurl.pendingDone = null;
+        if (cb) cb();
+      }
+    };
+    comicInlineCurl.rafId = requestAnimationFrame(tick);
+  }
+
+  function turnInlineComicTo(targetPage, dirHint = 0) {
+    cancelInlineCurlAnim(true);
+    const clamped = Math.max(1, Math.min(COMIC_PAGES.length, targetPage));
+    const current = state.comicPage;
+    if (clamped === current) {
+      hideInlineCurl();
+      return;
+    }
+    const overlay = document.getElementById('inl-curl-overlay');
+    if (!overlay || typeof requestAnimationFrame !== 'function') {
+      setComicPage(clamped, true);
+      return;
+    }
+    const goingForward = dirHint !== 0 ? dirHint > 0 : clamped > current;
+    playSFX('page');
+    if (goingForward) {
+      stageInlineCurlPair(current, clamped);
+      applyInlineCurl(0.02);
+      animateInlineCurl(0.02, 1.0, 360, () => {
+        setComicPage(clamped, false);
+        hideInlineCurl();
+      });
+    } else {
+      stageInlineCurlPair(clamped, current);
+      applyInlineCurl(0.98);
+      animateInlineCurl(0.98, 0.0, 360, () => {
+        setComicPage(clamped, false);
+        hideInlineCurl();
+      });
+    }
+  }
+
   function stepComicPage(delta) {
     if (delta > 0 && state.comicPage === COMIC_PAGES.length) {
-      setComicPage(1, true);
+      turnInlineComicTo(1, 1);
       return;
     }
     if (delta < 0 && state.comicPage === 1) return;
-    setComicPage(state.comicPage + delta, true);
+    turnInlineComicTo(state.comicPage + delta, delta > 0 ? 1 : -1);
   }
 
   function setComicView(mode, playSound = true) {
@@ -7127,6 +7396,8 @@
 
   function openComicFullscreen(pageNum) {
     stopComicAuto();
+    cancelInlineCurlAnim(true);
+    hideInlineCurl();
     playSFX('pop');
     setComicPage(pageNum || state.comicPage, false);
 
@@ -7267,26 +7538,172 @@
     });
 
     window.addEventListener('resize', () => {
+      if (comicInlineCurl.rafId || comicInlineCurl.curlP > 0) { cancelInlineCurlAnim(true); hideInlineCurl(); }
       if (comicFS.open) applyComicFullscreenLayout();
       if (kitchenFS.open) applyKitchenFullscreenLayout();
     });
 
-    // Inline Tab 5 comic card horizontal swipe
+    // Inline Comic Card Physical Paper-Curl Drag Engine (Touch + Mouse!)
+    // Matches full-screen upright curl: right-to-left peels Next (+1), left-to-right unrolls Back (-1).
     const inlineStage = document.getElementById('comic-stage-frame');
     if (inlineStage) {
-      let startX = null;
-      inlineStage.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
-      }, { passive: true });
-      inlineStage.addEventListener('touchend', (e) => {
-        if (startX === null || !e.changedTouches || !e.changedTouches.length) return;
-        const dx = e.changedTouches[0].clientX - startX;
-        startX = null;
-        if (Math.abs(dx) > 45) {
+      let iActive = false;
+      let iAxis = null; // null | 'x' | 'y'
+      let iStartX = 0;
+      let iStartY = 0;
+      let iLastX = 0;
+      let iLastTs = 0;
+      let iVel = 0;
+      let iDragMode = null; // 'forward' | 'backward' | 'edge'
+      let iDragP = 0;
+
+      const onIStart = (clientX, clientY) => {
+        iActive = true;
+        iAxis = null;
+        iStartX = clientX;
+        iStartY = clientY;
+        iLastX = clientX;
+        iLastTs = performance.now();
+        iVel = 0;
+        iDragMode = null;
+        iDragP = 0;
+      };
+
+      const onIMove = (clientX, clientY, evt) => {
+        if (!iActive) return;
+        const dx = clientX - iStartX;
+        const dy = clientY - iStartY;
+
+        if (!iAxis) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          if (Math.abs(dy) > Math.abs(dx)) {
+            iAxis = 'y'; // Let mobile vertical page scrolling proceed naturally
+            iActive = false;
+            return;
+          }
+          iAxis = 'x';
+          cancelInlineCurlAnim(true);
           comicFS.inlineLastSwipe = Date.now();
-          stepComicPage(dx < 0 ? 1 : -1);
         }
+
+        if (evt && evt.cancelable) evt.preventDefault();
+        comicFS.inlineLastSwipe = Date.now();
+
+        const now = performance.now();
+        const dt = Math.max(1, now - iLastTs);
+        iVel = (clientX - iLastX) / dt;
+        iLastX = clientX;
+        iLastTs = now;
+
+        const span = Math.max(160, (comicInlineCurl.bookW || inlineStage.clientWidth || 320) * 0.72);
+        if (dx < -3) {
+          if (state.comicPage < COMIC_PAGES.length) {
+            if (iDragMode !== 'forward') {
+              iDragMode = 'forward';
+              stageInlineCurlPair(state.comicPage, state.comicPage + 1);
+            }
+            iDragP = Math.max(0, Math.min(1, -dx / span));
+            applyInlineCurl(iDragP);
+          } else {
+            if (iDragMode !== 'edge') {
+              iDragMode = 'edge';
+              stageInlineCurlPair(state.comicPage, state.comicPage);
+            }
+            iDragP = Math.min(0.08, (-dx / span) * 0.14);
+            applyInlineCurl(iDragP);
+          }
+        } else if (dx > 3) {
+          if (state.comicPage > 1) {
+            if (iDragMode !== 'backward') {
+              iDragMode = 'backward';
+              stageInlineCurlPair(state.comicPage - 1, state.comicPage);
+            }
+            iDragP = Math.max(0, Math.min(1, 1 - (dx / span)));
+            applyInlineCurl(iDragP);
+          } else {
+            iDragMode = 'edge';
+            iDragP = 0;
+            applyInlineCurl(0);
+          }
+        }
+      };
+
+      const onIEnd = () => {
+        if (!iActive) return;
+        iActive = false;
+        if (iAxis !== 'x') {
+          iAxis = null;
+          iDragMode = null;
+          return;
+        }
+        comicFS.inlineLastSwipe = Date.now();
+
+        if (iDragMode === 'forward') {
+          const shouldTurn = iDragP > 0.22 || (iDragP > 0.06 && iVel < -0.35);
+          if (shouldTurn) {
+            playSFX('page');
+            const target = state.comicPage + 1;
+            const remMs = Math.max(150, Math.round((1 - iDragP) * 340));
+            animateInlineCurl(iDragP, 1.0, remMs, () => {
+              setComicPage(target, false);
+              hideInlineCurl();
+            });
+          } else {
+            const backMs = Math.max(140, Math.round(iDragP * 280));
+            animateInlineCurl(iDragP, 0.0, backMs, () => hideInlineCurl());
+          }
+        } else if (iDragMode === 'backward') {
+          const shouldTurn = iDragP < 0.78 || (iDragP < 0.94 && iVel > 0.35);
+          if (shouldTurn) {
+            playSFX('page');
+            const target = state.comicPage - 1;
+            const remMs = Math.max(150, Math.round(iDragP * 340));
+            animateInlineCurl(iDragP, 0.0, remMs, () => {
+              setComicPage(target, false);
+              hideInlineCurl();
+            });
+          } else {
+            const backMs = Math.max(140, Math.round((1 - iDragP) * 280));
+            animateInlineCurl(iDragP, 1.0, backMs, () => hideInlineCurl());
+          }
+        } else if (iDragP > 0.001) {
+          animateInlineCurl(iDragP, 0.0, 180, () => hideInlineCurl());
+        } else {
+          hideInlineCurl();
+        }
+        iAxis = null;
+        iDragMode = null;
+      };
+
+      // Mobile touch drag-to-peel (vertical scroll still passes through smoothly)
+      inlineStage.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) onIStart(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
+      inlineStage.addEventListener('touchmove', (e) => {
+        if (!iActive || !e.touches || e.touches.length !== 1) return;
+        onIMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+      inlineStage.addEventListener('touchend', () => onIEnd(), { passive: true });
+      inlineStage.addEventListener('touchcancel', () => onIEnd(), { passive: true });
+
+      // Desktop mouse drag-to-peel
+      inlineStage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || e.button !== 0) return;
+        onIStart(e.clientX, e.clientY);
+        try { inlineStage.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      inlineStage.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || !iActive) return;
+        onIMove(e.clientX, e.clientY, e);
+      });
+      inlineStage.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') return;
+        onIEnd();
+      });
+      inlineStage.addEventListener('pointercancel', (e) => {
+        if (e.pointerType === 'touch') return;
+        onIEnd();
+      });
     }
 
     // Full-Screen Physical Paper-Curl Drag Engine (Touch + Mouse!)
