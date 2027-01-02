@@ -2238,8 +2238,65 @@
 
   let audioCtx = null;
   let activeAnimalGain = null;
+  let activeAnimalEl = null;
   let lastAnimalSfxAt = 0;
   let nextButtonAnimal = 'oink';
+  const ANIMAL_SFX_URLS = { oink: 'assets/sfx-oink.mp3', moo: 'assets/sfx-moo.mp3' };
+  const animalSfxRaw = { oink: null, moo: null };
+  const animalSfxBuffers = { oink: null, moo: null };
+  const animalSfxEls = { oink: null, moo: null };
+  const animalSfxDecoding = { oink: false, moo: false };
+
+  function decodeAnimalSfx() {
+    if (!audioCtx) return;
+    ['oink', 'moo'].forEach(kind => {
+      if (animalSfxBuffers[kind] || animalSfxDecoding[kind] || !animalSfxRaw[kind]) return;
+      animalSfxDecoding[kind] = true;
+      try {
+        const copy = animalSfxRaw[kind].slice(0);
+        const onDecoded = (decoded) => {
+          if (decoded) animalSfxBuffers[kind] = decoded;
+          animalSfxDecoding[kind] = false;
+        };
+        const onErr = () => { animalSfxDecoding[kind] = false; };
+        const p = audioCtx.decodeAudioData(copy, onDecoded, onErr);
+        if (p && typeof p.then === 'function') p.then(onDecoded).catch(onErr);
+      } catch (_) {
+        animalSfxDecoding[kind] = false;
+      }
+    });
+  }
+
+  function preloadAnimalSfx() {
+    ['oink', 'moo'].forEach(kind => {
+      try {
+        const el = new Audio(ANIMAL_SFX_URLS[kind]);
+        el.preload = 'auto';
+        animalSfxEls[kind] = el;
+      } catch (_) {}
+      if (typeof fetch === 'function') {
+        fetch(ANIMAL_SFX_URLS[kind])
+          .then(r => (r && r.ok ? r.arrayBuffer() : null))
+          .then(buf => {
+            if (buf) {
+              animalSfxRaw[kind] = buf;
+              if (audioCtx) decodeAnimalSfx();
+            }
+          })
+          .catch(() => {});
+      }
+    });
+  }
+
+  function warmAnimalAudioContext() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      decodeAnimalSfx();
+    } catch (_) {}
+  }
 
   function toggleSfx() {
     state.sfxEnabled = !state.sfxEnabled;
@@ -2268,14 +2325,46 @@
           try {
             activeAnimalGain.gain.cancelScheduledValues(now);
             activeAnimalGain.gain.setValueAtTime(Math.max(0.0008, activeAnimalGain.gain.value || 0.2), now);
-            activeAnimalGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.025);
+            activeAnimalGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
           } catch (_) {}
         }
+        if (activeAnimalEl) {
+          try { activeAnimalEl.pause(); activeAnimalEl.currentTime = 0; } catch (_) {}
+          activeAnimalEl = null;
+        }
         const voiceMaster = audioCtx.createGain();
-        voiceMaster.gain.setValueAtTime(1.0, now);
+        voiceMaster.gain.setValueAtTime(kind === 'oink' ? 0.86 : 0.80, now);
         voiceMaster.connect(audioCtx.destination);
         activeAnimalGain = voiceMaster;
 
+        // Primary path: crisp, cute, studio-mastered real animal AudioBuffer (0ms latency)
+        if (animalSfxBuffers[kind]) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = animalSfxBuffers[kind];
+          // Playful subtle pitch micro-variation so repeated taps feel lively and organic
+          src.playbackRate.setValueAtTime(0.98 + Math.random() * 0.05, now);
+          src.connect(voiceMaster);
+          src.start(now);
+          return;
+        }
+
+        // Kick off Web Audio buffer decode for subsequent taps while playing preloaded Audio immediately
+        decodeAnimalSfx();
+        if (animalSfxEls[kind]) {
+          const el = animalSfxEls[kind];
+          try {
+            el.pause();
+            el.currentTime = 0;
+            el.volume = kind === 'oink' ? 0.86 : 0.80;
+            activeAnimalEl = el;
+            const p = el.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            return;
+          } catch (_) {}
+        }
+
+        // Fallback Web Audio synthesis if audio assets cannot be loaded
+        voiceMaster.gain.setValueAtTime(1.0, now);
         if (kind === 'oink') {
           // Cute piggy "OINK!" — fluttered nasal glottal swoop + resonant snout snort
           const dur = 0.25;
@@ -7012,11 +7101,15 @@
       }
     }, 2400);
 
-    // Preload PDF-styled oink & moo wordmarks and attach global button pop-up + animal sound
+    // Preload PDF-styled oink & moo wordmarks + cute animal SFX and attach global button pop-up + sound
     ['assets/word-oink.png', 'assets/word-moo.png'].forEach(src => {
       const preload = new Image();
       preload.src = src;
     });
+    preloadAnimalSfx();
+    document.addEventListener('pointerdown', warmAnimalAudioContext, { once: true, capture: true, passive: true });
+    document.addEventListener('touchstart', warmAnimalAudioContext, { once: true, capture: true, passive: true });
+    document.addEventListener('keydown', warmAnimalAudioContext, { once: true, capture: true });
     document.addEventListener('click', handleGlobalButtonAnimal, true);
 
     window.addEventListener('beforeunload', () => {
